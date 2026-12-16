@@ -359,3 +359,188 @@ accuracy = 0.80
 #    TA
 # TA TA
 shape = [[1, 0], [0, 1], [1, 1]]
+
+# Supply-4 bag items read from the stash (screenshots 5402-5418), none used in a recorded fight.
+# u = 2.18M (10% of HP before the HP blessing); ATK amounts are multiples of 3.29M.
+
+[serrated_sword]
+name = "Serrated Sword"
+category = "weapon"
+tags = ["sword"]
+supply = 4
+shape = [[0, 0], [0, 1], [0, 2]]
+damage = 1.8
+cooldown = 1.9
+accuracy = 0.85
+# Locked for Sigma: obtainable when [Darkan] reaches 3 stars.
+# On Hit: 50% chance to remove 4.93M Block (1.5 ATK) and increase ATK DMG by 329.1K (0.1 ATK).
+effects = [{ id = "shred", trigger = "on_hit", action = "unsupported" }]
+
+[fairy]
+name = "Fairy"
+category = "weapon"
+tags = ["creature"]
+supply = 4
+shape = [[0, 0], [1, 0], [0, 1], [1, 1]]
+damage = 1.5
+cooldown = 3.0
+accuracy = 0.85
+# Locked for Sigma: obtainable when [Lua] reaches 3 stars.
+# On Hit: heal 1.74M HP (0.8 u).
+effects = [{ id = "heal", trigger = "on_hit", action = "unsupported" }]
+
+[spiked_club]
+name = "Spiked Club"
+category = "weapon"
+tags = ["blunted"]
+supply = 4
+shape = [[0, 0], [0, 1]]
+damage = 1.6
+cooldown = 2.0
+accuracy = 0.80
+# Start of Battle: gain 3 Spike. Spike: when hit, 50% chance to deal 332.3K DMG to the opponent.
+effects = [{ id = "spikes", trigger = "battle_start", action = "unsupported" }]
+
+[gladius]
+name = "Gladius"
+category = "weapon"
+tags = ["sword"]
+supply = 4
+shape = [[0, 0], [0, 1]]
+damage = 1.1
+cooldown = 1.8
+accuracy = 0.85
+# One cell above, one below, and both cells on each side.
+slots = [{ cells = [[0, -1], [-1, 0], [1, 0], [-1, 1], [1, 1], [0, 2]] }]
+# Start of Battle: linked Weapons deal an additional 987.5K DMG (0.3 ATK).
+effects = [{ id = "sharpen", trigger = "battle_start", action = "unsupported" }]
+
+[torch]
+name = "Torch"
+category = "weapon"
+supply = 4
+shape = [[0, 0], [0, 1]]
+damage = 1.1
+cooldown = 2.5
+accuracy = 0.85
+# Start of Battle: inflict 15% Reduction to enemy Healing, and 6 Burn for 6s.
+# The only tooltip seen so far that gives Burn a duration.
+effects = [{ id = "ignite", trigger = "battle_start", action = "unsupported" }]
+
+[whip]
+name = "Whip"
+category = "weapon"
+supply = 4
+shape = [[0, 0], [0, 1]]
+damage = 1.0
+cooldown = 2.4
+accuracy = 0.85
+# Four cells in a row to the right of the top cell.
+slots = [{ cells = [[1, 0], [2, 0], [3, 0], [4, 0]] }]
+# On Hit: linked Creatures gain 5% Haste.
+effects = [{ id = "crack", trigger = "on_hit", action = "unsupported" }]
+
+[spiked_shield]
+name = "Spiked Shield"
+category = "armor"
+supply = 4
+shape = [[0, 0], [0, 1]]
+# Locked for Sigma: obtainable when [Barbarian] reaches 7 stars.
+# When Hit: 50% chance to reduce DMG taken by 20%, and gain 1 Spike.
+effects = [{ id = "guard", action = "unsupported" }]
+
+[steel_shield]
+name = "Steel Shield"
+category = "armor"
+supply = 4
+shape = [[0, 0], [0, 1]]
+# Locked for Sigma: obtainable when [Spearman] reaches 7 stars.
+# When Hit: 50% chance to reduce DMG taken by 30%. Start of Battle: gain 1.09M Block (0.5 u).
+effects = [{ id = "guard", action = "unsupported" }]
+
+[leather_gloves]
+name = "Leather Gloves"
+category = "armor"
+supply = 4
+shape = [[0, 0]]
+slots = [{ cells = [[-1, 0], [1, 0]] }]
+# Locked for Sigma: obtained by unlocking [Talin].
+# Start of Battle: linked Items gain 15% Haste.
+effects = [{ id = "quicken", trigger = "battle_start", action = "unsupported" }]
+
+[plate_armor]
+name = "Plate Armor"
+category = "armor"
+supply = 4
+shape = [[0, 0], [1, 0], [0, 1], [1, 1]]
+# As shown in the stash: both cells above, and one on each side of the top row.
+slots = [{ cells = [[0, -1], [1, -1], [-1, 0], [2, 0]] }]
+# Start of Battle: gain 7.63M Block (3.5 u), plus 1.09M (0.5 u) for every linked Armor.
+effects = [{ id = "bulwark", trigger = "battle_start", action = "unsupported" }]
+
+[berserk_potion]
+name = "Berserk Potion"
+category = "tool"
+tags = ["potion"]
+supply = 4
+shape = [[0, 0]]
+slots = [{ cells = [[0, -1], [-1, 0], [1, 0], [0, 1]] }]
+# Locked for Sigma: obtainable when [Bjorn] reaches 3 stars.
+# Start of Battle: gain 3.27M Max HP (1.5 u). Every 3.5s: lose 3.27M HP, and linked Items gain
+# 15% Haste. HP lost from this effect increases by 1.09M (0.5 u) each activation.
+effects = [{ id = "frenzy", action = "unsupported" }]
+
+[large_hp_potion]
+name = "Large HP Potion"
+category = "tool"
+tags = ["potion"]
+supply = 4
+shape = [[0, 0], [0, 1]]
+# Every 5.5s: heal 5.23M HP (2.4 u).
+effects = [{ id = "heal", action = "unsupported" }]
+
+[mithril_ingot]
+name = "Mithril Ingot"
+category = "tool"
+supply = 4
+shape = [[0, 0]]
+slots = [{ cells = [[-1, 0], [1, 0]] }]
+# Locked for Sigma: obtainable when [Kai] reaches 3 stars.
+# Start of Battle: for each linked Armor, reduce Weapon DMG taken by 5%.
+effects = [{ id = "temper", trigger = "battle_start", action = "unsupported" }]
+
+[broom]
+name = "Broom"
+category = "tool"
+supply = 4
+shape = [[0, 0], [0, 1], [0, 2]]
+# Locked for Sigma: obtained by unlocking [Trixie].
+# Every 3s: cleanse 5 random debuffs and gain 1.09M Block (0.5 u).
+effects = [{ id = "sweep", action = "unsupported" }]
+
+[steel_spike]
+name = "Steel Spike"
+category = "tool"
+supply = 4
+shape = [[0, 0]]
+# Every 4s: gain 872.2K Block (0.4 u) and 3 Spike.
+effects = [{ id = "spikes", action = "unsupported" }]
+
+[warrior_flesh]
+name = "Warrior Flesh"
+category = "tool"
+supply = 4
+shape = [[0, 0], [1, 0]]
+# Both cells above and both cells below.
+slots = [{ cells = [[0, -1], [1, -1], [0, 1], [1, 1]] }]
+# Start of Battle: linked Creatures deal an additional 1.31M DMG (0.4 ATK).
+# When HP is below or equal to 50%: heal 4.36M HP (2 u), once per battle.
+effects = [{ id = "feast", trigger = "battle_start", action = "unsupported" }]
+
+[pile_of_coins]
+name = "Pile of Coins"
+category = "tool"
+supply = 4
+shape = [[0, 0]]
+# "Looks like it would easily fetch 4 Coin at the Shop." No battle effect.
+effects = []

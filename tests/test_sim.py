@@ -339,7 +339,7 @@ class Tooltips(unittest.TestCase):
             dmg, cd, acc, crit = obs[it.uid]
             self.assertAlmostEqual(it.damage / dmg, 1.0, delta=3e-3, msg=it.uid)
             self.assertEqual((it.cooldown_ms, it.accuracy, it.crit_chance), (cd * 1000, acc, crit), msg=it.uid)
-        self.assertEqual(len(GAME.items), 31)
+        self.assertEqual(len(GAME.items), 48)
 
     def test_overrides_and_missing_atk(self) -> None:
         c = compile_profile(profile([{"ref": "club", "damage": 7.0, "cooldown": 1.0}], stats={"crit_rate": 0.2}))
