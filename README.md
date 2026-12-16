@@ -2,9 +2,10 @@
 
 Event-driven combat simulator for Overgeared Hero Clan Raid builds. Stdlib-only Python 3.11+.
 
-Status: not validated. Timing, hit/crit rolls, burn infliction and the on-hit burn proc are implemented and
-tested. The total is an estimate: it matches the one recorded raid on average (6.47B simulated mean, 6.50B
-observed) but not on burn stacks or the per-item split. Read `docs/UNKNOWNS.md` first. There is no optimizer.
+Status: partly validated. The burn damage formula reproduces nine in-game tooltip readings within 0.04%.
+The fight total is not validated: for the one recorded raid the simulator gives 4.82B on average (stdev
+1.39B) against 6.50B observed, and the per-item split does not match. Read `docs/UNKNOWNS.md` first.
+There is no optimizer.
 
 ## Simulate a fight from a profile
 
@@ -21,9 +22,10 @@ Options:
 
 - `--fight observations/2026-12-16-sigma-raid.toml` replays that fight's player HP curve, which is what
   HP-conditional effects ("when HP <= 50%") follow, since boss attacks are not simulated.
-- `--set KEY=VALUE` overrides a rule in `raid_sim/mechanics.py`, e.g. `--set burn_inflict_multiplier=1.5`
+- `--set KEY=VALUE` overrides a rule in `raid_sim/mechanics.py`, e.g. `--set burn_crit_accumulates=false`
   or `--set spell_rule=round_robin`. This is how candidate mechanics are tested.
-- `--enemy-hp N` stops on enemy death (regular encounters); `--duration S` changes the time limit.
+- `--enemy-hp N` sets the enemy's max HP: effects that depend on it apply, and the fight ends on death
+  unless `--boss` is given. `--duration S` changes the time limit.
 
 Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 

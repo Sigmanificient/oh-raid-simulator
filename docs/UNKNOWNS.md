@@ -3,17 +3,17 @@
 Status labels: **observed** (read directly off the game), **inferred** (deduced from observations, can be wrong),
 **assumption** (chosen so the code runs), **unknown** (parameterised or unsupported).
 
-The simulator's total is an estimate, not a validated prediction. With the on-hit burn proc from the in-game
-Burn tooltip, the default model gives 6.47B mean (stdev 1.55B, p5 3.94B, p95 9.06B) for Sigma's setup against
-6.50B observed in the one recorded raid. That agreement is weak evidence:
+The burn damage formula is validated against the game: nine in-fight Burn tooltip readings are reproduced
+within 0.04% (`tests`, `observations/2026-12-16-deep-cavern-burn-tooltips.toml`). The fight total is not
+validated yet. For Sigma's setup on the recorded raid:
 
-- one fight cannot discriminate between variants when a single fight varies by +-1.55B;
-- the same run ends at ~188 burn stacks against 293 observed. With `burn_inflict_multiplier=1.5` the stacks match
-  (281) but the total becomes 9.57B;
-- the per-item split does not match: gloves get 0% simulated against 8.7% and 7.8% observed, Training Sword
-  13.7% against 1.3%, Primal Flame 38% against 29.7%.
+| Model | Simulated total | Observed 6.50B sits at |
+|---|---|---|
+| Burn crit rate accumulates +3% per proc (default) | mean 4.82B, stdev 1.39B, p95 7.17B | about +1.2 stdev |
+| Burn crit rate flat 3% | mean 3.37B, stdev 0.80B, p99 5.34B | about +3.9 stdev, rejected |
 
-Direct (non-burn) damage is about 4% of the total, so burn rules dominate everything.
+Simulated final burn stacks are ~280 against 293 observed. The per-item split still does not match (gloves
+0% simulated against 8.7% and 7.8%, Training Sword ~14% against 1.3%). Direct damage is about 5% of the total.
 
 ## 1. Observed
 
@@ -35,10 +35,14 @@ Direct (non-burn) damage is about 4% of the total, so burn rules dominate everyt
 
 | Claim | Evidence | Confidence |
 |---|---|---|
-| "HP <= 50%" on the gloves means the player's HP | the same tooltip says "enemy HP" for its other condition | medium |
-| The 50% is measured against HP after the start-of-battle trade (12.21M), not max HP (24.42M) | floating burn numbers go from ~0.8M to ~1.7M per stack around timer 9.81, when HP reaches 6.10M. Read from a low-resolution contact sheet, few samples | low to medium |
+| Burn proc damage = stacks x base x (1 + sum of bonuses), bonuses additive: Burn DMG Increase 0.38, Garnet Ring 0.25, blessing 0.80, gloves 1.00; base 341.92K for Sigma | nine tooltip readings at four distinct levels (1.63, 2.43, 2.63, 3.43), all within 0.04% | high |
+| The gloves' "HP <= 50%" is the enemy's HP | bonus present with the enemy dead and the player at 67% HP, absent with the enemy near full and the player at 40%. The mythic effect moves the threshold to "enemy HP <= 70%" | high |
+| The blessing "DMG +80% when HP is 50% or below" needs HP strictly below half of max HP | absent at 12.21M (exactly half of 24.42M), present at 9.76M | medium (display rounding could hide a hair above half) |
+| The +80% blessing adds to burn bonuses instead of multiplying | same fit | high for burn, untested for direct damage |
+| base is about 10.7% of ATK (3.19M); ATK x 10% x 1.07 (Final DMG to Bosses 7%) fits within rounding | single profile | low |
+| "+3% Burn Crit Rate when dealing burn DMG" (Archmage's Ring) accumulates per proc | flat 3% leaves the raid total 3.9 stdev short; raid burn floats were ~0.8M per stack early and ~1.7M late, a factor 2 | low: one fight |
 | Burn activation does not consume stacks | counter never drops, including after a Flame Surge would have fired at 8 s | medium |
-| Burn Inflict Increase (50%) multiplies every infliction | simulated final stacks: 188 +- 21 at x1.0, 282 +- 32 at x1.5 (gloves affecting all weapons), observed 293. Also explains gloves showing 3 per activation (2 x 1.5) in the Dark Hallway report. Contradicted by Primal Flame's 17/11 = 1.55 per activation there | low: one sample, and timing unknowns shift the same number |
+| Burn Inflict Increase (50%) multiplies every infliction | "+3" floats on the gloves (2 x 1.5) and "+6", "+9" on torches in the Deep Cavern screenshots; simulated final stacks ~280 at x1.5 against 293 observed (188 at x1.0). Contradicted by Primal Flame's 17/11 = 1.55 per activation in the Dark Hallway report | medium |
 | Infernal Shield amounts scale by x1.12 over the tooltip | 12.21 / 10.90 and 24.43 / 21.80; the hero has an "HP +12%" blessing | medium |
 | Displayed crit chance is the final one | stat sheet 40% equals every tooltip's 40% | medium |
 
@@ -63,11 +67,13 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 | Parameter | Candidates | What would settle it |
 |---|---|---|
-| Burn factor (`burn_damage_per_stack`) | taken as 31.66M / 27 = 1.17M per stack from the profile's tooltip reading. Unknown: whether that reading already contained Garnet Ring's +25% or the gloves' +100%, and how it derives from ATK (3.19M) and Burn DMG Increase | the same tooltip at two known moments of one fight (before and after HP <= 50%), with the stack count |
+| How the burn base derives from the profile | fitted per profile (341.92K for Sigma) | the same tooltip readings on a second profile, or after an ATK change |
+| Raid boss max HP | unknown, so the gloves' +100% never applies in raid runs unless `--enemy-hp N --boss` is given. The "13.53B" in the Clan Raid header is a candidate; at that value the bonus would not have triggered (6.50B dealt) | boss HP bar in a raid recording |
+| Whether "Final DMG dealt to Bosses 7%" applies on top in the raid | not applied | |
 | Which hits can proc burn | all landed hits including skills (current), weapon hits only, per-item rules | burn-coloured floats per frame against item fire times |
 | "Activate Burn N times" | N guaranteed procs (current), N rolls at 50% | Flame Surge frame at timer 7.00 |
 | Order of the proc relative to the hit's own inflictions | after (current), before | same frames |
-| Whether burn damage can crit | not modelled; Archmage's Ring and the locked Primal Flame effect say it can | yellow vs red burn floats |
+| Burn crit | modelled: rate starts at 0, Archmage's Ring adds 3% per proc (`burn_crit_accumulates`), crit = x`crit_multiplier`. Unknown: base burn crit rate, cap, whether the tooltip value is pre-crit | crit-marked burn floats per frame in the raid recording |
 | How burn damage is attributed in the result screen | to the hitting item (current). Does not explain the two gloves rows (551.6M, 494.7M) nor Training Sword at 84.94M | activation counts on the result screen; a fight with one gloves removed |
 | `burn_tick_ms` | off by default: the tooltip describes on-hit damage only | |
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
@@ -82,7 +88,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 - Assault Spear: remove 3.95M Block, gain 10% haste on hit.
 - Longsword: 50% chance to add 329.1K ATK DMG on hit.
-- Archmage's Ring: Burn Crit Rate +3% when dealing burn damage (active in the Darkan build). Burn crits in general.
+- The "DMG +80%" blessing on direct (non-burn) damage.
 - Poison, Spike, Freeze, Stun.
 - Block, evasion, All DMG Reduction, boss attacks.
 - Hero skills and skill links (both of Darkan's are locked), Forbidden Power blessing ("Max DMG / Haste +40%").
