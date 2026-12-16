@@ -173,7 +173,10 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             do_inflict(owner, e.amount, t)
         elif e.action == "activate_burn":
             for _ in range(e.times):
-                do_activate(owner, t)
+                if m.activate_burn_rolls:
+                    burn_proc(owner, t)
+                else:
+                    do_activate(owner, t)
         elif e.action == "inflict_common_debuff":
             # Only Burn is modelled, so "most common debuff" is Burn whenever any is present.
             if rolls(e.chance, f"{items[owner].uid}:{e.id}") and (burn.stacks > 0 or not m.common_debuff_requires_existing):

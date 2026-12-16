@@ -24,6 +24,7 @@ class Mechanics:
     burn_crit_accumulates: bool = True              # "+3% Burn Crit Rate when dealing burn DMG" adds up per proc
     burn_tick_ms: int | None = None
     burn_activation_consumes: bool = False
+    activate_burn_rolls: bool = False       # "Activate Burn N times": N rolls of the proc chance instead of N guaranteed procs
     burn_proc_chance: float = 0.5           # chance that a landed hit makes the burning enemy take burn damage
     burn_reaction_includes_self: bool = False
     common_debuff_requires_existing: bool = True
@@ -47,6 +48,7 @@ STATUS: dict[str, str] = {
     "burn_damage_per_stack": "observed (nine Burn tooltip readings fit stacks x base x (1 + additive bonuses) within 0.04%)",
     "burn_crit_accumulates": "inferred, low confidence (raid burn floats roughly double late in the fight; flat 3% gives half the observed total)",
     "burn_tick_ms": "unknown",
+    "activate_burn_rolls": "unknown (a Deep Cavern cast landed about 9 procs at once, raid casts show about 2 to 5)",
     "burn_activation_consumes": "inferred false (raid burn counter never decreases)",
     "burn_proc_chance": "observed (Burn tooltip: 'When hit, 50% chance to take DMG'); which hits count is an assumption (all landed hits)",
     "burn_reaction_includes_self": "unknown",
