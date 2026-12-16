@@ -1,0 +1,7 @@
+# Referenced by profiles. Hero bonuses are not applied by the engine yet.
+
+[darkan]
+name = "Darkan"
+
+[rebecca]
+name = "Rebecca"

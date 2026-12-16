@@ -1,0 +1,11 @@
+# Referenced by profiles. In Clan Raid only ownership effects count, and those are
+# already inside tooltip values, so the engine applies nothing from here yet.
+
+[red_dragon]
+name = "Red Dragon"
+
+[tiger]
+name = "Tiger"
+
+[phoenix]
+name = "Phoenix"

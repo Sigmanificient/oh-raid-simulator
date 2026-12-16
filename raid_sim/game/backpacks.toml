@@ -1,0 +1,14 @@
+# Bag grids. '#' is a cell, '.' is a hole. Supply capacity is the hero's, not the backpack's.
+
+[warrior_backpack]
+mask = [
+  "..####..",
+  ".######.",
+  ".######.",
+  ".######.",
+  "########",
+  "########",
+]
+
+[wizard_backpack]
+# Grid not seen yet.

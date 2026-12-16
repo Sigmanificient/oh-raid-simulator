@@ -1,0 +1,5 @@
+# add: amount added to an effect of the target item.
+
+[flameheart]
+target = "primal_flame"
+add = { basic_burn = 3.0 }   # "On Basic Attack Hit: Burn inflicted increases by 3" (1 star)

@@ -1,0 +1,5 @@
+# Blessing kinds. Rolled values live in the profile.
+kinds = [
+  "crit_dmg", "sword_dmg", "all_dmg", "burn_dmg", "item_haste", "hp", "creature_dmg",
+  "dmg_when_hp_le_50", "forbidden_power",
+]

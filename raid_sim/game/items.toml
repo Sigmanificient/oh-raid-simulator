@@ -1,0 +1,131 @@
+# Everything that can sit in the bag: gear pieces (supply 0) and bag items.
+# shape: occupied cells at rot 0, [dx, dy] from the top-left cell. Omitted = not seen yet.
+# supply: omitted = not seen yet.
+# effects: `grade` is the lowest gear grade at which the effect is active (omitted = always).
+#   Stat-only grade effects (ATK +10% and the like) are left out: they are already
+#   inside the tooltip values a profile records.
+#   action = "unsupported" marks an effect the engine does not model; it triggers a warning when active.
+
+[primal_flame]
+name = "Primal Flame"
+category = "weapon"
+tags = ["sword"]
+supply = 0
+shape = [[0, 0], [0, 1], [0, 2]]
+skill = "Flame Surge"
+effects = [
+  { id = "basic_burn", trigger = "on_hit", action = "inflict_burn", amount = 1.5 },
+  { id = "skill_burn", trigger = "on_skill_hit", action = "activate_burn", times = 9 },
+  # "On Item Inflicting Burn: Inflict 1.5 Burn", read as a reaction to other items' inflictions.
+  { id = "item_burn_reaction", grade = "uncommon", trigger = "on_item_inflict_burn", action = "inflict_burn", amount = 1.5 },
+  # Burn that lands as a critical hit deals damage 2 times.
+  { id = "burn_crit_double", grade = "mythic", action = "unsupported" },
+]
+
+[garnet_ring]
+name = "Garnet Ring"
+category = "weapon"
+tags = ["ring"]
+supply = 0
+shape = [[0, 0]]
+effects = [
+  { id = "hit_burn", grade = "epic", trigger = "on_hit", action = "inflict_burn", amount = 4.5 },
+  { id = "start_burn_dmg", grade = "legendary", trigger = "battle_start", action = "burn_dmg_bonus", amount = 0.25 },
+  # Mythic: cooldown -1.5 s. Nothing to model, the tooltip cooldown already includes it.
+]
+
+[archmages_ring]
+name = "Archmage's Ring"
+category = "weapon"
+tags = ["ring"]
+supply = 0
+shape = [[0, 0]]
+effects = [
+  { id = "hit_burn", grade = "rare", trigger = "on_hit", action = "inflict_burn", amount = 4.5 },
+  # When dealing burn damage: Burn Crit Rate +3%.
+  { id = "burn_crit_rate", grade = "legendary", action = "unsupported" },
+  # Burn Crit DMG increases by 2 times the Burn Crit Rate.
+  { id = "burn_crit_dmg", grade = "mythic", action = "unsupported" },
+]
+
+[infernal_shield]
+name = "Infernal Shield"
+category = "armor"
+tags = ["shield"]
+supply = 0
+shape = [[0, 0], [0, 1]]
+effects = [
+  # Tooltip amounts for Sigma's Epic+2 Lv 42 piece; the fight showed 1.12x these.
+  { id = "start_trade", grade = "rare", trigger = "battle_start", action = "hp_for_block", hp_cost = 10.90e6, amount = 21.80e6 },
+  { id = "periodic_trade", trigger = "every", period_ms = 5000, action = "hp_for_block", hp_cost = 1.09e6, amount = 2.18e6 },
+  # Every 5 s, Block Gain +10%.
+  { id = "block_gain_ramp", grade = "legendary", action = "unsupported" },
+  # While Block is active, all DMG +30%.
+  { id = "block_all_dmg", grade = "mythic", action = "unsupported" },
+]
+
+[gloves_of_plague]
+name = "Gloves of Plague"
+category = "armor"
+tags = ["gloves"]
+supply = 0
+shape = [[0, 0]]
+effects = [
+  { id = "start_haste", trigger = "battle_start", action = "weapon_haste", amount = 0.10 },
+  { id = "plague", trigger = "on_weapon_hit", action = "inflict_common_debuff", amount = 2, chance = 0.5 },
+  # Also Poison DMG +100% (Poison is not modelled).
+  { id = "hp50_burn", grade = "legendary", action = "burn_dmg_bonus", amount = 1.0, condition = "player_hp_le_50" },
+  # When enemy HP <= 70%: "Effect is activated".
+  { id = "enemy_hp70", grade = "mythic", action = "unsupported" },
+]
+
+[assault_spear]
+name = "Assault Spear"
+category = "weapon"
+tags = ["spear"]
+supply = 4
+shape = [[0, 0], [0, 1], [0, 2], [0, 3]]
+# On hit: remove 3.95M Block and gain 10% haste.
+effects = [{ id = "block_for_haste", trigger = "on_hit", action = "unsupported" }]
+
+[longsword]
+name = "Longsword"
+category = "weapon"
+tags = ["sword"]
+supply = 3
+shape = [[0, 0], [0, 1], [0, 2]]
+# On hit: 50% chance to increase ATK DMG by 329.1K.
+effects = [{ id = "atk_ramp", trigger = "on_hit", action = "unsupported" }]
+
+[club]
+name = "Club"
+category = "weapon"
+tags = ["blunted"]
+supply = 2
+shape = [[0, 0], [0, 1]]
+
+[training_sword]
+name = "Training Sword"
+category = "weapon"
+tags = ["sword"]
+supply = 2
+shape = [[0, 0], [0, 1]]
+
+[training_staff]
+name = "Training Staff"
+category = "weapon"
+tags = ["staff"]
+# On Attack: Activate Spell. Which spell is governed by Mechanics.spell_rule.
+effects = [{ id = "cast", trigger = "on_attack", action = "activate_spell" }]
+
+[fireball]
+name = "Intermediate Magic: Fireball"
+category = "spell"
+tags = ["flame"]
+supply = 3
+
+[fire_bolt]
+name = "Beginner Magic: Fire Bolt"
+category = "spell"
+tags = ["flame"]
+supply = 2
