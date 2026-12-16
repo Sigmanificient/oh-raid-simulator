@@ -1,0 +1,64 @@
+# Item fire times, in game seconds since battle start, read from the cooldown animation of each item
+# in the bag panel (the sprite darkens when the item fires and refills until the next fire).
+# Method: per frame, fraction of the sprite's pixels matching the pre-battle frame; a fire is a drop
+# below 0.22 after reaching 0.55. Resolution about 0.05 s. A few fires are missed where floats cover
+# the item (visible as a doubled gap). Primal Flame, Assault Spear and Archmage's Ring are left out:
+# their sprites are too often covered for this detector.
+# tooltip cooldowns: infernal_shield 5 s (periodic effect), club 2.0, longsword 1.6, training_sword 1.8, garnet_ring 4.1
+profile = "sigma.oh"
+
+# Result: speed relative to the tooltip cooldown is 1.13 for the first cycle, about 1.58 from 1.5 s
+# (HP below half), about 1.74 after 5 s, identical in the raid and in Deep Cavern.
+
+[[fight]]
+name = "clan raid"
+source = "2026-12-16-sigma-raid.toml"
+infernal_shield = [4.09, 6.66, 9.26, 12.11, 14.84]
+club = [1.68, 3.02, 4.29, 5.55, 6.66, 7.86, 8.96, 10.1, 11.2, 12.3, 13.47, 14.57]
+longsword = [1.45, 2.51, 3.68, 4.69, 5.69, 6.66, 7.69, 8.63, 9.66, 10.53, 11.53, 12.54, 13.54, 14.41]
+training_sword = [1.55, 2.71, 3.88, 4.96, 6.09, 7.09, 8.2, 9.13, 10.14, 12.2, 13.2, 14.21]
+garnet_ring = [2.88, 5.55, 7.96, 10.46, 12.74]
+
+[[fight]]
+name = "deep cavern round 1"
+source = "2026-12-16-deep-cavern-100.toml"
+infernal_shield = [4.16, 6.46, 9.23]
+club = [1.69, 3.03, 4.22, 5.49, 6.73, 7.82, 8.96]
+longsword = [1.39, 2.52, 3.62, 4.66, 5.66, 6.73, 7.66, 8.7]
+training_sword = [1.56, 2.76, 3.83, 4.96, 6.06, 7.13, 8.16, 9.13]
+garnet_ring = [2.93, 5.49, 8.03]
+
+[[fight]]
+name = "deep cavern round 2"
+source = "2026-12-16-deep-cavern-100.toml"
+infernal_shield = [3.9, 6.69]
+club = [1.71, 3.02, 4.24, 5.55, 6.69, 7.87]
+longsword = [1.44, 2.52, 3.6, 4.68, 5.69, 6.69, 7.7]
+training_sword = [1.54, 2.72, 3.83, 4.98, 6.09, 7.1]
+
+[[fight]]
+name = "deep cavern round 3"
+source = "2026-12-16-deep-cavern-100.toml"
+infernal_shield = [4.08, 6.59, 9.27]
+club = [1.73, 3.01, 4.28, 5.55, 6.69, 7.87, 8.94]
+longsword = [1.47, 2.57, 3.61, 4.62, 5.76, 6.69, 7.7, 8.67]
+training_sword = [1.6, 2.67, 3.84, 4.98, 6.09, 7.16, 8.2, 9.17]
+garnet_ring = [2.87, 5.55, 8.06]
+
+[[fight]]
+name = "deep cavern round 4"
+source = "2026-12-16-deep-cavern-100.toml"
+infernal_shield = [3.79, 6.76, 9.23]
+club = [1.68, 3.05, 4.25, 5.49, 6.76, 7.86, 8.92, 10.13, 11.26]
+longsword = [1.42, 2.55, 3.79, 4.65, 5.72, 6.76, 7.66, 8.69, 9.63, 10.56]
+training_sword = [1.55, 2.75, 3.89, 4.99, 6.09, 7.16, 8.16, 9.13, 10.13, 11.13]
+garnet_ring = [2.95, 5.49, 7.96, 10.46]
+
+[[fight]]
+name = "deep cavern round 5"
+source = "2026-12-16-deep-cavern-100.toml"
+infernal_shield = [3.76, 6.8, 9.2, 12.04, 14.85]
+club = [1.68, 2.99, 4.29, 5.53, 6.7, 7.9, 9.0, 10.1, 11.17, 12.41, 13.41, 14.61]
+longsword = [1.45, 2.52, 3.66, 4.66, 5.73, 6.7, 7.66, 8.7, 9.64, 10.54, 11.54, 12.47, 13.41, 14.51]
+training_sword = [1.55, 2.72, 3.86, 5.03, 6.06, 7.1, 8.2, 9.2, 10.17, 11.17, 12.14, 13.21, 14.24]
+garnet_ring = [2.89, 5.53, 7.97, 10.4, 10.84, 12.81]
