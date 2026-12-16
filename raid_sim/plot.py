@@ -15,7 +15,7 @@ SURF, GRID = "#191919", "#333333"
 TEXT, TEXT2 = "#efefef", "#9c9c9c"
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"
 CRIT, MUTED = "#dc3c3d", "#5a5a5a"
-FONTS = ["Noto Sans CJK JP", "DejaVu Sans"]     # raid-tracker's font, else matplotlib's default
+FONTS = ["Noto Sans CJK JP", "Source Sans 3", "DejaVu Sans"]     # raid-tracker's font first
 
 UNIT = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
 
@@ -27,11 +27,27 @@ def fmt(v: float, digits: int = 3) -> str:
     return f"{v:.0f}"
 
 
-def _style(plt) -> None:  # type: ignore[no-untyped-def]
+def _usable_font() -> str:
+    """First family of FONTS with both a regular and a bold face installed.
+
+    A family can be present with only a thin face (a variable font registered at weight 100, say);
+    matplotlib then draws every label in it and warns "Failed to find font weight normal".
+    """
     from matplotlib import font_manager
-    installed = {f.name for f in font_manager.fontManager.ttflist}
+    weights: dict[str, set[int]] = {}
+    for f in font_manager.fontManager.ttflist:
+        w = f.weight if isinstance(f.weight, int) else font_manager.weight_dict.get(f.weight, 400)
+        weights.setdefault(f.name, set()).add(w)
+    for name in FONTS:
+        ws = weights.get(name, set())
+        if any(350 <= w <= 500 for w in ws) and any(w >= 600 for w in ws):
+            return name
+    return "DejaVu Sans"            # shipped with matplotlib
+
+
+def _style(plt) -> None:  # type: ignore[no-untyped-def]
     plt.rcParams.update({
-        "font.family": [f for f in FONTS if f in installed] or ["sans-serif"], "font.size": 10,
+        "font.family": [_usable_font()], "font.size": 10,
         "text.color": TEXT, "axes.labelcolor": TEXT2, "axes.edgecolor": GRID, "xtick.color": TEXT2,
         "ytick.color": TEXT2, "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF,
         "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
@@ -63,8 +79,8 @@ def _curve(r: Result, grid: list[int], field: str) -> list[float]:
     return out
 
 
-def fight(runs: list[Result], worst: Result, best: Result, out: Path, seed: int = 0) -> int:
-    """Plot many runs of one fight as a band, with the two luck bounds and one run's item lanes.
+def fight(runs: list[Result], out: Path, seed: int = 0) -> int:
+    """Plot many runs of one fight as an average with a min-max band, and one run's item lanes.
 
     Returns the index in `runs` of the run drawn in the lanes (the one whose total is closest to the average).
     """
@@ -74,11 +90,10 @@ def fight(runs: list[Result], worst: Result, best: Result, out: Path, seed: int 
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
 
-    every = [*runs, worst, best]
-    if any(r.events is None for r in every):
+    if any(r.events is None for r in runs):
         raise ValueError("every fight must be simulated with record=True")
     _style(plt)
-    end_ms = max(r.end_ms for r in every)
+    end_ms = max(r.end_ms for r in runs)
     end = end_ms / 1000
     grid = list(range(0, end_ms + 1, 10))
     x = [g / 1000 for g in grid]
@@ -87,7 +102,6 @@ def fight(runs: list[Result], worst: Result, best: Result, out: Path, seed: int 
     lo = [min(col) for col in zip(*totals)]
     hi = [max(col) for col in zip(*totals)]
     avg = [sum(col) / len(col) for col in zip(*totals)]
-    best_c, worst_c = _curve(best, grid, "total"), _curve(worst, grid, "total")
     mean_total = avg[-1]
     rep = min(range(len(runs)), key=lambda i: abs(runs[i].total() - mean_total))
     r = runs[rep]
@@ -98,41 +112,31 @@ def fight(runs: list[Result], worst: Result, best: Result, out: Path, seed: int 
                             gridspec_kw={"height_ratios": [3, 1.2, 0.3 * len(lanes) + 0.4], "hspace": 0.3,
                                          "top": 1 - 1.05 / height, "left": 0.07, "right": 0.88, "bottom": 0.05})
     _header(fig, f"{r.name} | simulated fight",
-            f"{len(runs)} runs of {end:g} s (seeds {seed} to {seed + len(runs) - 1}). Luck bounds: every roll "
-            "succeeds / fails (reachable outcomes; the best one is not proven to be the maximum). "
-            "Not validated against the raid.")
+            f"{len(runs)} runs of {end:g} s (seeds {seed} to {seed + len(runs) - 1}). The band spans the lowest and "
+            "highest run at each moment, not one single run. Not validated against the raid.")
 
     # ---------------------------------------------------------------- damage
     ax = axs[0]
-    ax.set_yscale("log")
-    floor = max(min(v for v in avg if v > 0) if any(avg) else 1.0, 1e6)
     ax.fill_between(x, lo, hi, color=BLUE, alpha=0.22, lw=0, step="post")
     ax.step(x, hi, where="post", color=BLUE, lw=0.8, alpha=0.7)
     ax.step(x, lo, where="post", color=BLUE, lw=0.8, alpha=0.7)
     ax.step(x, avg, where="post", color=BLUE, lw=2.4, zorder=3)
-    ax.step(x, best_c, where="post", color=ORANGE, lw=1.6, ls=(0, (5, 3)))
-    labels = [(best_c[-1], f"best luck  {fmt(best_c[-1])}", False), (hi[-1], f"max  {fmt(hi[-1])}", False),
-              (avg[-1], f"average  {fmt(avg[-1])}", True), (lo[-1], f"min  {fmt(lo[-1])}", False)]
-    # On a log axis, keep end labels at least a fifth of a decade apart.
+    top = hi[-1] or 1.0
     placed: list[float] = []
-    for v, text, bold in sorted(labels, reverse=True):
-        y = max(v, floor)
-        for p in placed:
-            if y > p / 10 ** 0.2:
-                y = p / 10 ** 0.2
+    for v, text, bold in ((hi[-1], f"max  {fmt(hi[-1])}", False), (avg[-1], f"average  {fmt(avg[-1])}", True),
+                          (lo[-1], f"min  {fmt(lo[-1])}", False)):
+        y = v
+        for p in placed:                    # keep end labels apart when the band is narrow
+            if y > p - 0.06 * top:
+                y = p - 0.06 * top
         placed.append(y)
         _end_label(ax, end, y, text, bold)
-    w = worst.total()
-    ax.text(0.99, 0.04, f"worst luck: {fmt(w)}" + (" (every attack misses, no burn is ever inflicted)" if w == 0 else ""),
-            transform=ax.transAxes, fontsize=9, color=TEXT2, ha="right")
-    if w > 0:
-        ax.step(x, worst_c, where="post", color=MUTED, lw=1.6, ls=(0, (5, 3)))
     if not r.burn_known:
         ax.text(0.5, 0.5, "burn damage unknown: totals are direct damage only", transform=ax.transAxes,
                 ha="center", color=CRIT, fontsize=11)
-    ax.set_ylim(floor, max(best_c[-1], hi[-1]) * 1.6)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: fmt(v)))
-    ax.set_title("Cumulative damage (log scale): average, and the min-max band of the runs")
+    ax.set_ylim(0, top * 1.12)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: fmt(v) if v else "0"))
+    ax.set_title("Cumulative damage: average, and the min-max band of the runs")
 
     # ---------------------------------------------------------------- burn stacks
     ax = axs[1]

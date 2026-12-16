@@ -376,13 +376,27 @@ class Tooltips(unittest.TestCase):
         from raid_sim import plot
         c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"), Mechanics(), ())
         runs = [simulate(c, 15_000, SeededRolls(k), record=True) for k in range(5)]
-        worst, best = (simulate(c, 15_000, ScriptedRolls((), default=v), record=True) for v in (False, True))
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "f.png"
-            rep = plot.fight(runs, worst, best, out)
+            rep = plot.fight(runs, out)
             mean = sum(r.total() for r in runs) / len(runs)
             self.assertEqual(rep, min(range(5), key=lambda i: abs(runs[i].total() - mean)))
             self.assertEqual(out.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+
+    def test_thin_only_font_is_skipped(self) -> None:
+        try:
+            from matplotlib import font_manager
+        except ImportError:
+            self.skipTest("matplotlib not installed")
+        from types import SimpleNamespace
+        from unittest import mock
+        from raid_sim import plot
+        fake = [SimpleNamespace(name="Noto Sans CJK JP", weight=100),            # a lone thin face
+                SimpleNamespace(name="Source Sans 3", weight="normal"), SimpleNamespace(name="Source Sans 3", weight=700)]
+        with mock.patch.object(font_manager.fontManager, "ttflist", fake):
+            self.assertEqual(plot._usable_font(), "Source Sans 3")
+        with mock.patch.object(font_manager.fontManager, "ttflist", fake[:1]):
+            self.assertEqual(plot._usable_font(), "DejaVu Sans")
 
     def test_overrides_and_missing_atk(self) -> None:
         c = compile_profile(profile([{"ref": "club", "damage": 7.0, "cooldown": 1.0}], stats={"crit_rate": 0.2}))

@@ -9,7 +9,7 @@ from pathlib import Path
 from . import evaluate, plot, report
 from .combat import simulate
 from .compile import bag_view_cooldowns, compile_profile
-from .damage import ScriptedRolls, SeededRolls
+from .damage import SeededRolls
 from .data import load_hp_curve, load_profile
 from .mechanics import Mechanics
 
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="oh-raid", description="Clan Raid combat simulator")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("check", "validate a profile and list what is not modelled"),
-                       ("simulate", "plot many runs of a fight: band, average, luck bounds"),
+                       ("simulate", "plot many runs of a fight: average and min-max band"),
                        ("evaluate", "damage distribution over many fights")):
         sp = sub.add_parser(name, help=text)
         sp.add_argument("profile", type=Path, help="profile file, e.g. profiles/sigma.toml")
@@ -73,14 +73,12 @@ def main(argv: list[str] | None = None) -> int:
         def run_one(rolls: object) -> object:
             return simulate(c, ms, rolls, a.enemy_hp, None, not a.boss, record=True)  # type: ignore[arg-type]
         runs = [run_one(SeededRolls(a.seed + k)) for k in range(a.runs)]
-        worst, best = (run_one(ScriptedRolls((), default=v)) for v in (False, True))
         out = a.out or Path(f"{a.profile.stem}-seed{a.seed}.png")
-        rep = plot.fight(runs, worst, best, out, a.seed)  # type: ignore[arg-type]
+        rep = plot.fight(runs, out, a.seed)  # type: ignore[arg-type]
         totals = sorted(r.total() for r in runs)  # type: ignore[attr-defined]
         h = report.human
         print(f"{profile.name}: {a.runs} runs of {a.duration:g}s: min {h(totals[0])}, average "
               f"{h(sum(totals) / len(totals))}, max {h(totals[-1])}")
-        print(f"  luck bounds: worst {h(worst.total())}, best {h(best.total())}")  # type: ignore[attr-defined]
         print(f"figure: {out}")
         if a.trace or a.table:
             trace: list[str] = []
