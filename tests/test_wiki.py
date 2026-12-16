@@ -66,5 +66,28 @@ class WikiTable(unittest.TestCase):
         self.assertGreater(compared, 50)
 
 
+HEROES = tomllib.loads((ROOT / "data" / "wiki" / "heroes.toml").read_text())
+# Profile blessing kind -> wiki roll ranges. Fixed-value hero blessings list their possible values.
+BLESSING_RANGES = {k: HEROES["blessing"]["common"][w] for k, w in {
+    "crit_dmg": "crit_dmg", "all_dmg": "all_dmg", "burn_dmg": "burn_dmg", "item_haste": "item_haste",
+    "hp": "hp", "creature_dmg": "creature_weapon_dmg"}.items()}
+FIXED_BLESSINGS = {"dmg_when_hp_le_50": (25, 40, 80), "forbidden_power": (20, 40)}
+REPEATABLE = {"sword_dmg"}      # class blessings can be rolled more than once; profiles store the sum
+
+
+class ProfileBlessings(unittest.TestCase):
+    def test_rolls_within_wiki_ranges(self):
+        for path in sorted((ROOT / "profiles").glob("*.toml")):
+            for kind, value in tomllib.loads(path.read_text()).get("blessings", {}).items():
+                with self.subTest(profile=path.name, kind=kind):
+                    if kind in FIXED_BLESSINGS:
+                        self.assertIn(value, FIXED_BLESSINGS[kind])
+                    elif kind in REPEATABLE:
+                        lo, hi = HEROES["blessing"]["class"]["range"][2][0], HEROES["blessing"]["class"]["range"][5][1]
+                        self.assertTrue(any(n * lo <= value <= n * hi for n in range(1, 6)))
+                    else:
+                        self.assertTrue(any(lo <= value <= hi for lo, hi in BLESSING_RANGES[kind] if hi))
+
+
 if __name__ == "__main__":
     unittest.main()
