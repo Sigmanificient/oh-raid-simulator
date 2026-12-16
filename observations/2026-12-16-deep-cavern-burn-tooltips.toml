@@ -1,0 +1,27 @@
+# Burn tooltip readings, Sigma, Deep Cavern stage 100, rounds 1-5 (screenshots 5337-5345),
+# plus the earlier reference reading. Tooltip text: "When hit, 50% chance to take X DMG.
+# DMG increases in proportion to Burn stacks."
+profile = "sigma.oh"
+mode = "deep_cavern"
+player_max_hp = 24.42e6
+
+# [round, stacks, tooltip damage, player HP, enemy HP, enemy at or below half HP]
+# Enemy max HP is not shown; "at or below half" is judged from the HP bar, and is certain for 0.
+readings = [
+  [1, 44, 36.56e6, 9.76e6, 1.06e9, false],
+  [1, 64, 75.06e6, 6.10e6, 577.5e6, true],
+  [2, 29, 16.16e6, 12.21e6, 2.22e9, false],
+  [2, 109, 127.8e6, 7.32e6, 564.8e6, true],
+  [3, 35, 19.50e6, 12.21e6, 4.70e9, false],
+  [3, 148, 133.1e6, 16.48e6, 0.0, true],
+  [4, 202, 236.9e6, 1.22e6, 0.0, true],
+  [5, 276, 323.7e6, 1.22e6, 0.0, true],
+]
+# Context not recorded: 27 stacks, 31.66M (same per-stack value as the readings with both bonuses).
+
+# Fit: damage = stacks * base * (1 + 0.38 + 0.25 + 0.80 * [player HP < half] + 1.00 * [enemy HP <= half])
+#   0.38  Burn DMG Increase (stat sheet)      0.25  Garnet Ring, start of battle
+#   0.80  blessing "DMG +80% when HP is 50% or below"   1.00  Gloves of Plague (legendary)
+# base = 341.92K per stack, every reading within 0.04%.
+# Player HP 12.21M (exactly half of 24.42M) does NOT enable the blessing; 9.76M does.
+fit_base = 341.92e3
