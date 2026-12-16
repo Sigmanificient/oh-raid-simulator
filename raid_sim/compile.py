@@ -1,9 +1,10 @@
-"""Resolve a Build into the flat structure the combat loop reads."""
+"""Resolve a Profile into the flat structure the combat loop reads."""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .data import Bag, Build, Effect, Mechanics, Placed
+from .data import Effect, Placed, Profile
+from .mechanics import Mechanics
 
 
 @dataclass(frozen=True)
@@ -45,37 +46,34 @@ def cells(p: Placed) -> frozenset[tuple[int, int]] | None:
     return frozenset(out)
 
 
-def validate_bag(bag: Bag) -> list[str]:
+def validate_bag(profile: Profile) -> list[str]:
     """Return hard errors (overlap, out of grid, supply). Unknown data is reported by compile(), not here."""
     errors: list[str] = []
     occupied: dict[tuple[int, int], str] = {}
-    for p in bag.items:
+    for p in profile.items:
         if p.rot % 90:
             errors.append(f"{p.uid}: rotation {p.rot} is not a multiple of 90")
         cs = cells(p)
         if cs is None:
             continue
-        if bag.mask is None:
+        if profile.mask is None:
             errors.append(f"{p.uid}: placed but the bag has no mask")
             continue
         for x, y in sorted(cs):
-            if not (0 <= y < len(bag.mask) and 0 <= x < len(bag.mask[y]) and bag.mask[y][x] == "#"):
+            if not (0 <= y < len(profile.mask) and 0 <= x < len(profile.mask[y]) and profile.mask[y][x] == "#"):
                 errors.append(f"{p.uid}: cell ({x},{y}) is outside the bag")
             elif (x, y) in occupied:
                 errors.append(f"{p.uid}: cell ({x},{y}) overlaps {occupied[(x, y)]}")
             else:
                 occupied[(x, y)] = p.uid
-    known = sum(p.item.supply_cost or 0 for p in bag.items)
-    if known > bag.supply_capacity:
-        errors.append(f"supply {known} exceeds capacity {bag.supply_capacity}")
-    complete = not any(p.item.supply_unknown for p in bag.items)
-    if complete and bag.supply_used_displayed is not None and known != bag.supply_used_displayed:
-        errors.append(f"supply adds up to {known}, the game displayed {bag.supply_used_displayed}")
+    known = sum(p.item.supply or 0 for p in profile.items)
+    if known > profile.supply:
+        errors.append(f"supply {known} exceeds capacity {profile.supply}")
     return errors
 
 
-def _neighbors(bag: Bag) -> tuple[frozenset[int], ...] | None:
-    cs = [cells(p) for p in bag.items]
+def _neighbors(profile: Profile) -> tuple[frozenset[int], ...] | None:
+    cs = [cells(p) for p in profile.items]
     if any(c is None for c in cs):
         return None
     out = []
@@ -85,19 +83,19 @@ def _neighbors(bag: Bag) -> tuple[frozenset[int], ...] | None:
     return tuple(out)
 
 
-def compile_build(build: Build, mech: Mechanics | None = None) -> Compiled:
-    mech = mech or build.mechanics
-    errors = validate_bag(build.bag)
+def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
+                    hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
+    errors = validate_bag(profile)
     if errors:
         raise ValueError("invalid bag:\n  " + "\n  ".join(errors))
-    neighbors = _neighbors(build.bag)
+    neighbors = _neighbors(profile)
     warnings: list[str] = []
     if neighbors is None:
         warnings.append("bag placements unknown: positional effects cannot be evaluated")
         if mech.weapon_hit_scope == "adjacent":
             raise ValueError("weapon_hit_scope=adjacent needs known placements")
     items: list[CItem] = []
-    for i, p in enumerate(build.bag.items):
+    for i, p in enumerate(profile.items):
         by: dict[str, list[Effect]] = {}
         for e in p.effects:
             by.setdefault(e.trigger, []).append(e)
@@ -115,18 +113,16 @@ def compile_build(build: Build, mech: Mechanics | None = None) -> Compiled:
     if mech.burn_damage_per_stack is None:
         warnings.append("burn_damage_per_stack unknown: burn damage is NOT computed, totals are direct damage only")
     if any(e.condition == "player_hp_le_50" for c in items for es in c.by_trigger.values() for e in es) \
-            and not build.scripted_player_hp:
-        warnings.append("HP-conditional effects present but boss attacks are not simulated and no scripted_player_hp given")
+            and not hp_curve:
+        warnings.append("HP-conditional effects present, but boss attacks are not simulated and no --fight HP curve was given")
     unsupported = [f"{c.uid}.{e.id}" for c in items for es in c.by_trigger.values() for e in es if e.action == "unsupported"]
     if unsupported:
         warnings.append("active effects that are NOT modelled: " + ", ".join(unsupported))
-    ignored = [k for k, v in (("hero", build.hero), ("aura", build.aura), ("artifact", build.artifact),
-                              ("pets", build.pets), ("blessings", build.blessings)) if v]
-    if ignored:
-        warnings.append("recorded but not applied (assumed already inside displayed tooltip values, stacking unknown): "
-                        + ", ".join(ignored))
-    return Compiled(build.name, tuple(items), neighbors, spells, mech, build.player_hp,
-                    build.scripted_player_hp, tuple(warnings))
+    if any(p.item.supply is None for p in profile.items):
+        warnings.append("supply cost unknown for: " + ", ".join(p.uid for p in profile.items if p.item.supply is None))
+    if profile.unapplied:
+        warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
+    return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, hp_curve, tuple(warnings))
 
 
 def with_mechanics(c: Compiled, **overrides: object) -> Compiled:

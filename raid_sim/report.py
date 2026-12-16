@@ -5,7 +5,7 @@ from dataclasses import fields
 
 from .combat import Result
 from .compile import Compiled
-from .data import STATUS, Mechanics
+from .mechanics import STATUS, Mechanics
 from .evaluate import Exact, McStats
 
 

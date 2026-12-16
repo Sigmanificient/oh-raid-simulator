@@ -1,17 +1,17 @@
-"""CLI: python -m raid_sim {validate,simulate,evaluate} --build FILE ..."""
+"""CLI: oh-raid {check,simulate,evaluate} PROFILE ...   (or python -m raid_sim ...)"""
 from __future__ import annotations
 
 import argparse
 import json
 import sys
-from dataclasses import replace
 from pathlib import Path
 
 from . import evaluate, report
 from .combat import simulate
-from .compile import compile_build
+from .compile import compile_profile
 from .damage import SeededRolls
-from .data import load_build
+from .data import load_hp_curve, load_profile
+from .mechanics import Mechanics
 
 
 def _overrides(pairs: list[str]) -> dict[str, object]:
@@ -21,36 +21,40 @@ def _overrides(pairs: list[str]) -> dict[str, object]:
         try:
             out[k] = json.loads(v)
         except json.JSONDecodeError:
-            out[k] = v
+            out[k] = v                  # bare strings: --set spell_rule=round_robin
     return out
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="raid_sim")
+    ap = argparse.ArgumentParser(prog="oh-raid", description="Clan Raid combat simulator")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("validate", "simulate", "evaluate"):
-        sp = sub.add_parser(name)
-        sp.add_argument("--build", type=Path, required=True)
+    for name, text in (("check", "validate a profile and list what is not modelled"),
+                       ("simulate", "run one fight and print the per-item breakdown"),
+                       ("evaluate", "damage distribution over many fights")):
+        sp = sub.add_parser(name, help=text)
+        sp.add_argument("profile", type=Path, help="profile file, e.g. profiles/sigma.oh")
         sp.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
-                        help="override a Mechanics field, e.g. --set burn_tick_ms=500")
-        if name != "validate":
-            sp.add_argument("--duration", type=float, default=15.0, help="seconds")
+                        help="override a mechanics rule, e.g. --set burn_tick_ms=500")
+        sp.add_argument("--fight", type=Path, help="observation file whose player_hp_curve drives HP-conditional effects")
+        if name != "check":
+            sp.add_argument("--duration", type=float, default=15.0, help="seconds (default 15)")
             sp.add_argument("--seed", type=int, default=0)
-            sp.add_argument("--enemy-hp", type=float, default=None, help="regular-encounter mode: stop on enemy death")
+            sp.add_argument("--enemy-hp", type=float, help="regular-encounter mode: stop on enemy death")
         if name == "simulate":
-            sp.add_argument("--trace", action="store_true")
+            sp.add_argument("--trace", action="store_true", help="print every event")
         if name == "evaluate":
             sp.add_argument("--samples", type=int, default=10_000)
             sp.add_argument("--exact-budget", type=int, default=50_000)
     a = ap.parse_args(argv)
     try:
-        build = load_build(a.build)
-        c = compile_build(build, replace(build.mechanics, **_overrides(a.set)))
-    except (ValueError, TypeError, KeyError) as e:
+        profile = load_profile(a.profile)
+        c = compile_profile(profile, Mechanics(**_overrides(a.set)), load_hp_curve(a.fight) if a.fight else ())
+    except (OSError, ValueError, TypeError, KeyError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    if a.cmd == "validate":
-        print(f"{build.name}: ok, {len(c.items)} items")
+    if a.cmd == "check":
+        print(f"{profile.name}: ok, {len(c.items)} items, supply "
+              f"{sum(p.item.supply or 0 for p in profile.items)}/{profile.supply}")
         print(report.caveats(c))
         return 0
     ms = round(a.duration * 1000)
