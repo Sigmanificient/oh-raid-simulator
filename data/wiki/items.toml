@@ -1014,3 +1014,566 @@ tags = ["tool"]
 effect = "Start of Battle: Increase all Item Block Gain by 10%."
 footprint = ["F", "F", "F"]
 value = -1
+
+# --- Ranger ---
+
+[training_bow]
+name = "Training Bow"
+class = "ranger"
+grade = "common"
+tags = ["weapon", "bow"]
+damage = 1.75
+cooldown = 1.6
+accuracy = 0.55
+footprint = ["F", "F"]
+value = 5
+recipes = ["Hunter's Bow", "Poison Bow", "Shiny Bow"]
+
+[hunters_bow]
+name = "Hunter's Bow"
+class = "ranger"
+grade = "uncommon"
+tags = ["weapon", "bow"]
+damage = 1.75
+cooldown = 1.6
+accuracy = 0.55
+effect = "Start of Battle: Gain 10 Focus."
+footprint = ["F", "F"]
+value = 8
+recipes = ["Flaming Trail", "Tracker's Bow"]
+components = ["Training Bow", "Target"]
+
+[trackers_bow]
+name = "Tracker's Bow"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "bow"]
+damage = 2.8
+cooldown = 1.9
+accuracy = 0.55
+effect = "Start of Battle: Gain 15 Focus for 15s. Crit Rate increases by 0.25% per Focus stack."
+footprint = ["F", "F", "F"]
+value = 14
+recipes = ["True Sight"]
+components = ["Hunter's Bow", "Hawk's Claw"]
+# The wiki lists True Sight itself among its components (with Hawk Feather Talisman).
+
+[true_sight]
+name = "True Sight"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "bow"]
+damage = 3.8
+cooldown = 1.9
+accuracy = 0.55
+effect = "Start of Battle: Gain 20 Focus for 15s. Once 40 Focus Reached: Crit DMG increases by 80%. Crit Rate increases by 0.5% per Focus stack."
+footprint = ["F", "F", "F", "F"]
+value = 20
+
+[flaming_trail]
+name = "Flaming Trail"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "bow"]
+damage = 2.2
+cooldown = 1.7
+accuracy = 0.55
+effect = "Start of Battle: Gain 10 Focus. On Hit: Inflict 2 Burn for 4s and 10% Reduction to enemy Healing for 4s."
+footprint = ["F", "F", "F"]
+value = 14
+components = ["Hunter's Bow", "Torch"]
+
+[shiny_bow]
+name = "Shiny Bow"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "bow"]
+damage = 2.1
+cooldown = 2.0
+accuracy = 0.6
+effect = "When HP is below or equal to 50%: Gain 15 Dodge for 4s."
+footprint = ["F", "F", "F"]
+value = 16
+recipes = ["Black Bow"]
+components = ["Training Bow", "Fairy Dust"]
+
+[black_bow]
+name = "Black Bow"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "bow"]
+damage = 2.4
+cooldown = 2.0
+accuracy = 0.6
+effect = "On successful Evasion: The next attack hits two times."
+footprint = ["F", "F", "F"]
+value = 16
+recipes = ["Shadow Hunter"]
+components = ["Shiny Bow", "Crow Amulet or Black Feather"]
+
+[shadow_hunter]
+name = "Shadow Hunter"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "bow"]
+damage = 2.4
+cooldown = 2.0
+accuracy = 0.6
+effect = "On Successful Evasion: Attack. Attacks 2 times."
+footprint = ["FF", "FF", "FF"]
+value = -1
+components = ["Black Bow", "Black Bow"]
+
+[fairy_bow]
+name = "Fairy Bow"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "bow"]
+damage = 2.5
+cooldown = 2.9
+accuracy = 0.65
+effect = "On Hit: Heal 0.05x Max HP. When HP is below or equal to 50%: Heal 0.15x Max HP (Activates once per battle)."
+footprint = ["FF", "FF", ".F"]
+value = 16
+components = ["Shiny Bow", "Fairy"]
+
+[fairy_forest_twig]
+name = "Fairy Forest Twig"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "bow"]
+damage = 1.8
+cooldown = 1.6
+accuracy = 0.6
+effect = "Start of Battle: Heal increased by 15%. On linked Weapon Hit: 40% chance to Heal 0.05x Max HP and randomly Cleanse 3 debuff(s)."
+footprint = ["F..S.", "FSSSS", "F..S."]
+value = 14
+components = ["Fairy Blessing", "Broom"]
+
+[poison_bow]
+name = "Poison Bow"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "bow"]
+damage = 1.75
+cooldown = 1.6
+accuracy = 0.55
+effect = "On Hit: Inflict 3 Poison."
+footprint = ["F", "F"]
+value = 10
+components = ["Training Bow", "Poison Powder", "Poison Powder"]
+
+[crossbow]
+name = "Crossbow"
+class = "ranger"
+grade = "uncommon"
+tags = ["weapon", "crossbow"]
+damage = 2.0
+cooldown = 2.9
+accuracy = 0.65
+effect = "Start of Battle: Immediately Attack."
+footprint = [".F", "FF", ".F"]
+value = 4
+recipes = ["Poison Crossbow", "Arbalest"]
+
+[arbalest]
+name = "Arbalest"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "crossbow"]
+damage = 3.0
+cooldown = 2.9
+accuracy = 0.65
+effect = "Start of Battle: Gain 45% Accuracy for 10s, immediately Attack."
+footprint = ["FFF", ".F.", ".F."]
+value = 10
+recipes = ["Bola Launcher", "Dragon Slayer"]
+components = ["Crossbow", "Telescope"]
+
+[bola_launcher]
+name = "Bola Launcher"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "rock", "crossbow"]
+damage = 2.0
+cooldown = 3.0
+accuracy = 0.8
+effect = "Attacks 2 times. Start of Battle: Immediately Attack. On Hit: Remove 3.0x Block."
+footprint = ["FFF", ".F.", ".F."]
+value = 18
+components = ["Arbalest", "Bola"]
+
+[dragon_slayer]
+name = "Dragon Slayer"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "crossbow"]
+damage = 3.6
+cooldown = 3.0
+accuracy = 0.65
+effect = "Start of Battle: Gain 45% Accuracy for 10s, immediately Attack. On Hit: Inflict 7.5 Burn."
+footprint = ["FFF", ".F.", ".F."]
+value = 20
+components = ["Arbalest", "Dragon"]
+
+[poison_crossbow]
+name = "Poison Crossbow"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "crossbow"]
+damage = 2.4
+cooldown = 2.9
+accuracy = 0.65
+effect = "Start of Battle: Attack. On Hit: Immediately Inflict 2 Poison."
+footprint = [".F", "FF", ".F"]
+value = 6
+recipes = ["Venomous Crossbow"]
+components = ["Crossbow", "Poison Powder"]
+
+[venomous_crossbow]
+name = "Venomous Crossbow"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "crossbow"]
+damage = 2.4
+cooldown = 2.9
+accuracy = 0.65
+effect = "Start of Battle: Attack. On Hit: Immediately Inflict 2 Poison."
+footprint = [".F", "FF", ".F"]
+value = 12
+recipes = ["Violet Assassin"]
+components = ["Poison Crossbow", "Venomous Insect"]
+
+[violet_assassin]
+name = "Violet Assassin"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "crossbow"]
+damage = 1.75
+cooldown = 2.9
+accuracy = 0.65
+effect = "Attack 2 times. Start of Battle: Immediately Attack. On Hit: Inflict 7 Poison."
+footprint = ["FFF", ".F.", ".F."]
+value = 20
+components = ["Venomous Crossbow", "Widow Spider"]
+
+[triple_crossbow]
+name = "Triple Crossbow"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "crossbow"]
+damage = 1.5
+cooldown = 4.5
+accuracy = 0.5
+effect = "Attack three times. Start of Battle: Gain 50% Accuracy and 25% Crit Rate for 10s, immediately Attack."
+footprint = ["FFF", "FFF", ".F."]
+value = 20
+components = ["Arbalest", "Tracker's Bow"]
+
+[rope_whip]
+name = "Rope Whip"
+class = "ranger"
+grade = "epic"
+tags = ["weapon"]
+damage = 1.7
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: linked Creature Haste +15%."
+footprint = [".FSSSS", "FF....", "F....."]
+value = 10
+recipes = ["Cobra Whip", "Galeclaw"]
+components = ["Whip", "Rope Trap"]
+
+[cobra_whip]
+name = "Cobra Whip"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 1.7
+cooldown = 3.0
+accuracy = 0.85
+effect = "For each Poison stack on the enemy, linked Creature gains 0.2% Haste. On Hit: Inflict 1 Poison for each linked Creature."
+footprint = [".FSSSS", "FFSSSS", "F....."]
+value = 18
+components = ["Rope Whip", "Widow Spider"]
+
+[galeclaw]
+name = "Galeclaw"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon"]
+damage = 2.0
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: linked Creature gains 15% Haste. Linked Creature gains 0.25% Crit Rate per Focus stack."
+footprint = [".S..S.", ".S.S..", ".SS...", ".FSSSS", "FF....", "F....."]
+value = 14
+components = ["Rope Whip", "Hawk's Claw"]
+
+[harpoon]
+name = "Harpoon"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "spear"]
+damage = 1.9
+cooldown = 2.7
+accuracy = 0.8
+effect = "On linked Crossbow Hit: 35% chance to Attack."
+footprint = ["F", "F", "F", "S"]
+value = 12
+recipes = ["Golden Harpoon"]
+components = ["Spear", "Rope Trap"]
+
+[golden_harpoon]
+name = "Golden Harpoon"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "spear"]
+damage = 1.9
+cooldown = 2.7
+accuracy = 0.8
+effect = "On linked Crossbow Hit: 50% chance to Attack."
+footprint = ["F", "F", "F", "S"]
+value = 16
+components = ["Harpoon", "Golden Pig"]
+
+[spider_fang]
+name = "Spider Fang"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "sword"]
+damage = 0.8
+cooldown = 1.9
+accuracy = 0.55
+effect = "Start of Battle: Gain 15 Focus for 15s. Crit Rate increases by 0.25% per Focus stack."
+footprint = ["F", "F", "F", "S"]
+value = -1
+components = ["Dagger", "Widow Spider"]
+
+[dancing_crescent_moon]
+name = "Dancing Crescent Moon"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "sword"]
+damage = 1.2
+cooldown = 7.0
+accuracy = 0.55
+effect = "On Evasion and linked Weapon Attack: Refunds 25% of Cooldown."
+footprint = ["S..", "F..", "FFS"]
+value = 8
+
+[bear_trap]
+name = "Bear Trap"
+class = "ranger"
+grade = "uncommon"
+tags = ["weapon", "trap"]
+damage = 3.6
+cooldown = 4.0
+accuracy = 0.9
+effect = "Attacks once per battle. On Attack: Remove 10 Dodge from the enemy."
+footprint = ["FF"]
+value = 6
+recipes = ["Hound", "Enhanced Bear Trap"]
+
+[enhanced_bear_trap]
+name = "Enhanced Bear Trap"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "trap"]
+damage = 5.4
+cooldown = 5.0
+accuracy = 0.9
+effect = "Attacks once per battle. On Attack: Remove 20 Dodge from the enemy."
+footprint = ["FF", "FF"]
+value = 12
+components = ["Bear Trap", "Rope Trap"]
+
+[bola]
+name = "Bola"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "trap"]
+damage = 1.2
+cooldown = 3.0
+accuracy = 0.8
+effect = "Attacks two times. On Hit: Removes 1.8x Block."
+footprint = [".F", "FF", "F."]
+value = 4
+recipes = ["Bola Launcher"]
+components = ["Rope Trap", "Rock", "Rock"]
+
+[baby_hawk]
+name = "Baby Hawk"
+class = "ranger"
+grade = "uncommon"
+tags = ["weapon", "creature"]
+damage = 1.8
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: 60% chance to gain 3 Focus."
+footprint = ["F"]
+value = 5
+recipes = ["Hawk"]
+
+[hawk]
+name = "Hawk"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 2.1
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: Gain 3 Focus."
+footprint = ["F.", "FF"]
+value = 8
+recipes = ["War Hawk"]
+components = ["Baby Hawk", "Target"]
+
+[war_hawk]
+name = "War Hawk"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 2.2
+cooldown = 2.5
+accuracy = 0.85
+effect = "Start of Battle: Increase Crit DMG of linked Weapon by 40%. On linked Weapon Hit: 25% chance to gain 3 Focus."
+footprint = ["...FF", "S.SFF", ".S.S.", "..S..", "...S."]
+value = 16
+components = ["Hawk", "Hawk Feather Talisman"]
+
+[large_crow]
+name = "Large Crow"
+class = "ranger"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 3.6
+cooldown = 2.5
+accuracy = 0.85
+effect = "On Hit: Gain 5 Dodge by consuming 5 Focus."
+footprint = ["F.F", "FFF", ".F."]
+value = 6
+components = ["Hawk", "Crow Amulet or Black Feather"]
+
+[detection_dog]
+name = "Detection Dog"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 1.3
+cooldown = 3.7
+accuracy = 0.85
+effect = "On Hit: Increases linked Weapon's Accuracy by 50% until the next hit, and that weapon refunds 40% of Cooldown."
+footprint = [".F.", "SFF"]
+value = 6
+components = ["Friendly Dog", "Monocle"]
+
+[hound]
+name = "Hound"
+class = "ranger"
+grade = "rare"
+tags = ["weapon", "creature", "trap"]
+damage = 1.6
+cooldown = 3.7
+accuracy = 0.85
+effect = "On linked Weapon Hit: 50% chance to Attack. On Attack: Remove 5 Dodge from the enemy."
+footprint = ["FFS", "FF."]
+value = 10
+components = ["Friendly Dog", "Bear Trap"]
+
+[beast_hunter]
+name = "Beast Hunter"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "creature", "trap"]
+damage = 1.7
+cooldown = 3.7
+accuracy = 0.85
+effect = "On linked Weapon Hit: 50% chance to Attack. DMG scales with enemy HP, up to 100% of ATK. On Attack: Remove 5 Dodge from the enemy."
+footprint = [".FFS", "FFF."]
+value = 10
+components = ["Hound", "Whip"]
+
+[venomous_fairy]
+name = "Venomous Fairy"
+class = "ranger"
+grade = "epic"
+tags = ["weapon", "creature"]
+damage = 1.5
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: Inflict 5 Poison. On Inflicting 30 Poison: Gain 0.08x Block."
+footprint = ["FF", "FF"]
+value = 14
+components = ["Fairy", "Venomous Insect"]
+
+[marksmans_hat]
+name = "Marksman's Hat"
+class = "ranger"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: Increase Max HP by 20% and increase linked Weapon Accuracy by 45%."
+footprint = ["SSFF"]
+value = 10
+components = ["Leather Helmet", "Telescope"]
+
+[crow_hat]
+name = "Crow Hat"
+class = "ranger"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block, and Gain 25 Dodge for 4s."
+footprint = ["FF"]
+value = 10
+components = ["Leather Helmet", "Crow Amulet or Black Feather"]
+
+[fairy_armor]
+name = "Fairy Armor"
+class = "ranger"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.40x Block. When HP is below or equal to 50%: Immediately Heal 0.50x Max HP (Activates once per battle)."
+footprint = ["FF", "FF"]
+value = 12
+components = ["Leather Armor", "Fairy Blessing"]
+
+[hawks_claw_gloves]
+name = "Hawk's Claw Gloves"
+class = "ranger"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: linked Weapon gains 20% Haste. Linked Weapon's Crit Rate increases by 0.25% per Focus stack."
+footprint = ["SFS"]
+value = 10
+components = ["Leather Gloves", "Hawk's Claw"]
+
+[leather_boots]
+name = "Leather Boots"
+class = "ranger"
+grade = "uncommon"
+tags = ["armor"]
+effect = "Start of Battle: Gain 10 Dodge."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Winged Boots", "Crow's Claw"]
+
+[winged_boots]
+name = "Winged Boots"
+class = "ranger"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: Gain 10 Dodge. On Successful Evasion: Cleanse 5 Freeze. If there is no Freeze to Cleanse, gain 1 Swift."
+footprint = ["F", "F"]
+value = 12
+recipes = ["Air Walker"]
+components = ["Leather Boots", "Broom"]
+
+[air_walker]
+name = "Air Walker"
+class = "ranger"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 10 Dodge. On Successful Evasion: Cleanse 5 Freeze. If there is no Freeze to Cleanse, gain 2 Swift."
+footprint = ["FF", "F."]
+value = 20
+components = ["Winged Boots", "Hawk Feather Talisman"]
