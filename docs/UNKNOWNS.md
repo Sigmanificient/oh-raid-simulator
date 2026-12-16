@@ -84,7 +84,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 |---|---|---|
 | `crit_multiplier = 2.0` | stat sheet says "Crit DMG 100%", plus "Weapon Crit DMG Increase 4%" | record a slow fight with one weapon; compare white vs crit floats for the same item |
 | Crit is rolled only after a hit, hit chance = displayed % | "85%" might be something else | count MISS / hits per item over several recordings (binomial check) |
-| The profile's `haste_curve` is applied to every item alike | Longsword runs about 6% slower than the others, the shield 5% faster; Assault Spear has its own haste gain | per-item curves once the detector handles covered sprites |
+| One cooldown speed for every item: (1 + Item Haste) x 1.40 below half HP (Forbidden Power) x 1.10 at a quarter HP | Longsword runs about 6% slower than the others, the shield 5% faster; Assault Spear has its own haste gain | per-item curves once the detector handles covered sprites |
 | The 0.46 s damage seen at the start of the raid is not an item attack | no item fires before 1.4 s | find its source frame |
 | Triggers resolve immediately, depth-first | game may queue them | only matters once burn damage is modelled; compare order of floats on a frame |
 | Reactions to burn infliction are not themselves reacted to | unknown | count "+N" burn floats in the bag panel per source hit |
@@ -97,7 +97,9 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 | Parameter | Candidates | What would settle it |
 |---|---|---|
-| How the burn base derives from the profile | fitted per profile (341.92K for Sigma) | the same tooltip readings on a second profile, or after an ATK change |
+| How the burn base derives from the profile | `burn_base_per_atk` = 10.72% of ATK, from one profile (341.92K for ATK 3.19M) | the same tooltip readings on a second profile, or after an ATK change |
+| Hero HP drain | stored per hero as fractions of max HP (`heroes.toml`), measured with Infernal Shield equipped. How it splits between the hero and the shield, and how it scales with stars, is unknown | a fight without the shield |
+| Supply by hero stars | only the star levels seen are in `heroes.toml` | hero screens at other star counts |
 | Raid boss HP | "This enemy cannot die" (boss trait). Whether it has an HP bar that can pass below half is not shown, so the gloves' +100% is taken as never applying in the raid. `--enemy-hp N --boss` tests the alternative. The "13.53B" in the Clan Raid header is the player's raid damage so far that day (the first fight), not boss HP | boss HP bar in a raid recording, if the game shows one |
 | Whether "Final DMG dealt to Bosses 7%" applies on top in the raid | not applied | |
 | Which hits can proc burn | all landed hits including skills (current), weapon hits only, per-item rules | burn-coloured floats per frame against item fire times |
@@ -108,7 +110,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | What "Activate" counts | for weapons it equals landed hits (fires x accuracy: 28 of 33 in R3, 22 of 25 in R2). Primal Flame's count (16 to 35) is hits + casts + 9 per cast, plus 5 to 7 unexplained | |
 | Flame Surge | cooldown runs on the haste curve (casts near 5.5 s and 10 s); 9 guaranteed procs (seen in R4), yet only about 2 per cast in the raid | burn tooltip and boss traits during a raid |
 | Enemy evasion and boss rules | not modelled. Needed for R1, R5 and the raid | MISS counts per fight; whether the raid's Burn tooltip still says 50% |
-| Unexplained last x1.10 of haste after about 5 s | part of `haste_curve` | which effect triggers near 5 s (HP reaches 25% at 5.15 s) |
+| Unexplained last x1.10 of haste after about 5 s | `low_hp_extra_haste`, tied to HP reaching a quarter because that is when it appears | which effect triggers near 5 s (HP reaches 25% at 5.15 s) |
 | `burn_tick_ms` | off by default: the tooltip describes on-hit damage only | |
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
 | `weapon_hit_scope` for gloves | all weapons, adjacent weapons, marked slots | move one gloves away from all weapons, compare its debuff row |

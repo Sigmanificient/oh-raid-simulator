@@ -46,10 +46,40 @@ Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 
 ## Writing a profile
 
-A profile says what you have, not what it does. Gear effects come from the game data and are switched on
-by the piece's `grade`; an `artifact` reference adjusts its target item. What a profile must carry itself
-is whatever only exists per setup: bag positions and the damage / cooldown / accuracy / crit the bag
-tooltips show, because the formulas producing those numbers are unknown.
+A profile says what a player has, nothing about how the fight unfolds. See `profiles/sigma.oh`.
 
-Hero, aura, pets and blessings are validated references but not applied yet: their bonuses are assumed to
-be inside the tooltip values.
+```toml
+name = "Sigma"
+hero = { ref = "darkan", stars = 1 }     # bag supply and the hero's HP drain come from the game data
+artifact = "flameheart"                  # equipped
+backpack = "warrior_backpack"
+
+bag = """
+.. .. .. CL TS .. .. ..
+.. .. AS CL TS .. .. ..
+.. .. AS LS G1 PF GR ..
+IS .. AS LS G2 PF AR ..
+IS .. AS LS .. PF .. ..
+"""
+
+[stats]                                  # copied from the Stat Details screen
+hp = 24.42e6
+atk = 3.19e6
+item_haste = 0.13
+burn_dmg_increase = 0.38
+burn_inflict_increase = 0.50
+
+[items]
+G1 = { ref = "gloves_of_plague", grade = "legendary+2" }
+LS = { ref = "longsword", damage = 5.26e6, cooldown = 1.6, accuracy = 0.85, crit = 0.40 }
+```
+
+- `bag` is the bag as it looks in game: one two-character code per cell, `..` for empty. Codes are free;
+  each is described once under `[items]`. Position and rotation are read from the drawing, and it is
+  checked against the item's shape and the backpack's grid.
+- An item entry names the game item, its `grade` for gear (which switches its grade effects on), and the
+  damage / cooldown / accuracy / crit shown by its tooltip **in the bag view**. Those numbers have to be
+  copied because the formulas producing them are not known.
+- `[stats]`, `[blessings]`, `[artifacts]` and `pets` are copied from the game's screens. The engine derives
+  the rest: cooldown speed from Item Haste, the haste blessing and the hero's HP drain; burn damage from ATK.
+- `oh-raid check FILE` validates a profile and prints what the engine derived and what it ignores.
