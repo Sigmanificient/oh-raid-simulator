@@ -6,7 +6,8 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Mechanics:
-    crit_multiplier: float = 2.0
+    crit_multiplier: float | None = None    # weapon crits; None: 1 + the profile's Crit DMG
+    burn_crit_multiplier: float = 2.0
     direct_multiplier: float = 1.0
     first_attack_fraction: float = 1.0
     first_skill_fraction: float = 1.0
@@ -32,7 +33,8 @@ class Mechanics:
 
 
 STATUS: dict[str, str] = {
-    "crit_multiplier": "assumption (stat sheet shows 'Crit DMG 100%', reading as x2 is unverified)",
+    "crit_multiplier": "assumption: 1 + stat sheet 'Crit DMG' (x2 at 100%), unverified for weapon hits; 'Weapon Crit DMG Increase' is not added",
+    "burn_crit_multiplier": "observed x2 at Crit DMG 100% (burn crit floats are exactly twice the normal ones); whether it follows Crit DMG is not known",
     "direct_multiplier": "unknown (stacking of DMG bonuses on displayed damage not established)",
     "first_attack_fraction": "observed 1.0 (first fires at tooltip / 1.13 in six fights: 1.43 s for a 1.6 s item, 2.9 s for 4.1 s)",
     "first_skill_fraction": "unknown",

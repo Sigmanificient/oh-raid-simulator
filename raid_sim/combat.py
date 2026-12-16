@@ -134,6 +134,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
 
     segs = c.haste_curve or ((0, 1.0),)
     fp = c.weapon_dmg_curve or ((0, 1.0),)
+    crit_mult = m.crit_multiplier if m.crit_multiplier is not None else 1.0 + c.crit_dmg
 
     def weapon_mult(i: int, t: int) -> float:
         """Forbidden Power on weapon damage: the multiplier in force at t."""
@@ -191,7 +192,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         bonus = sum(e.amount for e in passives if cond(e, t))
         crit = burn.stacks > 0 and rolls(burn_crit, "burn:crit")
         dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes,
-                              m.crit_multiplier if crit else 1.0)
+                              m.burn_crit_multiplier if crit else 1.0)
         if m.burn_crit_accumulates:
             burn_crit = min(1.0, burn_crit + crit_ramp)
         damage_enemy(dmg, t)
@@ -244,7 +245,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     def strike(i: int, t: int) -> None:
         it = items[i]
         attacks[i] += 1
-        hit, crit, dmg = resolve_hit(it.damage, it.accuracy, it.crit_chance, m.crit_multiplier,
+        hit, crit, dmg = resolve_hit(it.damage, it.accuracy, it.crit_chance, crit_mult,
                                      m.direct_multiplier * weapon_mult(i, t), rolls, it.uid)
         log(t, f"{it.uid} attack: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
         if events is not None:
@@ -292,7 +293,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             it = items[i]
             skill_casts[i] += 1
             hit, crit, dmg = resolve_hit(it.skill_damage or 0.0, it.accuracy if m.skill_uses_accuracy else 1.0,
-                                         it.crit_chance, m.crit_multiplier, m.direct_multiplier * weapon_mult(i, t), rolls,
+                                         it.crit_chance, crit_mult, m.direct_multiplier * weapon_mult(i, t), rolls,
                                          it.uid + ":skill", m.skill_can_crit)
             log(t, f"{it.uid} skill: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
             if events is not None:
