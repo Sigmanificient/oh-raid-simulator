@@ -168,7 +168,10 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         for j, e in weapon_hit_fx:
             if in_scope(j, i):
                 apply(e, j, t)
-        if m.burn_activate_on_weapon_hit:
+
+    def burn_proc(i: int, t: int) -> None:
+        # Burn tooltip: "When hit, 50% chance to take DMG". No roll is spent while there is no burn.
+        if burn.stacks > 0 and rolls(m.burn_proc_chance, items[i].uid + ":burn"):
             do_activate(i, t)
 
     def strike(i: int, t: int) -> None:
@@ -186,6 +189,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             apply(e, i, t)
         if it.is_weapon or (it.is_spell and m.spells_count_as_weapon_hits):
             weapon_hit(i, t)
+        burn_proc(i, t)
 
     push(0, Ev.BATTLE_START)
     push(duration_ms, Ev.BATTLE_END)
@@ -227,6 +231,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 hurt(i, dmg)
                 for e in it.by_trigger.get("on_skill_hit", ()):
                     apply(e, i, t)
+                burn_proc(i, t)
             push(t + it.skill_cooldown_ms, Ev.SKILL_CAST, i)  # type: ignore[operator]
         elif kind == Ev.BASIC_ATTACK:
             it = items[i]

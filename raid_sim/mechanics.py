@@ -22,7 +22,7 @@ class Mechanics:
     burn_damage_per_stack: float | None = None   # None: burn damage is NOT computed
     burn_tick_ms: int | None = None
     burn_activation_consumes: bool = False
-    burn_activate_on_weapon_hit: bool = False
+    burn_proc_chance: float = 0.5           # chance that a landed hit makes the burning enemy take burn damage
     burn_reaction_includes_self: bool = False
     common_debuff_requires_existing: bool = True
     hp_reference: str = "post_start"        # "post_start" | "max": what "HP <= 50%" is measured against
@@ -42,10 +42,10 @@ STATUS: dict[str, str] = {
     "spells_count_as_weapon_hits": "unknown",
     "spell_rule": "unknown (spells are not cast until a rule is chosen)",
     "burn_inflict_multiplier": "unknown (Burn Inflict Increase 50% exists, its scope is not established)",
-    "burn_damage_per_stack": "unknown",
+    "burn_damage_per_stack": "observed proportional to stacks (Burn tooltip); the factor comes from the profile's burn tooltip reading",
     "burn_tick_ms": "unknown",
     "burn_activation_consumes": "inferred false (raid burn counter never decreases)",
-    "burn_activate_on_weapon_hit": "unknown (candidate suggested by raid damage attribution)",
+    "burn_proc_chance": "observed (Burn tooltip: 'When hit, 50% chance to take DMG'); which hits count is an assumption (all landed hits)",
     "burn_reaction_includes_self": "unknown",
     "common_debuff_requires_existing": "assumption",
     "hp_reference": "inferred post_start (burn floats roughly double once HP reaches 6.10M = 50% of 12.21M)",

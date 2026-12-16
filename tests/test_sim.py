@@ -98,7 +98,7 @@ class Rolls(unittest.TestCase):
     def test_crit_and_miss(self) -> None:
         c = compile_profile(profile([{"ref": "club", **atk(acc=0.8, crit=0.4)}]))
         self.assertEqual(simulate(c, 15_000, ScriptedRolls((), True)).total(), 7 * 200.0)
-        self.assertEqual(simulate(c, 15_000, ScriptedRolls((), False)).total(), 0.0)
+        self.assertEqual(sum(simulate(c, 15_000, ScriptedRolls((), False)).burn.damage), 0.0)   # every proc roll fails
         r = simulate(c, 15_000, ScriptedRolls((True, False, False), True))               # hit no-crit, miss, then crits
         self.assertEqual((r.hits, r.crits, r.total()), ([6], [5], 100.0 + 5 * 200.0))
 
@@ -125,7 +125,7 @@ class Burn(unittest.TestCase):
     def pf(self, **mech: object):
         p = profile([{"ref": "primal_flame", "grade": "legendary", **atk(), "skill": {"damage": 0, "cooldown": 8.0}},
                      {"ref": "archmages_ring", "grade": "rare", **atk(cd=5.0)}])
-        return with_mechanics(compile_profile(p), **mech)
+        return with_mechanics(compile_profile(p), **{"burn_proc_chance": 0.0, **mech})
 
     def test_inflict_is_not_damage(self) -> None:
         r = simulate(self.pf(), 15_000, ALWAYS)
@@ -150,7 +150,7 @@ class Burn(unittest.TestCase):
 
     def test_reactions_do_not_recurse(self) -> None:
         p = profile([{"ref": "primal_flame", "grade": "legendary", **atk()}, {"ref": "primal_flame", "grade": "legendary", **atk()}])
-        r = simulate(with_mechanics(compile_profile(p), burn_reaction_includes_self=True), 15_000, ALWAYS)
+        r = simulate(with_mechanics(compile_profile(p), burn_reaction_includes_self=True, burn_proc_chance=0.0), 15_000, ALWAYS)
         self.assertEqual(sum(r.burn.inflicted), 14 * 1.5 * 3)                            # each hit: own + 2 reactions
 
     def test_gloves_proc_scope_and_condition(self) -> None:
@@ -158,7 +158,7 @@ class Burn(unittest.TestCase):
                  {"ref": "garnet_ring", "grade": "legendary", "at": [2, 0], **atk(cd=3.0)},
                  {"ref": "gloves_of_plague", "grade": "legendary", "at": [2, 1]}]
         c = compile_profile(profile(items, grid=True), hp_curve=((0, 100.0), (7000, 50.0)))
-        c = with_mechanics(c, burn_damage_per_stack=1.0, burn_tick_ms=6500)
+        c = with_mechanics(c, burn_damage_per_stack=1.0, burn_tick_ms=6500, burn_proc_chance=0.0)
         r = simulate(c, 15_000, ALWAYS)
         # club hits before any burn exists do nothing; ring hits at 3,6,9,12 s inflict 4.5 then gloves add 2
         self.assertEqual(r.burn.inflicted[2], 2.0 * (4 + 6))                             # 4 ring hits + club hits at 4..14 s
@@ -167,6 +167,23 @@ class Burn(unittest.TestCase):
         # tick at 6.5 s: bonus 0.25 (ring). tick at 13 s: HP <= 50% adds 1.0.
         s1, s2 = 2 * 4.5 + 2 * (2 + 2), 4 * 4.5 + 2 * (4 + 5)
         self.assertAlmostEqual(r.burn.damage[-1], s1 * 1.25 + s2 * 2.25)
+
+
+    def test_proc_on_hit(self) -> None:
+        # Burn tooltip: "When hit, 50% chance to take DMG", proportional to stacks.
+        p = profile([{"ref": "garnet_ring", "grade": "legendary", **atk()}, {"ref": "club", **atk(cd=7.0)}])
+        c = with_mechanics(compile_profile(p), burn_damage_per_stack=10.0)
+        r = simulate(c, 15_000, ALWAYS)
+        # ring hits at 2..14 s: +4.5 stacks, then the proc sees the new total; bonus 0.25 from the ring
+        self.assertEqual(r.burn.damage[0], 10.0 * 1.25 * 4.5 * sum(range(1, 8)))
+        # the club has no burn effect but its hits proc too: at 7 s (3 ring hits) and at 14 s, where it was
+        # queued before the ring's 14 s attack and so resolves first (6 ring hits)
+        self.assertEqual(r.burn.damage[1], 10.0 * 1.25 * 4.5 * (3 + 6))
+        self.assertEqual(sum(simulate(c, 15_000, ScriptedRolls((), False)).burn.damage), 0.0)   # every proc roll fails
+        # no burn on the enemy: no roll is spent on the proc
+        solo = ScriptedRolls((), True)
+        simulate(compile_profile(profile([{"ref": "club", **atk(acc=0.5)}])), 15_000, solo)
+        self.assertEqual(len(solo.probs), 7)
 
 
 class Fight(unittest.TestCase):
