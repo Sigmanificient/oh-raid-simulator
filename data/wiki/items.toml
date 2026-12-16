@@ -1,0 +1,1016 @@
+# Item table of the Overgeared Hero community wiki, transcribed by hand.
+# Source: https://overgearedhero.fandom.com/wiki/Items (retrieved 2026-12-17), CC-BY-SA 3.0.
+# Reference data only: the engine reads raid_sim/game/items.toml, which holds in-game readings.
+# Where the two disagree the in-game tooltip wins; tests/test_wiki.py lists the known differences.
+#
+# grade: the wiki's colour for the item.  tags: type line ("Weapon", "Sword", ...), lowercased.
+# damage: multiple of ATK.  cooldown: s.  accuracy: fraction.  value: shop price in coins (-1 = "?").
+# footprint: rows top to bottom, F occupied, S socket, . empty (as drawn on the wiki, unrotated).
+# recipes: items this one merges into.  components: what it is merged from.
+
+[spear]
+name = "Spear"
+class = "universal"
+grade = "uncommon"
+tags = ["weapon", "spear"]
+damage = 1.5
+cooldown = 2.6
+accuracy = 0.80
+effect = "On Hit: Removes 1.2x Block and 6% Haste."
+footprint = ["F", "F", "F"]
+value = 5
+recipes = ["Assault Spear", "Candlestick", "Alchemy Magic: Ice Spear"]
+
+[whip]
+name = "Whip"
+class = "universal"
+grade = "rare"
+tags = ["weapon"]
+damage = 1.0
+cooldown = 2.4
+accuracy = 0.85
+effect = "On Hit: linked Creature Haste +5%."
+footprint = ["FSSSS", "F...."]
+value = 4
+recipes = ["Spiked Whip", "Beast Hunter", "Rope Whip", "Maestro"]
+
+[dagger]
+name = "Dagger"
+class = "universal"
+grade = "uncommon"
+tags = ["weapon", "sword"]
+damage = 0.8
+cooldown = 7.0
+accuracy = 0.85
+effect = "On linked Weapon Hit: Refunds 30% of Cooldown."
+footprint = ["SFS", "SFS"]
+value = 4
+recipes = ["Bloodstained Dagger", "Spell Thief", "Spider Fang", "Dancing Crescent Moon"]
+
+[combat_hammer]
+name = "Combat Hammer"
+class = "universal"
+grade = "uncommon"
+tags = ["weapon", "blunted"]
+damage = 1.8
+cooldown = 2.4
+accuracy = 0.75
+effect = "On Hit: 45% chance to Stun the enemy for 0.6s."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Stone Hammer", "Pulverizing Hammer", "Pile of Coins"]
+
+[stone_hammer]
+name = "Stone Hammer"
+class = "universal"
+grade = "rare"
+tags = ["weapon", "blunted", "rock"]
+damage = 2.5
+cooldown = 3.2
+accuracy = 0.75
+effect = "On Hit: 70% chance to Stun the enemy for 1s."
+footprint = [".F", "FF", "FF"]
+value = 10
+components = ["Combat Hammer", "Boulder"]
+
+[torch]
+name = "Torch"
+class = "universal"
+grade = "rare"
+tags = ["weapon"]
+damage = 1.1
+cooldown = 2.5
+accuracy = 0.85
+effect = "Start of Battle: Inflict 15% Reduction to enemy Healing, and 4 Burn for 6s."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Candlestick", "Flame Sword", "Flaming Trail", "Flame Staff", "Steak"]
+
+[candlestick]
+name = "Candlestick"
+class = "universal"
+grade = "epic"
+tags = ["weapon", "spear"]
+damage = 1.5
+cooldown = 2.5
+accuracy = 0.80
+effect = "Start of Battle: Inflict 6 Burn for 6s. Inflict 50% Reduction to enemy Healing."
+footprint = ["FFF", ".F.", ".F."]
+value = 12
+components = ["Torch", "Spear"]
+
+[friendly_dog]
+name = "Friendly Dog"
+class = "universal"
+grade = "uncommon"
+tags = ["weapon", "creature"]
+damage = 1.1
+cooldown = 3.7
+accuracy = 0.85
+effect = "On linked Weapon Hit: 50% chance to Attack."
+footprint = ["..F", "SFF"]
+value = 4
+recipes = ["Well-Trained Dog", "Detection Dog", "Hound", "Blazing Hound", "Frozen Dog"]
+
+[fairy]
+name = "Fairy"
+class = "universal"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 1.5
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: Heal 0.08x Max HP."
+footprint = ["FF", "FF"]
+value = 7
+recipes = ["Fairy Dragon", "Venomous Fairy", "Hat Thief"]
+
+[dragon]
+name = "Dragon"
+class = "universal"
+grade = "epic"
+tags = ["weapon", "creature"]
+damage = 2.0
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: Inflict 2 Burn."
+footprint = ["FF", "FF"]
+value = 10
+recipes = ["Fairy Dragon", "Thunder Dragon", "Alchemy Magic: Dragon's Breath", "Dragon Slayer"]
+
+[fairy_dragon]
+name = "Fairy Dragon"
+class = "universal"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 2.4
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: Inflict 2 Burn. Heal 0.10x Max HP, Heal 0.002x Max HP more for every Burn stack on the enemy."
+footprint = ["FF", "FF"]
+value = -1
+components = ["Fairy", "Dragon"]
+
+[rock]
+name = "Rock"
+class = "universal"
+grade = "common"
+tags = ["weapon", "rock"]
+damage = 1.2
+cooldown = 2.5
+accuracy = 0.80
+effect = "On Hit: Remove 1.2x Block. Attacks once per battle."
+footprint = ["F"]
+value = 1
+recipes = ["Snowball", "Boulder", "Serrated Sword", "Bola", "Advanced Magic: Meteor"]
+
+[boulder]
+name = "Boulder"
+class = "universal"
+grade = "uncommon"
+tags = ["weapon", "rock"]
+damage = 2.5
+cooldown = 4.0
+accuracy = 0.80
+effect = "Attacks once per battle. All Weapon DMG increased by 50% of ATK. All items slowed by 30%."
+footprint = ["FF", "FF"]
+value = 4
+recipes = ["Stone Hammer"]
+components = ["Rock", "Rock", "Rock"]
+
+[buckler]
+name = "Buckler"
+class = "universal"
+grade = "common"
+tags = ["armor"]
+effect = "On Attacked: 30% chance to reduce DMG taken by 20%."
+footprint = ["F"]
+value = 3
+recipes = ["Wooden Shield"]
+
+[wooden_shield]
+name = "Wooden Shield"
+class = "universal"
+grade = "uncommon"
+tags = ["armor"]
+effect = "On Attacked: 50% chance to reduce DMG taken by 20%."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Steel Shield", "Spiked Shield", "Magic Shield", "Alchemy Magic: Ice Shield"]
+components = ["Buckler"]
+
+[leather_helmet]
+name = "Leather Helmet"
+class = "universal"
+grade = "common"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block."
+footprint = ["F"]
+value = 3
+recipes = ["Plate Helmet", "Warrior's Helmet", "Marksman's Hat", "Crow Hat", "Wizard's Hat"]
+
+[leather_armor]
+name = "Leather Armor"
+class = "universal"
+grade = "uncommon"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.35x Block."
+footprint = ["FF", "FF"]
+value = 4
+recipes = ["Plate Armor", "Spiked Armor", "Fairy Armor", "Flame Robe", "Ice Robe"]
+
+[leather_gloves]
+name = "Leather Gloves"
+class = "universal"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: linked Item gains 15% Haste."
+footprint = ["SFS"]
+value = 5
+recipes = ["Plate Gloves", "Spiked Gloves", "Blood-Soaked Gloves", "Hawk's Claw Gloves", "Flame Gloves", "Ice Gloves", "Spark Gloves", "Lance"]
+
+[hp_potion]
+name = "HP Potion"
+class = "universal"
+grade = "common"
+tags = ["tool", "potion"]
+effect = "Every 5.5s Heal 0.10x Max HP."
+footprint = ["F"]
+value = 3
+recipes = ["Large HP Potion", "Lavafield Flask", "Berserk Potion", "Chilling Potion", "Focus Potion", "Poison Potion", "Clone Potion"]
+
+[large_hp_potion]
+name = "Large HP Potion"
+class = "universal"
+grade = "rare"
+tags = ["tool", "potion"]
+effect = "Every 5.5s Heal 0.24x Max HP."
+footprint = ["F", "F"]
+value = 6
+components = ["HP Potion"]
+
+[absorbing_necklace]
+name = "Absorbing Necklace"
+class = "universal"
+grade = "epic"
+tags = ["tool"]
+effect = "Every 5.5s: Remove 2 random buff(s) from the enemy and Heal 0.06x Max HP."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Hero's Circlet", "Crow Necklace"]
+
+[broom]
+name = "Broom"
+class = "universal"
+grade = "rare"
+tags = ["tool"]
+effect = "Every 5.5s: Remove 5 random debuff(s) and gain 0.05x Block."
+footprint = ["F", "F", "F"]
+value = 6
+recipes = ["Winged Boots", "Fairy Forest Twig", "Midwinter Brush", "Scorching Firefly"]
+
+[whetstone]
+name = "Whetstone"
+class = "universal"
+grade = "uncommon"
+tags = ["tool"]
+effect = "Start of Battle: Increase linked Weapon DMG by 30% of ATK."
+footprint = ["SFS"]
+value = 3
+recipes = ["Gladius"]
+
+[golden_pig]
+name = "Golden Pig"
+class = "universal"
+grade = "common"
+tags = ["tool"]
+effect = "When entering Shop: Gain 1 Coin."
+footprint = ["S", "F", "S"]
+value = 4
+recipes = ["Pile of Coins", "Piggycalibur", "Golden Harpoon"]
+
+[pile_of_gold]
+name = "Pile of Gold"
+class = "universal"
+grade = "rare"
+tags = ["tool"]
+effect = "Sells for 4 Coins."
+footprint = ["F"]
+value = 4
+components = ["Golden Pig"]
+
+[reroll_sale_card]
+name = "Reroll Sale Card"
+class = "universal"
+grade = "epic"
+tags = ["tool"]
+effect = "When entering Shop: Gain 2 free rerolls."
+footprint = ["F"]
+value = 6
+recipes = ["Shop VVIP Card"]
+
+[shop_vip_card]
+name = "Shop VIP Card"
+class = "universal"
+grade = "uncommon"
+tags = ["tool"]
+effect = "On Reroll: One of the items appearing in the Shop will appear 1 tier higher."
+footprint = ["F"]
+value = 4
+recipes = ["Shop VVIP Card"]
+
+[shop_vvip_card]
+name = "Shop VVIP Card"
+class = "universal"
+grade = "epic"
+tags = ["tool"]
+effect = "When entering Shop: Gain 2 free rerolls. On Reroll: One of the items appearing in the Shop will appear 1 tier higher."
+footprint = ["F"]
+value = 10
+components = ["Shop VIP Card", "Reroll Sale Card"]
+
+# --- Warrior ---
+
+[training_sword]
+name = "Training Sword"
+class = "warrior"
+grade = "common"
+tags = ["weapon", "sword"]
+damage = 1.0
+cooldown = 1.8
+accuracy = 0.85
+footprint = ["F", "F"]
+value = 4
+recipes = ["Longsword", "Gladius"]
+
+[longsword]
+name = "Longsword"
+class = "warrior"
+grade = "uncommon"
+tags = ["weapon", "sword"]
+damage = 1.6
+cooldown = 1.9
+accuracy = 0.85
+effect = "On Hit: 50% chance to increase DMG by 10% of ATK."
+footprint = ["F", "F", "F"]
+value = 8
+recipes = ["Greatsword", "Flame Sword", "Serrated Sword", "Dragon Knight"]
+components = ["Training Sword", "Smithing Stone"]
+
+[greatsword]
+name = "Greatsword"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "sword"]
+damage = 2.3
+cooldown = 1.9
+accuracy = 0.85
+effect = "Start of Battle: Increase DMG by 18% of ATK for every linked Armor."
+footprint = [".F.", ".F.", "SFS", ".F."]
+value = 14
+recipes = ["Greatdog", "Miracle Sword"]
+components = ["Longsword", "Mithril Ingot"]
+
+[miracle_sword]
+name = "Miracle Sword"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "sword"]
+damage = 2.8
+cooldown = 1.9
+accuracy = 0.95
+effect = "Start of Battle: linked Armor: Increase DMG by 25% of ATK."
+footprint = [".F.", ".F.", "SFS", "SFS", ".F."]
+value = 22
+components = ["Greatsword", "Golden Hero Statue"]
+
+[serrated_sword]
+name = "Serrated Sword"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "sword"]
+damage = 1.8
+cooldown = 1.9
+accuracy = 0.85
+effect = "On Hit: 50% chance to remove 1.5x Block and increase DMG by 10% of ATK."
+footprint = ["F", "F", "F"]
+value = 10
+recipes = ["Bloodletting Sword"]
+components = ["Longsword", "Rock", "Rock"]
+
+[bloodletting_sword]
+name = "Bloodletting Sword"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "sword"]
+damage = 2.0
+cooldown = 1.7
+accuracy = 0.90
+effect = "Start of Battle: Lose 0.15x Max HP, gain 0.30x Block, and gain 4 Vamp. On Hit: Remove 1.0x Block and 3 Spike."
+footprint = ["F", "F", "F"]
+value = 16
+components = ["Serrated Sword", "Blood Stone"]
+
+[blood_demon_sword]
+name = "Blood Demon Sword"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "sword"]
+damage = 2.0
+cooldown = 1.8
+accuracy = 0.90
+effect = "Start of Battle: Lose 0.20x Max HP to gain 0.40x Block and 4 Vamp. On Hit: Lose 0.10x Max HP and increase DMG by 30% of ATK."
+footprint = ["F", "F", "F", "F"]
+value = 22
+components = ["Bloodletting Sword", "Blood Demon Stone"]
+
+[flame_sword]
+name = "Flame Sword"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "sword"]
+damage = 1.8
+cooldown = 1.9
+accuracy = 0.85
+effect = "On Hit: Inflict 2 Burn for 6s."
+footprint = ["F", "F", "F"]
+value = 14
+recipes = ["Dragonfire Sword"]
+components = ["Longsword", "Torch"]
+
+[dragonfire_sword]
+name = "Dragonfire Sword"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "sword"]
+damage = 2.0
+cooldown = 1.9
+accuracy = 0.90
+effect = "On Hit: Inflict 2 Burn. For each Burn stack on the enemy, increase DMG by 10% of ATK."
+footprint = ["F", "F", "F", "F"]
+value = 24
+components = ["Flame Sword", "Dragon"]
+
+[gladius]
+name = "Gladius"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "sword"]
+damage = 1.1
+cooldown = 1.8
+accuracy = 0.90
+effect = "Start of Battle: Increase linked Weapon DMG by 30% of ATK."
+footprint = [".S.", "SFS", "SFS", ".S."]
+value = 8
+recipes = ["Hero's Longsword", "Piggycalibur"]
+components = ["Training Sword", "Whetstone"]
+
+[heros_longsword]
+name = "Hero's Longsword"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "sword"]
+damage = 1.8
+cooldown = 1.6
+accuracy = 0.90
+effect = "Start of Battle: Increase linked Weapon DMG by 80% of ATK."
+footprint = [".S.", "SFS", "SFS", "SFS", ".S."]
+value = -1
+components = ["Gladius", "Mithril Ingot"]
+
+[piggycalibur]
+name = "Piggycalibur"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "sword"]
+damage = 1.2
+cooldown = 1.6
+accuracy = 0.90
+effect = "When entering Shop: Gain 2 Coins. Start of Battle: linked Weapon DMG increased by 30% of ATK."
+footprint = [".S.", "SFS", "SFS", "SFS", ".S."]
+value = 16
+components = ["Gladius", "Golden Pig", "Golden Pig"]
+
+[club]
+name = "Club"
+class = "warrior"
+grade = "common"
+tags = ["weapon", "blunted"]
+damage = 1.5
+cooldown = 2.0
+accuracy = 0.80
+footprint = ["F", "F"]
+value = 5
+recipes = ["Axe", "Spiked Club"]
+
+[spiked_club]
+name = "Spiked Club"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "blunted"]
+damage = 1.6
+cooldown = 2.0
+accuracy = 0.80
+effect = "Start of Battle: Gain 3 Spike."
+footprint = ["F", "F"]
+value = 8
+recipes = ["Giant Spiked Club"]
+components = ["Club", "Big Spike"]
+
+[giant_spiked_club]
+name = "Giant Spiked Club"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "blunted"]
+damage = 3.0
+cooldown = 2.0
+accuracy = 0.80
+effect = "Start of Battle: Gain 6 Spike."
+footprint = ["F", "F", "F"]
+value = 16
+recipes = ["Skull Crusher"]
+components = ["Spiked Club", "Spiked Club"]
+
+[skull_crusher]
+name = "Skull Crusher"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "blunted"]
+damage = 3.0
+cooldown = 2.2
+accuracy = 0.85
+effect = "Start of Battle: Gain 11 Spike. Per stack of Spike, the weapon's Crit Rate increases by 1%, and the weapon deals an additional DMG equal to 10% of ATK."
+footprint = ["F", "F", "F"]
+value = 26
+components = ["Giant Spiked Club", "Spiked Whip"]
+
+[spiked_whip]
+name = "Spiked Whip"
+class = "warrior"
+grade = "epic"
+tags = ["weapon"]
+damage = 1.3
+cooldown = 2.2
+accuracy = 0.85
+effect = "Increase Spike Crit Rate by 0.5% for every Spike stack. Start of Battle: Gain 5 Spike."
+footprint = ["FF.", ".F.", ".FF"]
+value = 10
+recipes = ["Skull Crusher"]
+components = ["Whip", "Steel Spike"]
+
+[throwing_axe]
+name = "Throwing Axe"
+class = "warrior"
+grade = "uncommon"
+tags = ["weapon", "blunted"]
+damage = 2.0
+cooldown = 2.6
+accuracy = 0.80
+footprint = ["FF", "F."]
+value = 5
+recipes = ["Axe"]
+
+[axe]
+name = "Axe"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "blunted"]
+damage = 2.5
+cooldown = 2.2
+accuracy = 0.85
+effect = "On Hit: Increase DMG by 20% of ATK."
+footprint = ["FF", "F.", "F."]
+value = 10
+recipes = ["Bloodstained Axe", "Double-Bit Axe"]
+components = ["Throwing Axe", "Club"]
+
+[double_bit_axe]
+name = "Double-Bit Axe"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "blunted"]
+damage = 3.5
+cooldown = 2.2
+accuracy = 0.85
+effect = "On Hit: Increase DMG by 40% of ATK."
+footprint = ["FFF", ".F.", ".F."]
+value = 20
+components = ["Axe", "Axe"]
+
+[bloodstained_axe]
+name = "Bloodstained Axe"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "blunted"]
+damage = 2.5
+cooldown = 2.2
+accuracy = 0.85
+effect = "Start of Battle: Gain 5 Vamp. On 15% HP Loss: DMG increases by 30% of ATK."
+footprint = ["FF", "F.", "F."]
+value = 20
+recipes = ["Blood Frenzy"]
+components = ["Axe", "Blood Stone"]
+
+[blood_frenzy]
+name = "Blood Frenzy"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "blunted"]
+damage = 3.0
+cooldown = 2.2
+accuracy = 0.85
+effect = "Start of Battle: Gain 6 Vamp. On 15% HP Loss: DMG increases by 50% of ATK."
+footprint = ["FFF", ".FF", ".F.", ".F."]
+value = 22
+components = ["Bloodstained Axe", "Spear"]
+
+[pulverizing_hammer]
+name = "Pulverizing Hammer"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "blunted"]
+damage = 1.8
+cooldown = 2.4
+accuracy = 0.75
+effect = "On Hit: 60% chance to Stun for 0.6s. Increase DMG by up to 50% of ATK based on the caster's remaining HP."
+footprint = ["F", "F"]
+value = 10
+recipes = ["Massive Hammer"]
+components = ["Combat Hammer", "Smithing Stone"]
+
+[massive_hammer]
+name = "Massive Hammer"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "blunted"]
+damage = 2.7
+cooldown = 2.4
+accuracy = 0.75
+effect = "On Hit: 60% chance to Stun for 1s. Increase DMG by up to 100% of ATK based on the caster's remaining HP."
+footprint = ["FFF", ".F.", ".F."]
+value = 18
+components = ["Pulverizing Hammer", "Anvil"]
+
+[assault_spear]
+name = "Assault Spear"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "spear"]
+damage = 2.1
+cooldown = 2.5
+accuracy = 0.80
+effect = "On Hit: Remove 1.2x Block and gain 10% haste."
+footprint = ["F", "F", "F", "F"]
+value = 10
+components = ["Spear", "Smithing Stone"]
+
+[lance]
+name = "Lance"
+class = "warrior"
+grade = "epic"
+tags = ["weapon", "spear"]
+damage = 2.8
+cooldown = 2.4
+accuracy = 0.80
+effect = "On Hit: Remove 1.2x Block. This item and linked Weapon gain 10% haste."
+footprint = [".F.", ".F.", "SFS", ".F."]
+value = 20
+components = ["Assault Spear", "Leather Gloves", "Leather Gloves"]
+
+[red_rose_rapier]
+name = "Red Rose Rapier"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "sword"]
+damage = 1.1
+cooldown = 1.5
+accuracy = 0.90
+effect = "Start of Battle: Gain 3 Spike. On Hit: Activate Spike."
+footprint = ["F", "F", "F", "F"]
+value = -1
+components = ["Gladius", "Red Rose"]
+
+[bloodstained_dagger]
+name = "Bloodstained Dagger"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "sword"]
+damage = 1.1
+cooldown = 7.0
+accuracy = 0.85
+effect = "On linked Weapon Hit: Refunds 30% of Cooldown. On Hit: Gain 1 Vamp (Activates 6 time(s) per battle)."
+footprint = ["SFS", "SFS"]
+value = 8
+components = ["Dagger", "Red Dust"]
+
+[golden_dragon]
+name = "Golden Dragon"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 2.0
+cooldown = 2.2
+accuracy = 0.90
+effect = "On Hit: Inflict 4 Burn."
+footprint = ["FF", "FF"]
+value = 18
+components = ["Dragon", "Golden Hero Statue"]
+
+[dragon_knight]
+name = "Dragon Knight"
+class = "warrior"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 3.0
+cooldown = 2.5
+accuracy = 1.00
+effect = "Start of Battle: Gain 0.30x Block. On Hit: Gain 0.10x Block and inflict 5 Burn. Deal additional DMG equal to 20% of current Block."
+footprint = ["FF", "FF", "FF"]
+value = 36
+components = ["Dragon", "Plate Armor", "Plate Gloves", "Plate Helmet", "Longsword", "Steel Shield"]
+
+[well_trained_dog]
+name = "Well-Trained Dog"
+class = "warrior"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 1.6
+cooldown = 2.5
+accuracy = 0.85
+effect = "On linked Weapon Hit: 65% chance to Attack."
+footprint = ["..F", "SFF"]
+value = 10
+components = ["Friendly Dog", "Warrior Flesh"]
+
+[plate_helmet]
+name = "Plate Helmet"
+class = "warrior"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block. Deal additional linked Weapon DMG equal to 15% of current Block."
+footprint = ["FF"]
+value = 4
+recipes = ["Hero's Circlet", "Mithril Helmet", "Dragon Knight"]
+components = ["Leather Helmet", "Big Spike"]
+
+[mithril_helmet]
+name = "Mithril Helmet"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block, and reduce Attack DMG taken by 20% for 5s. Linked Weapon deals additional DMG equal to 25% of your current Block."
+footprint = ["SF"]
+value = 8
+components = ["Plate Helmet", "Mithril Ingot"]
+
+[warriors_helmet]
+name = "Warrior's Helmet"
+class = "warrior"
+grade = "uncommon"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block and 6 Spike."
+footprint = ["FF"]
+value = 6
+components = ["Leather Helmet", "Big Spike"]
+
+[heros_circlet]
+name = "Hero's Circlet"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.30x Block. Every 3.5s: Remove 5 random buff(s) from the enemy."
+footprint = ["F"]
+value = 10
+components = ["Plate Helmet", "Absorbing Necklace"]
+
+[bloody_crown]
+name = "Bloody Crown"
+class = "warrior"
+grade = "legendary"
+tags = ["armor"]
+effect = "Start of Battle: Lose 0.35x Max HP, gain 0.70x Block, and gain 4 Vamp. Every 3.5s: Steal 5 random buff(s) from the enemy."
+footprint = ["FF"]
+value = 16
+components = ["Hero's Circlet", "Blood Stone"]
+
+[plate_armor]
+name = "Plate Armor"
+class = "warrior"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.35x Block, and for every linked Armor, gain 0.05x Block additionally."
+footprint = [".SS.", "SFFS", ".FF."]
+value = 4
+recipes = ["Mithril Armor", "Dragon Knight"]
+components = ["Leather Armor", "Anvil"]
+
+[mithril_armor]
+name = "Mithril Armor"
+class = "warrior"
+grade = "legendary"
+tags = ["armor"]
+effect = "Reduce Attack DMG taken by 20%. Start of Battle: Gain 0.40x Block, and gain additional 0.05x Block per linked Armor."
+footprint = [".SS.", "SFFS", ".FF."]
+value = 10
+components = ["Plate Armor", "Mithril Ingot"]
+
+[spiked_armor]
+name = "Spiked Armor"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Increase Max HP by 40%. Every 3.5s: Gain 5 Spike."
+footprint = ["FF", "FF"]
+value = 10
+components = ["Leather Armor", "Steel Spike"]
+
+[plate_gloves]
+name = "Plate Gloves"
+class = "warrior"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: linked Item gains 15% Haste. On linked Weapon Hit: 50% chance to gain 0.03x Block."
+footprint = ["SFS"]
+value = 8
+recipes = ["Mithril Gloves", "Dragon Knight"]
+components = ["Leather Gloves", "Anvil"]
+
+[mithril_gloves]
+name = "Mithril Gloves"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: linked Item gains 15% Haste. On linked Weapon Hit: Gain 0.03x Block."
+footprint = ["SFS"]
+value = 10
+components = ["Plate Gloves", "Mithril Ingot"]
+
+[spiked_gloves]
+name = "Spiked Gloves"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: linked Weapon deals additional DMG equal to 20% of ATK and is slowed by 10%. On linked Weapon Hit: Gain 1 Spike."
+footprint = ["F"]   # the wiki draws no sockets here, unlike the other gloves
+value = 12
+components = ["Leather Gloves", "Steel Spike"]
+
+[blood_soaked_gloves]
+name = "Blood-Soaked Gloves"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: After 5s, gain 5 Vamp, and linked Item Haste +25%."
+footprint = ["SFS"]
+value = 12
+components = ["Leather Gloves", "Blood Stone"]
+
+[steel_shield]
+name = "Steel Shield"
+class = "warrior"
+grade = "rare"
+tags = ["armor"]
+effect = "On Attacked: 50% chance to reduce DMG taken by 30%. Start of Battle: Gain 0.05x Block."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Mithril Shield", "Dragon Knight"]
+components = ["Wooden Shield", "Anvil"]
+
+[mithril_shield]
+name = "Mithril Shield"
+class = "warrior"
+grade = "epic"
+tags = ["armor"]
+effect = "On Attacked: 50% chance to reduce DMG taken by 40%, and Seal the weapon that hit for 0.6s. Start of Battle: Gain 0.07x Block."
+footprint = ["F", "F"]
+value = 12
+components = ["Steel Shield", "Mithril Ingot"]
+
+[spiked_shield]
+name = "Spiked Shield"
+class = "warrior"
+grade = "rare"
+tags = ["armor"]
+effect = "On Attacked: 50% chance to reduce DMG taken by 20%, and gain 1 Spike."
+footprint = ["F", "F"]
+value = 10
+components = ["Wooden Shield", "Big Spike"]
+
+[warrior_flesh]
+name = "Warrior Flesh"
+class = "warrior"
+grade = "rare"
+tags = ["tool"]
+effect = "Start of Battle: Increase linked Creature DMG by 40% of ATK."
+footprint = ["SS", "FF", "SS"]
+value = 6
+recipes = ["Well-Trained Dog", "Steak"]
+
+[steak]
+name = "Steak"
+class = "warrior"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: Heal increased by 10%. When HP is below or equal to 50%: Heal 0.25x Max HP and gain 5 Regen (Activates once per battle)."
+footprint = ["FF"]
+value = 6
+components = ["Warrior Flesh", "Torch"]
+
+[smithing_stone]
+name = "Smithing Stone"
+class = "warrior"
+grade = "common"
+tags = ["tool"]
+effect = "On linked Weapon Hit: 50% chance to increase DMG by 10% of ATK (Stacks up to 6 time(s))."
+footprint = ["SFS"]
+value = 4
+recipes = ["Longsword", "Assault Spear", "Pulverizing Hammer"]
+
+[mithril_ingot]
+name = "Mithril Ingot"
+class = "warrior"
+grade = "rare"
+tags = ["tool"]
+effect = "Start of Battle: For each linked Armor, reduce Attack DMG taken by 5%."
+footprint = ["SFS"]
+value = 5
+recipes = ["Hero's Longsword", "Greatsword", "Mithril Gloves", "Mithril Helmet", "Mithril Shield", "Mithril Armor"]
+
+[anvil]
+name = "Anvil"
+class = "warrior"
+grade = "uncommon"
+tags = ["tool"]
+effect = "Start of Battle: Gain 0.04x Block for every linked Armor."
+footprint = ["SS", "FF"]
+value = 4
+recipes = ["Plate Armor", "Plate Gloves", "Steel Shield", "Massive Hammer"]   # the wiki row repeats Smithing Stone's list; these are the recipes that name Anvil as a component
+
+[red_dust]
+name = "Red Dust"
+class = "warrior"
+grade = "uncommon"
+tags = ["tool"]
+effect = "Start of Battle: Increase Max HP by 10% and 1 Vamp."
+footprint = ["F"]
+value = 4
+recipes = ["Berserk Potion", "Bloodstained Dagger"]
+
+[berserk_potion]
+name = "Berserk Potion"
+class = "warrior"
+grade = "rare"
+tags = ["tool", "potion"]
+effect = "Start of Battle: Increase Max HP by 15%. Every 3.5s Lose 0.15x Max HP, and linked item gains 15% Haste. HP Lost from this effect increases by 0.05x Max HP each activation."
+footprint = [".S.", "SFS", ".S."]
+value = 8
+components = ["HP Potion", "Red Dust"]
+
+[blood_stone]
+name = "Blood Stone"
+class = "warrior"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: Lose 0.15x Max HP, gain 0.30x Block and 2 Vamp."
+footprint = ["F"]
+value = 6
+recipes = ["Bloodstained Axe", "Bloodletting Sword", "Bloody Crown", "Blood-Soaked Gloves"]
+
+[blood_demon_stone]
+name = "Blood Demon Stone"
+class = "warrior"
+grade = "uncommon"
+tags = ["tool"]
+effect = "Start of Battle: Lose 0.30x Max HP to increase Max HP by 15%."
+footprint = ["F", "F"]
+value = 5
+recipes = ["Blood Demon Sword"]
+
+[golden_hero_statue]
+name = "Golden Hero Statue"
+class = "warrior"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: Increase linked Weapon DMG by 25% of ATK."
+footprint = [".S.", "SFS", ".F."]
+value = 5
+recipes = ["Golden Dragon", "Miracle Sword"]
+
+[red_rose]
+name = "Red Rose"
+class = "warrior"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: Gain 2 Spike. Every 3.3s: Activate Spike."
+footprint = ["F", "F"]
+value = -1
+recipes = ["Red Rose Rapier"]
+
+[knights_order_banner]
+name = "Knight's Order Banner"
+class = "warrior"
+grade = "rare"
+tags = ["tool"]
+effect = "Start of Battle: Increase all Item Block Gain by 10%."
+footprint = ["F", "F", "F"]
+value = -1
