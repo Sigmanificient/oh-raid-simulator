@@ -1,0 +1,58 @@
+# Sigma's chapter setup with Rebecca, 2026-12-16. TOML. Names refer to raid_sim/game/*.toml.
+# Gear and stats from screenshots 5443-5449; bag from the Deep Cavern recording 5444.mp4.
+
+name = "Sigma (chapters)"
+hero = { ref = "rebecca", stars = 3 }
+aura = { ref = "judicators_blade", level = 38 }     # assumed the same as the raid setup
+artifact = "flameheart"                             # assumed the same as the raid setup
+backpack = "warrior_backpack"
+
+bag = """
+.. .. .. .. .. .. .. ..
+.. .. .. .. .. .. .. ..
+.. .. .. LS .. TO TO ..
+.. .. CL LS G1 PF AR ..
+.. .. CL LS G2 PF GR CS
+.. .. .. .. .. PF .. CS
+"""
+
+pets = [
+  { ref = "red_dragon", level = 56, stars = 2 },
+  { ref = "tiger", level = 56, stars = 2 },
+  { ref = "phoenix", level = 55, stars = 2 },
+]
+
+[artifacts]                             # owned: stars (account-wide, same as sigma.toml)
+flameheart = 1
+thunderfist = 2
+spiny_chestplate = 3
+ember_crown = 2
+tainted_goblet = 3
+sword_of_decision = 2
+silverplume = 3
+
+[blessings]                             # Dragon's Blessing Lv. 9, page 1 (screenshot 5443)
+sword_dmg = 43.35                       # two rolls: 18.15 + 25.2
+all_dmg = 14.89
+burn_dmg = 14.55
+item_haste = 9.91
+
+[stats]                                 # Stat Details (screenshots 5445-5447)
+hp = 21.94e6
+atk = 3.19e6
+crit_rate = 0.40
+attack_dmg_increase = 0.03
+item_haste = 0.0991                     # sheet shows 9% (truncated); the blessing roll is 9.91
+burn_dmg_increase = 0.5255              # sheet shows 52%: 38% (as on Sigma) + the 14.55 roll
+burn_inflict_increase = 0.50
+
+[items]
+CL = "spiked_club"
+LS = "longsword"
+TO = { ref = "torch", rot = 90 }        # lies flat, flame to the right
+G1 = { ref = "gloves_of_plague", grade = "epic+2", level = 42 }        # which glove is on top is assumed, as in sigma.toml
+G2 = { ref = "gloves_of_plague", grade = "legendary+2", level = 42 }
+PF = { ref = "primal_flame", grade = "legendary+3", level = 90 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 44 }     # top ring here, below Garnet in sigma.toml
+GR = { ref = "garnet_ring", grade = "mythic", level = 44 }
+CS = { ref = "celestial_shield", grade = "legendary+2", level = 42 }
