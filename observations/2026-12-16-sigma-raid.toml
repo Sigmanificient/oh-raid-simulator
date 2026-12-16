@@ -1,0 +1,30 @@
+# Clan Raid vs Sealed Manticore, recorded 2026-12-16 11:31 (UTC+3), x2 speed.
+# HUD read by OCR with manual correction; per-frame data in 2026-12-16-sigma-raid-frames.csv.
+profile = "sigma.oh"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 6.50e9
+final_burn_counter = 293
+evasion_count = 2
+
+# [t_s, hp]. Feeds HP-conditional effects, since boss attacks are not simulated.
+player_hp_curve = [
+  [0.00, 12.21e6], [1.36, 10.98e6], [2.72, 9.76e6], [3.44, 8.54e6], [3.96, 7.32e6],
+  [5.19, 6.10e6], [6.48, 3.66e6], [7.70, 2.44e6], [8.72, 1.22e6],
+]
+
+# Result screen, weapon tab: [row, damage, share %]. Sums to 6.32B, 0.18B is not listed.
+attack_rows = [
+  ["primal_flame", 1.88e9, 29.7], ["assault_spear", 943.8e6, 14.9], ["club", 835.5e6, 13.2],
+  ["longsword", 674.3e6, 10.6], ["gloves_icon_a", 551.6e6, 8.7], ["gloves_icon_b", 494.7e6, 7.8],
+  ["archmages_ring", 454.8e6, 7.1], ["garnet_ring", 401.8e6, 6.3], ["training_sword", 84.94e6, 1.3],
+]
+defense_rows = [["infernal_shield", 29.30e6, 77.4], ["darkan", 8.54e6, 22.5]]
+
+# [timer_s, cumulative damage, burn counter]
+timeline = [
+  [15, 0.0, 0], [14, 10.37e6, 16], [13, 105.1e6, 35], [12, 158.7e6, 39], [11, 416.5e6, 56],
+  [10, 447.4e6, 69], [9, 977e6, 87], [8, 1.36e9, 108], [7, 1.41e9, 123], [6, 1.98e9, 173],
+  [5, 2.35e9, 199], [4, 3.46e9, 216], [3, 3.95e9, 237], [2, 4.83e9, 250], [1, 5.43e9, 277],
+  [0, 6.50e9, 293],
+]

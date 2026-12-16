@@ -1,0 +1,17 @@
+# Dark Hallway round 1/5, from the user's transcription of the result screenshots.
+# Ended on enemy death after 10.40 s (timer 30.00 -> 19.60): not a 15 s sample.
+profile = "rebecca.oh"
+mode = "dark_hallway"
+duration_s = 10.40
+
+# Rows are keyed by the icon shown, not by assumed item identity. Visible rows only.
+# [icon, damage, activations]
+attack_rows = [
+  ["primal_flame_icon", 53.64e6, 10], ["staff_icon_a", 33.18e6, 3], ["fireball_icon", 26.77e6, 2],
+  ["ring_icon", 12.35e6, 1], ["gloves_icon_a", 11.21e6, 4], ["gloves_icon_b", 7.42e6, 3],
+  ["staff_icon_b", 3.29e6, 1],
+]
+# [icon, burn inflicted, activations]
+debuff_rows = [["primal_flame_icon", 17, 11], ["gloves_icon_a", 12, 4], ["gloves_icon_b", 9, 3], ["ring_icon", 4, 1]]
+
+# Setup 2 on the same fight: 12.80 s (timer 17.20).
