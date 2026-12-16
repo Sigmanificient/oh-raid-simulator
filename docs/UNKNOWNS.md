@@ -68,7 +68,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | Parameter | Candidates | What would settle it |
 |---|---|---|
 | How the burn base derives from the profile | fitted per profile (341.92K for Sigma) | the same tooltip readings on a second profile, or after an ATK change |
-| Raid boss max HP | unknown, so the gloves' +100% never applies in raid runs unless `--enemy-hp N --boss` is given. The "13.53B" in the Clan Raid header is the player's raid damage so far that day (the first fight), not boss HP | boss HP bar in a raid recording, if the game shows one |
+| Raid boss max HP | believed infinite by the player (the goal is damage, not a kill), so the gloves' +100% is taken as never applying in the raid. Not verified. `--enemy-hp N --boss` tests the alternative. The "13.53B" in the Clan Raid header is the player's raid damage so far that day (the first fight), not boss HP | boss HP bar in a raid recording, if the game shows one |
 | Whether "Final DMG dealt to Bosses 7%" applies on top in the raid | not applied | |
 | Which hits can proc burn | all landed hits including skills (current), weapon hits only, per-item rules | burn-coloured floats per frame against item fire times |
 | "Activate Burn N times" | N guaranteed procs (current), N rolls at 50% | Flame Surge frame at timer 7.00 |
