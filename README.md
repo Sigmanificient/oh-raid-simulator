@@ -2,10 +2,9 @@
 
 Event-driven combat simulator for Overgeared Hero Clan Raid builds. Stdlib-only Python 3.11+.
 
-Status: partly validated. The burn damage formula reproduces nine in-game tooltip readings within 0.04%.
-The fight total is not validated: for the one recorded raid the simulator gives 4.82B on average (stdev
-1.39B) against 6.50B observed, and the per-item split does not match. Read `docs/UNKNOWNS.md` first.
-There is no optimizer.
+Status: partly validated. The burn damage formula reproduces the game's numbers (tooltip readings within
+0.04%, in-fight floats exactly). Fight totals are not validated: against six recorded fights the simulator
+is 25% to 40% short on damage late in the fight. Read `docs/UNKNOWNS.md` first. There is no optimizer.
 
 ## Simulate a fight from a profile
 
@@ -20,8 +19,8 @@ Without Nix: `pip install -e .` provides the same `oh-raid` command, or use `pyt
 
 Options:
 
-- `--fight observations/2026-12-16-sigma-raid.toml` replays that fight's player HP curve, which is what
-  HP-conditional effects ("when HP <= 50%") follow, since boss attacks are not simulated.
+- The player's HP follows the profile's `hp_curve` (this setup drains its own HP on a fixed schedule);
+  `--fight FILE` replays the `player_hp_curve` of one observation instead.
 - `--set KEY=VALUE` overrides a rule in `raid_sim/mechanics.py`, e.g. `--set burn_crit_accumulates=false`
   or `--set spell_rule=round_robin`. This is how candidate mechanics are tested.
 - `--enemy-hp N` sets the enemy's max HP: effects that depend on it apply, and the fight ends on death

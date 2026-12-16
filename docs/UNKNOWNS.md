@@ -3,17 +3,31 @@
 Status labels: **observed** (read directly off the game), **inferred** (deduced from observations, can be wrong),
 **assumption** (chosen so the code runs), **unknown** (parameterised or unsupported).
 
-The burn damage formula is validated against the game: nine in-fight Burn tooltip readings are reproduced
-within 0.04% (`tests`, `observations/2026-12-16-deep-cavern-burn-tooltips.toml`). The fight total is not
-validated yet. For Sigma's setup on the recorded raid:
+The burn damage formula is validated against the game: nine Burn tooltip readings are reproduced within
+0.04% (`tests`), and burn floats in a recorded fight equal stacks x factor exactly, with crits at exactly x2.
 
-| Model | Simulated total | Observed 6.50B sits at |
-|---|---|---|
-| Burn crit rate accumulates +3% per proc (default) | mean 4.82B, stdev 1.39B, p95 7.17B | about +1.2 stdev |
-| Burn crit rate flat 3% | mean 3.37B, stdev 0.80B, p99 5.34B | about +3.9 stdev, rejected |
+Fight totals are **not** validated. Sigma's setup, same bag in every fight, 600 simulated fights each:
 
-Simulated final burn stacks are ~280 against 293 observed. The per-item split still does not match (gloves
-0% simulated against 8.7% and 7.8%, Training Sword ~14% against 1.3%). Direct damage is about 5% of the total.
+| Fight | Observed | Simulated | Burn stacks at the end, observed / simulated at the same time |
+|---|---|---|---|
+| Deep Cavern R1, 1.25B enemy | killed in 9.34 s | 8.3 s +- 0.9 | 96 / ~176 |
+| R2, 2.26B | 7.84 s | 9.3 s +- 1.9 | 114 / ~148 |
+| R3, 4.70B | 9.58 s | 13.7 s +- 2.0 | 182 / ~181 |
+| R4, 8.03B | 11.38 s | 16.2 s +- 1.4 | 223 / ~215 |
+| R5, 18.15B, player died at 14.86 s | 7.67B dealt | 4.84B +- 1.42B | 241 / ~283 |
+| Clan Raid, 15 s | 6.50B dealt | 4.82B +- 1.41B | 293 / ~283 |
+
+What this says:
+
+- Burn accrual is about right against enemies without evasion (R3, R4, raid). R1 and R5 show many MISS floats and
+  an evasion counter on the enemy; enemy evasion is not modelled.
+- Damage is too low late in a fight: big enemies die 4 to 5 s later than observed. In R4 the enemy lost 4.3B
+  between 7.6 s and 10.0 s, around a Flame Surge that put six burn floats of 147M to 309M on one frame.
+- Result-screen "Activate" counts are higher than simulated hits: rings 4 to 5 against 1.7 simulated in 11.4 s,
+  weapons 5 to 7 against 4 to 6, Primal Flame 35 against ~8 hits and casts. So items fire faster than their
+  tooltip cooldown, or the counter includes more than hits, or both.
+- Gloves of Plague have damage rows in every round (7% to 10% each) and 6 to 16 activations. Under the current
+  attribution rule (burn damage goes to the item that hit) they get nothing.
 
 ## 1. Observed
 
@@ -28,6 +42,10 @@ Simulated final burn stacks are ~280 against 293 observed. The per-item split st
 | Bag tooltip damage and cooldown differ between setups and from the gear screen | Primal Flame 2 s (gear) vs 1.8 s / 1.7 s (bag) |
 | Result screen lists damage per item; no "burn" row | raid result tabs |
 | "Burn inflicted increases by 3" on Primal Flame basic hits is Flameheart's equip effect (no star needed) | artifact screenshot |
+| The setup drains its own HP on a fixed schedule: 12.21M after the start trade, then 1.22M steps (5% of max) down to 1.22M at ~8.3 s. Same curve in six fights against different enemies. The result screen counts these under Darkan (7 activations, 8.54M block) | raid and Deep Cavern recordings |
+| The ATTACK tab lists all damage: rows sum to the enemy's max HP plus overkill in four rounds | Deep Cavern result screens |
+| A burn crit is exactly x2 the non-crit value at the same stack count | round 4 floats: 151.2M and 302.4M at 182 stacks |
+| The same bag did 8.03B in 11.4 s (Deep Cavern R4) and 6.50B in 15 s (raid) | recordings |
 | Burn: "When hit, 50% chance to take 31.66M DMG. DMG increases in proportion to Burn stacks", read at 27 stacks | in-fight Burn tooltip, taken in a different fight from the recorded raid as a reference. The moment (HP above or below 50%) is not recorded |
 | Stat sheet percentages are sums of ownership and grade effects: Burn DMG 38% = Primal Flame 35% + Ember Crown 3%; Poison 4%, Spike 4%, Weapon Crit DMG 4%, DMG vs Stunned 3%, Attack DMG 3% each match one artifact | artifact screenshots vs stat sheet |
 
@@ -74,7 +92,11 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | "Activate Burn N times" | N guaranteed procs (current), N rolls at 50% | Flame Surge frame at timer 7.00 |
 | Order of the proc relative to the hit's own inflictions | after (current), before | same frames |
 | Burn crit | modelled: rate starts at 0, Archmage's Ring adds 3% per proc (`burn_crit_accumulates`), crit = x`crit_multiplier`. Unknown: base burn crit rate, cap, whether the tooltip value is pre-crit | crit-marked burn floats per frame in the raid recording |
-| How burn damage is attributed in the result screen | to the hitting item (current). Does not explain the two gloves rows (551.6M, 494.7M) nor Training Sword at 84.94M | activation counts on the result screen; a fight with one gloves removed |
+| How burn damage is attributed in the result screen | to the hitting item (current). Gloves show 47M to 52M per activation in R4 against 60M to 76M for weapons and 140M to 150M for rings, which suggests a gloves activation is itself a "hit" that can proc burn | per-frame: which item animates when a burn float appears |
+| What "Activate" counts | hits, hits plus burn procs, or every effect trigger | per-frame item animations in the bag panel against the final count |
+| Real attack intervals | tooltip cooldown (current). Activation counts point to shorter intervals, strongly so for the rings | per-frame item animations |
+| Flame Surge timing and size | first cast after 8 s, 9 guaranteed procs (current) | the R4 burst frames |
+| Enemy evasion | not modelled | MISS counts per round |
 | `burn_tick_ms` | off by default: the tooltip describes on-hit damage only | |
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
 | `weapon_hit_scope` for gloves | all weapons, adjacent weapons, marked slots | move one gloves away from all weapons, compare its debuff row |
@@ -106,7 +128,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 ## 7. Next step
 
-1. More fights. Each recorded raid gives one total, one final burn count and one per-item split; about ten
-   would separate the variants above.
-2. The 2026-12-16 recording still contains unused data: item fire times in the bag panel, "+N" burn floats per
-   item, and coloured damage floats per frame.
+The two recordings contain what is needed and have not been mined yet: in the bag panel each item animates
+when it fires, "+N" burn floats appear over the inflicting item, and damage floats carry burn and crit marks.
+Extracting per-item fire times frame by frame would settle the real attack intervals, the meaning of
+"Activate", Flame Surge timing and the gloves' attribution in one pass.
