@@ -20,7 +20,7 @@ TRIGGERS = frozenset({
 ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
     "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "cooldown_add", "unsupported",
-    "forbidden_power_cap",
+    "forbidden_power_cap", "weapon_accuracy", "all_weapon_crit_rate",
 })
 CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")

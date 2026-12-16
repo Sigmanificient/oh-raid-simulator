@@ -108,6 +108,12 @@ class Bag(unittest.TestCase):
         c = compile_profile(j)
         linked = {c.items[k].uid for k in c.neighbors[[i.uid for i in c.items].index("G1")]}
         self.assertEqual(linked, {"TS", "LS", "PF", "GL"})                                  # two cells each side, same row
+        by = {it.uid: it for it in c.items}
+        # Lightning Gloves (row below G1): +10 accuracy points on their linked weapons; Mighty Warrior's
+        # Ring: +5% crit on every weapon.
+        self.assertAlmostEqual(by["TS"].accuracy, 0.85 - 0.06 + 0.10)                    # Darkan -6, gloves +10
+        self.assertAlmostEqual(by["AR"].accuracy, 0.85 - 0.06)                           # not linked to the gloves
+        self.assertTrue(all(abs(it.crit_chance - 0.45) < 1e-9 for it in c.items if it.is_weapon))
 
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.toml")

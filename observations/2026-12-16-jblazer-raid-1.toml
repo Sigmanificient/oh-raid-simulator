@@ -39,7 +39,7 @@ attack_rows = [
   ["archmages_ring", 7.691e+08, 9.2],
   ["training_sword", 7.508e+08, 9.0],
   ["gladius", 7.406e+08, 8.9],
-  ["unknown_blue_ring", 7.113e+08, 8.5],
+  ["mighty_warriors_ring", 7.113e+08, 8.5],
 ]
 defense_rows = [["infernal_shield", 2.877e+07, 56.3], ["darkan", 1.438e+07, 28.1], ["hp_potion", 7.88e+06, 15.4]]
 

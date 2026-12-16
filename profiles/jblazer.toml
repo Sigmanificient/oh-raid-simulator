@@ -59,8 +59,8 @@ TS = "training_sword"
 LS = "longsword"
 GL = "gladius"                          # crystal short sword, two cells tall
 G1 = { ref = "gloves_of_plague", grade = "legendary+3", level = 1 }
-BG = { ref = "unknown_blue_gloves", grade = "legendary+3", level = 1 }
+BG = { ref = "lightning_gloves", grade = "legendary+3", level = 1 }
 PF = { ref = "primal_flame", grade = "legendary+3", level = 90 }
 AR = { ref = "archmages_ring", grade = "legendary+3", level = 60 }
-RB = { ref = "unknown_blue_ring", grade = "legendary+3", level = 18 }
+RB = { ref = "mighty_warriors_ring", grade = "legendary+3", level = 18 }
 IS = { ref = "infernal_shield", grade = "legendary+3", level = 3 }

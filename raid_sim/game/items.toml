@@ -61,6 +61,7 @@ effects = [
 ]
 
 [archmages_ring]
+# "Archwizard's Ring" on the community wiki.
 name = "Archmage's Ring"
 category = "weapon"
 tags = ["ring"]
@@ -764,23 +765,42 @@ shape = [[0, 0], [1, 0]]
 # Every 3.5s: steal 5 random buffs from the enemy.
 effects = [{ id = "tribute", trigger = "battle_start", action = "unsupported" }]
 
-# Gear seen on JBlazer (raid recording 2026-12-16) with no tooltip yet. Placeholders so the bag can
-# be described; replace with the real items once their tooltips are known.
+# Identified from the community wiki (overgearedhero.fandom.com/wiki/Gear, icons compared with
+# JBlazer's recording, 2026-12-17). Effect text is the wiki's; numbers in brackets need a game tooltip.
 
-[unknown_blue_ring]
-name = "Unknown ring (blue band, yellow gem)"
+[mighty_warriors_ring]
+name = "Mighty Warrior's Ring"
 category = "weapon"
 tags = ["ring"]
 supply = 0
 shape = [[0, 0]]
-# Deals damage in the raid (711M in an 8.41B fight, next to Archmage's Ring's 769M), so it attacks.
-# Damage, cooldown and effects unknown: it cannot attack in the simulator until they are filled in.
-effects = [{ id = "unknown", action = "unsupported" }]
+# Base attack assumed like the other rings (Archmage's): 1.0x ATK, 6 s, 85%. Grades: uncommon ATK +10%
+# (stat sheet), rare cooldown -1.5 s, epic ATK +15%, legendary "On Hit, all weapon Crit DMG increases by
+# 5%", mythic base cooldown -3 s and Crit DMG +5% more.
+damage = 1.0
+cooldown = 6.0
+accuracy = 0.85
+effects = [
+  { id = "faster", grade = "rare", action = "cooldown_add", amount = -1.5 },
+  # Start of Battle: increase all weapon Crit Rate by 5%.
+  { id = "crit_up", trigger = "battle_start", action = "all_weapon_crit_rate", amount = 0.05 },
+  { id = "crit_dmg_ramp", grade = "legendary", trigger = "on_hit", action = "unsupported" },
+  { id = "mythic", grade = "mythic", action = "unsupported" },
+]
 
-[unknown_blue_gloves]
-name = "Unknown gloves (blue and gold)"
+[lightning_gloves]
+name = "Lightning Gloves"
 category = "armor"
+tags = ["gloves"]
 supply = 0
 shape = [[0, 0]]
-# No row in the raid damage breakdown: a support item. Effects unknown.
-effects = [{ id = "unknown", action = "unsupported" }]
+# Slots assumed the same as Gloves of Plague ("+2 Slots" at epic too). Grades: uncommon HP +25%,
+# epic +2 slots, legendary "Weapon Haste increases based on your remaining HP, additionally up to 15%",
+# mythic +20% on that.
+slots = [{ cells = [[-1, 0], [1, 0]] }, { grade = "epic", cells = [[-2, 0], [2, 0]] }]
+effects = [
+  # Start of Battle: Weapon Accuracy increases by 10% (taken as +10 points on linked weapons).
+  { id = "start_accuracy", trigger = "battle_start", action = "weapon_accuracy", amount = 0.10 },
+  { id = "hp_haste", grade = "legendary", action = "unsupported" },
+  { id = "mythic", grade = "mythic", action = "unsupported" },
+]

@@ -87,6 +87,25 @@ def bag_view_cooldowns(c: "Compiled") -> list[int | None]:
     return [None if it.cooldown_ms is None else round(it.cooldown_ms / (1.0 + haste[it.idx])) for it in c.items]
 
 
+def _static_modifiers(items: list[CItem], neighbors: tuple[frozenset[int], ...] | None, mech: Mechanics) -> list[CItem]:
+    """Start-of-battle changes that never change during the fight, folded into the weapons' stats:
+    weapon_accuracy (linked weapons, in points, capped at 100%) and all_weapon_crit_rate (every weapon)."""
+    acc = [0.0] * len(items)
+    crit = [0.0] * len(items)
+    for it in items:
+        for e in it.by_trigger.get("battle_start", ()):
+            for other in items:
+                if not other.is_weapon:
+                    continue
+                if e.action == "all_weapon_crit_rate":
+                    crit[other.idx] += e.amount
+                elif e.action == "weapon_accuracy" and (neighbors is None or mech.weapon_hit_scope == "all"
+                                                        or other.idx in neighbors[it.idx]):
+                    acc[other.idx] += e.amount
+    return [replace(it, accuracy=min(1.0, it.accuracy + acc[it.idx]), crit_chance=min(1.0, it.crit_chance + crit[it.idx]))
+            if acc[it.idx] or crit[it.idx] else it for it in items]
+
+
 def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
                     hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
     hp_curve = hp_curve or profile.hp_curve
@@ -117,6 +136,7 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
             skill_damage=p.skill_damage, skill_cooldown_ms=p.skill_cooldown_ms,
             by_trigger={k: tuple(v) for k, v in by.items()},
         ))
+    items = _static_modifiers(items, neighbors, mech)
     spells = tuple(c.idx for c in items if c.is_spell)
     if spells and mech.spell_rule == "none":
         warnings.append("spells present but spell_rule=none: spell damage is NOT simulated")
