@@ -100,6 +100,7 @@ class Profile:
     burn_dmg: float = 0.0                   # Burn DMG Increase (stat sheet)
     burn_inflict: float = 0.0               # Burn Inflict Increase (stat sheet)
     passives: tuple[Effect, ...] = ()       # effects not tied to a bag item (blessings)
+    hp_curve: tuple[tuple[int, float], ...] = ()    # (t_ms, hp) the setup inflicts on itself
     unapplied: tuple[str, ...] = ()     # referenced elements the engine does not use yet
 
 
@@ -179,7 +180,7 @@ def _prob(v: float, where: str) -> float:
 
 
 _ENTRY = {"ref", "grade", "level", "at", "rot", "damage", "cooldown", "accuracy", "crit", "skill"}
-_TOP = {"name", "hero", "supply", "hp", "burn", "aura", "artifact", "artifacts", "pets", "blessings", "backpack", "bag"}
+_TOP = {"name", "hero", "supply", "hp", "hp_curve", "burn", "aura", "artifact", "artifacts", "pets", "blessings", "backpack", "bag"}
 
 
 def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Profile:
@@ -234,7 +235,8 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         placed.append(Placed(uid, d, x, y, int(e.get("rot", 0)), attack,
                              float(sk["damage"]) if sk else None, round(sk["cooldown"] * 1000) if sk else None, effects))
     return Profile(raw["name"], mask, int(raw["supply"]), tuple(placed), raw.get("hp"), burn.get("base"),
-                   burn.get("dmg_increase", 0.0), burn.get("inflict_increase", 0.0), tuple(passives), tuple(unapplied))
+                   burn.get("dmg_increase", 0.0), burn.get("inflict_increase", 0.0), tuple(passives),
+                   tuple((round(t * 1000), float(h)) for t, h in raw.get("hp_curve", ())), tuple(unapplied))
 
 
 def load_profile(path: Path, game: Game | None = None) -> Profile:

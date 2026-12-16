@@ -87,6 +87,7 @@ def _neighbors(profile: Profile) -> tuple[frozenset[int], ...] | None:
 
 def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
                     hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
+    hp_curve = hp_curve or profile.hp_curve
     if mech.burn_damage_per_stack is None:
         mech = replace(mech, burn_damage_per_stack=profile.burn_base)
     if mech.burn_inflict_multiplier is None:
@@ -120,7 +121,7 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
         warnings.append("no burn base in the profile: burn damage is NOT computed, totals are direct damage only")
     conds = {e.condition for c in items for es in c.by_trigger.values() for e in es} | {e.condition for e in profile.passives}
     if "player_hp_below_half" in conds and not hp_curve:
-        warnings.append("effects depend on the player's HP, but boss attacks are not simulated and no --fight HP curve was given")
+        warnings.append("effects depend on the player's HP, but the profile has no hp_curve and no --fight was given")
     if "enemy_hp_le_half" in conds:
         warnings.append("effects depend on the enemy's HP: they only apply when --enemy-hp is given")
     unsupported = [f"{c.uid}.{e.id}" for c in items for es in c.by_trigger.values() for e in es if e.action == "unsupported"]

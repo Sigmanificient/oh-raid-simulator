@@ -53,6 +53,8 @@ class Bag(unittest.TestCase):
         self.assertEqual(validate_bag(s), [])
         self.assertEqual(sum(p.item.supply or 0 for p in s.items), 11)
         self.assertEqual(sum(u.startswith("artifact ") for u in s.unapplied), 7)
+        self.assertEqual(s.hp_curve[0], (0, 12.21e6))
+        self.assertEqual(compile_profile(s).scripted_player_hp, s.hp_curve)                    # used without --fight
         self.assertIsNone(compile_profile(load_profile(ROOT / "profiles" / "rebecca.oh")).neighbors)
 
     def test_grade_gates_effects_and_artifact_adds(self) -> None:
