@@ -1,0 +1,7 @@
+{
+  "auras": [
+    {"id": "judicators_blade", "name": "Judicator's Blade", "grade": "Mythic",
+     "skill": "Seed Money IV: start of game, gain 10 Coin",
+     "ownership_effect": "[All] In PvP, final DMG dealt +10% (not relevant to Clan Raid)"}
+  ]
+}

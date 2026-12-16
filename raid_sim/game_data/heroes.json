@@ -1,0 +1,9 @@
+{
+  "_note": "Reference records. Not consumed by the engine yet: hero effects are assumed to be inside displayed tooltip values.",
+  "heroes": [
+    {"id": "darkan", "name": "Darkan", "grade": "Legendary", "class": "Warrior",
+     "ownership_effect": "[All] Total HP +14%",
+     "skill_links": [{"stars": 4, "name": "Price of the Pact"}, {"stars": 8, "name": "Forbidden Power"}]},
+    {"id": "rebecca", "name": "Rebecca", "_note": "Known only from the user's transcription. Grade, class and effects not seen."}
+  ]
+}

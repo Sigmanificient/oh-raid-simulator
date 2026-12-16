@@ -1,0 +1,21 @@
+{
+  "_source": "Bag item tooltips. The orange number is supply cost. Shapes are read from the bag grid; null means not yet seen.",
+  "items": [
+    {"id": "assault_spear", "name": "Assault Spear", "category": "weapon", "tags": ["spear"], "supply_cost": 4,
+     "shape": [[0, 0], [0, 1], [0, 2], [0, 3]],
+     "effects": [{"id": "block_for_haste", "trigger": "on_hit", "action": "unsupported",
+                  "note": "On Hit: remove 3.95M Block and gain 10% haste. Haste target and stacking unknown."}]},
+    {"id": "longsword", "name": "Longsword", "category": "weapon", "tags": ["sword"], "supply_cost": 3,
+     "shape": [[0, 0], [0, 1], [0, 2]],
+     "effects": [{"id": "atk_ramp", "trigger": "on_hit", "action": "unsupported",
+                  "note": "On Hit: 50% chance to increase ATK DMG by 329.1K. Scope (own / all) and persistence unknown."}]},
+    {"id": "club", "name": "Club", "category": "weapon", "tags": ["blunted"], "supply_cost": 2, "shape": [[0, 0], [0, 1]]},
+    {"id": "training_sword", "name": "Training Sword", "category": "weapon", "tags": ["sword"], "supply_cost": 2,
+     "shape": [[0, 0], [0, 1]]},
+    {"id": "training_staff", "name": "Training Staff", "category": "weapon", "tags": ["staff"], "supply_unknown": true,
+     "effects": [{"id": "cast", "trigger": "on_attack", "action": "activate_spell",
+                  "note": "On Attack: Activate Spell. Which spell(s) is unknown, see Mechanics.spell_rule."}]},
+    {"id": "fireball", "name": "Intermediate Magic: Fireball", "category": "spell", "tags": ["spell", "flame"], "supply_cost": 3},
+    {"id": "fire_bolt", "name": "Beginner Magic: Fire Bolt", "category": "spell", "tags": ["spell", "flame"], "supply_cost": 2}
+  ]
+}

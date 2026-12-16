@@ -1,0 +1,5 @@
+{
+  "_note": "Blessing kinds seen so far. Rolled values are constants of a build and live in the build file. Stacking rules are unknown.",
+  "kinds": ["crit_dmg", "sword_dmg", "all_dmg", "burn_dmg", "item_haste", "hp", "creature_dmg",
+            "dmg_when_hp_le_50 (Darkan unique)", "forbidden_power_max_dmg_haste (Darkan unique)"]
+}

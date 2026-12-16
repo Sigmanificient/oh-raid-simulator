@@ -1,0 +1,47 @@
+{
+  "_source": "Gear tooltips. Amounts are the values shown in the screenshots named in each build file; builds override them when their tooltip differs.",
+  "items": [
+    {"id": "primal_flame", "name": "Primal Flame", "category": "weapon", "tags": ["sword", "gear"],
+     "shape": [[0, 0], [0, 1], [0, 2]], "skill_name": "Flame Surge",
+     "effects": [
+       {"id": "basic_burn", "trigger": "on_hit", "action": "inflict_burn", "amount": 1.5},
+       {"id": "skill_burn", "trigger": "on_skill_hit", "action": "activate_burn", "times": 9},
+       {"id": "item_burn_reaction", "trigger": "on_item_inflict_burn", "action": "inflict_burn", "amount": 1.5,
+        "note": "Tooltip: 'On Item Inflicting Burn: Inflict 1.5 Burn'. Read as: fires when another item inflicts Burn. Unverified."},
+       {"id": "burn_crit_double", "trigger": "passive", "action": "unsupported", "locked": true,
+        "note": "Burn that lands as a Critical Hit deals DMG 2 times."}
+     ]},
+    {"id": "garnet_ring", "name": "Garnet Ring", "category": "weapon", "tags": ["ring", "gear"], "shape": [[0, 0]],
+     "effects": [
+       {"id": "start_burn_dmg", "trigger": "battle_start", "action": "burn_dmg_bonus", "amount": 0.25},
+       {"id": "hit_burn", "trigger": "on_hit", "action": "inflict_burn", "amount": 4.5},
+       {"id": "cooldown_minus_1500", "trigger": "passive", "action": "unsupported", "locked": true,
+        "note": "Mythic grade. When unlocked the displayed cooldown already includes it, so there is nothing to model."}
+     ]},
+    {"id": "archmages_ring", "name": "Archmage's Ring", "category": "weapon", "tags": ["ring", "gear"], "shape": [[0, 0]],
+     "effects": [
+       {"id": "hit_burn", "trigger": "on_hit", "action": "inflict_burn", "amount": 4.5},
+       {"id": "burn_crit_rate", "trigger": "passive", "action": "unsupported", "locked": true,
+        "note": "When dealing DMG with Burn: Burn Crit Rate +3%. Unclear whether it accumulates."},
+       {"id": "burn_crit_dmg", "trigger": "passive", "action": "unsupported", "locked": true,
+        "note": "Burn Crit DMG increases by 2 times the Burn Crit Rate."}
+     ]},
+    {"id": "infernal_shield", "name": "Infernal Shield", "category": "armor", "tags": ["shield", "gear"],
+     "shape": [[0, 0], [0, 1]],
+     "effects": [
+       {"id": "start_trade", "trigger": "battle_start", "action": "hp_for_block", "hp_cost": 10900000, "amount": 21800000},
+       {"id": "periodic_trade", "trigger": "every", "period_ms": 5000, "action": "hp_for_block", "hp_cost": 1090000, "amount": 2180000},
+       {"id": "block_gain_ramp", "trigger": "passive", "action": "unsupported", "locked": true, "note": "Every 5s, Block Gain +10%."},
+       {"id": "block_all_dmg", "trigger": "passive", "action": "unsupported", "locked": true, "note": "While Block is active, all DMG +30%."}
+     ]},
+    {"id": "gloves_of_plague", "name": "Gloves of Plague", "category": "armor", "tags": ["gloves", "gear"], "shape": [[0, 0]],
+     "effects": [
+       {"id": "start_haste", "trigger": "battle_start", "action": "weapon_haste", "amount": 0.10},
+       {"id": "plague", "trigger": "on_weapon_hit", "action": "inflict_common_debuff", "amount": 2, "chance": 0.5},
+       {"id": "hp50_burn", "trigger": "passive", "action": "burn_dmg_bonus", "amount": 1.0, "condition": "player_hp_le_50",
+        "note": "Also +100% Poison DMG (Poison not modelled). 'HP' read as the player's: the same tooltip says 'enemy HP' elsewhere."},
+       {"id": "enemy_hp70", "trigger": "passive", "action": "unsupported", "locked": true,
+        "note": "When enemy HP <= 70%, 'Effect is activated'. Which effect is not stated."}
+     ]}
+  ]
+}
