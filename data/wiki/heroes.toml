@@ -1,0 +1,108 @@
+# Hero, Dragon's Blessing and pet data of the Overgeared Hero community wiki, transcribed by hand.
+# Sources (retrieved 2026-12-17, CC-BY-SA 3.0):
+#   https://overgearedhero.fandom.com/wiki/Darkan
+#   https://overgearedhero.fandom.com/wiki/Rebecca
+#   https://overgearedhero.fandom.com/wiki/Dragon's_Blessing
+#   https://overgearedhero.fandom.com/wiki/Pets
+# Only the heroes and pets used by the profiles in this repository; the engine's copies are in
+# raid_sim/game/heroes.toml and pets.toml.
+
+[hero.darkan]
+class = "warrior"
+grade = "legendary"
+supply_ability = 10          # base; +1 per star
+skills = [
+  "Forbidden Power: Accuracy -6%, but all weapon DMG and Haste increase up to 25% in proportion to missing HP.",
+  "Price of the Pact: Every 2s: lose x HP, then cover it with Block.",
+]
+skill_links = { 4 = "Price of the Pact", 8 = "Forbidden Power" }
+exclusive_items = ["Blood Demon Stone (bought in the Shop)", "Blood Demon Sword = Blood Demon Stone + Bloodletting Sword"]
+supplies = ["Blood Stone", "Dagger", "Blood Demon Stone", "Serrated Sword", "Bloody Crown", "Blood Demon Sword"]
+ownership = "HP (legendary hero ownership template)"
+blessings = { forbidden_power = "Max DMG & Haste Gain +20% (legendary) / +40% (mythic)", low_hp_dmg = "When HP is below 50%, DMG +25% (epic) / +40% (legendary) / +80% (mythic)" }
+
+[hero.rebecca]
+class = "warrior"
+grade = "epic"
+supply_ability = 8           # base; +1 per star
+skills = [
+  "Courage to Protect All: Start of Battle: gain x Block. All weapons deal additional DMG equal to 10% of current Block.",
+  "Safety First!: Armor appears 10% more often in the Shop.",
+]
+skill_links = { 4 = "Safety First!", 8 = "Courage to Protect All" }
+exclusive_items = ["Knight's Order Banner (bought in the Shop): Start of Battle: all Item Block Gain +10%"]
+supplies = ["Anvil", "Longsword", "Plate Armor", "Greatsword", "Mithril Armor"]
+ownership = "HP (epic hero ownership template)"
+blessings = { courage_to_protect_all = "DMG Increase +10% (legendary) / +20% (mythic)", block_gain = "Block Gain +10% (epic) / +15% (legendary) / +30% (mythic)" }
+skin = "Red Sun Rebecca (legendary, Tropical Island event): quest by round 4 to fill marked slots with Rare+ Armor, which are sacrificed; reward: Start of Battle, every Legendary [Sword] attacks once per Legendary [Sword] in the backpack; each star adds one more attack per [Sword]."
+
+# --- Dragon's Blessing: roll ranges in % by grade [common, uncommon, rare, epic, legendary, mythic];
+# 0 = the kind does not roll at that grade. Up to 5 slots, 10 gems per roll. ---
+
+[blessing.common]
+all_dmg = [[1, 2], [2, 4], [4, 6], [6, 10], [10, 15], [15, 20]]
+hp = [[1, 2], [2, 3], [3, 5], [5, 7], [7, 10], [10, 15]]
+item_haste = [[1, 2], [2, 3], [3, 5], [5, 7], [7, 10], [10, 15]]
+healing_power = [[1, 2], [2, 3], [3, 5], [5, 7], [7, 10], [10, 15]]
+block_gain = [[1, 2], [2, 3], [3, 5], [5, 7], [7, 10], [10, 15]]
+attack_dmg = [[2, 3], [3, 5], [5, 7], [7, 10], [10, 20], [20, 25]]
+crit_dmg = [[2, 3], [3, 6], [6, 9], [9, 15], [15, 25], [25, 30]]
+vamp_recovery = [[0, 0], [2, 4], [4, 6], [6, 10], [10, 15], [15, 20]]
+dmg_vs_stunned = [[0, 0], [3, 5], [5, 7], [7, 10], [10, 20], [20, 25]]
+poison_dmg = [[0, 0], [3, 5], [5, 7], [7, 10], [10, 20], [20, 25]]
+burn_dmg = [[0, 0], [3, 5], [5, 7], [7, 10], [10, 20], [20, 25]]
+spike_dmg = [[0, 0], [3, 5], [5, 7], [7, 10], [10, 20], [20, 25]]
+creature_weapon_dmg = [[0, 0], [3, 6], [6, 9], [9, 15], [15, 20], [25, 30]]
+
+[blessing.class]
+# Warrior: [Sword], [Blunted], [Spear] Weapon DMG; Ranger: [Crossbow], [Bow], [Rock] & [Trap];
+# Wizard: [Fire], [Ice], [Lightning] Magic DMG. Same ranges for all nine, no limit on repeats.
+range = [[0, 0], [0, 0], [6, 9], [9, 15], [15, 25], [25, 30]]
+
+[blessing.levels]
+# overall level: [slots, XP to next level, drop rates % by grade common..mythic]
+1 = [2, 30, [70, 20, 10, 0, 0, 0]]
+2 = [2, 100, [61, 21, 15, 3, 0, 0]]
+3 = [3, 150, [56.5, 22, 16, 5, 0.5, 0]]
+4 = [4, 300, [52.7, 23, 17, 6, 1, 0.3]]
+5 = [5, 1000, [48.5, 24, 18, 7, 2, 0.5]]
+6 = [5, 2500, [44.9, 25, 19, 8, 2.5, 0.6]]
+7 = [5, 10000, [41.3, 26, 20, 9, 3, 0.7]]
+8 = [5, 30000, [37.7, 27, 21, 10, 3.5, 0.8]]
+9 = [5, -1, [33, 28, 22, 12, 4, 1]]
+
+# --- Pets: up to 3 equipped, 5 activation points per hero, max level 80, 6 star ranks.
+# stars: effect added at that star rank. Pet active skills did not fire in the recorded Clan Raid fights (docs/UNKNOWNS.md). ---
+
+[pet.red_dragon]
+grade = "legendary"
+cost = 3
+active = "Dragon Fire: Start of Battle: deal DMG equal to 40% of the enemy's Max HP."
+ownership = "[All] Total ATK +9%; by star: 6/9/13/18/24%"
+stars = { 1 = "Activation cost -1", 2 = "+10% of enemy Max HP", 4 = "Inflicts 10 more Burn", 5 = "+10% of enemy Max HP" }
+
+[pet.white_wolf_captain]
+grade = "legendary"
+cost = 2
+active = "Captain's Shout: Start of Battle: for 10s, all weapons gain 30% Haste. The Wolf Captain deals x DMG 3 times every 3s."
+ownership = "[All] Total ATK +6%; by star: 6/9/13/18/24%"
+stars = { 1 = "Activation cost -1", 2 = "Haste +15%", 4 = "Haste +15%", 5 = "Duration +5s" }
+
+[pet.tiger]
+grade = "legendary"
+cost = 3
+active = "Valiant Charge: Start of Battle: all Weapon DMG +25% and Crit Rate +30%."
+ownership = "[All] Total ATK +9%; by star: 6/9/13/18/24%"
+stars = { 1 = "Activation cost -1", 2 = "Weapon Crit Rate +15%", 4 = "Weapon DMG +25%", 5 = "Haste +2% per Critical Hit (15 stacks)" }
+
+[pet.phoenix]
+grade = "legendary"
+cost = 3
+active = "Flame of Justice: enhances the fastest weapon: on hit, inflict 1 Burn for 4s. Enemy Crit Rate -2% per Burn stack (max 40%)."
+ownership = "[All] Total ATK +3%; by star: 6/9/13/18/24%"
+stars = { 1 = "Activation cost -1", 2 = "Enhanced weapons inflict 1 more Burn", 4 = "Enemy DMG taken +1% per Burn stack (max 40%)", 5 = "Both caps +20%" }
+
+[pet.star_shards]
+# Shards needed per star rank: [unlock, 1, 2, 3, 4, 5, 6]
+mythic = [10, 10, 10, 20, 30, 50, 100]
+legendary = [10, 10, 20, 40, 80, 160, 300]
