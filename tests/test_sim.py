@@ -12,6 +12,7 @@ from raid_sim.combat import simulate
 from raid_sim.compile import bag_view_cooldowns, compile_profile, validate_bag, with_mechanics
 from raid_sim.damage import ScriptedRolls, SeededRolls, expected_hit
 from raid_sim.data import Hero, load_game, load_hp_curve, load_profile, parse_profile
+from raid_sim.mechanics import Mechanics
 
 ROOT = Path(__file__).parent.parent
 GAME = load_game()
@@ -356,6 +357,29 @@ class Tooltips(unittest.TestCase):
             self.assertEqual(seen, cells, msg=it.id)
             for grade, slot_cells in it.slots:
                 self.assertFalse(cells & {tuple(c) for c in slot_cells}, msg=it.id)
+
+    def test_recorded_events_add_up_to_the_totals(self) -> None:
+        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"), Mechanics(), ())
+        r = simulate(c, 15_000, SeededRolls(3), record=True)
+        assert r.events is not None
+        self.assertAlmostEqual(sum(e[3] for e in r.events) / r.total(), 1.0, delta=1e-9)
+        self.assertEqual([e[0] for e in r.events], sorted(e[0] for e in r.events))
+        self.assertEqual(r.events[-1][4], r.burn.stacks)
+        self.assertIsNone(simulate(c, 15_000, SeededRolls(3)).events)
+
+    def test_fight_figure_is_written(self) -> None:
+        try:
+            import matplotlib  # noqa: F401
+        except ImportError:
+            self.skipTest("matplotlib not installed")
+        import tempfile
+        from raid_sim import plot
+        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"), Mechanics(), ())
+        r = simulate(c, 15_000, SeededRolls(3), record=True)
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "f.png"
+            plot.fight(r, out)
+            self.assertEqual(out.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
     def test_overrides_and_missing_atk(self) -> None:
         c = compile_profile(profile([{"ref": "club", "damage": 7.0, "cooldown": 1.0}], stats={"crit_rate": 0.2}))

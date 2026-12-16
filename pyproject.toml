@@ -7,7 +7,7 @@ name = "oh-raid-simulator"
 version = "0.1.0"
 description = "Clan Raid combat simulator for Overgeared Hero builds"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["matplotlib"]
 
 [project.optional-dependencies]
 test = ["pytest"]

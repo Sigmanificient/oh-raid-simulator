@@ -16,6 +16,17 @@ def human(v: float) -> str:
     return f"{v:.0f}"
 
 
+def summary(r: Result) -> str:
+    """Three lines: the total, where it came from, and the three biggest sources."""
+    burn = sum(r.burn.damage) if r.burn_known else None
+    per = {uid: r.direct[i] + (r.burn.damage[i] if r.burn_known else 0.0) for i, uid in enumerate(r.uids)}
+    top = sorted(per.items(), key=lambda kv: -kv[1])[:3]
+    return (f"{r.name}: {human(r.total())} in {r.end_ms / 1000:.2f}s (ended by {r.ended_by})\n"
+            f"  direct {human(sum(r.direct))}, burn {'unknown' if burn is None else human(burn)}, "
+            f"{r.burn.stacks:g} burn stacks at the end\n"
+            f"  top sources: " + ", ".join(f"{u} {human(v)}" for u, v in top))
+
+
 def breakdown(r: Result) -> str:
     b = r.burn
     head = f"{'source':<22}{'atk':>4}{'hit':>4}{'crit':>5}{'skill':>6}{'direct':>10}{'burn+':>8}{'ev':>4}{'act':>5}{'stack-units':>12}{'burn dmg':>10}"

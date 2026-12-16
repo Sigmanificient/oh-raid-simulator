@@ -11,11 +11,17 @@ There is no optimizer.
 ## Simulate a fight from a profile
 
 ```sh
-nix run . -- simulate profiles/sigma.toml                    # one 15 s fight, per-item breakdown
-nix run . -- simulate profiles/sigma.toml --seed 42 --trace  # every event
+nix run . -- simulate profiles/sigma.toml                    # one 15 s fight -> sigma-seed0.png
+nix run . -- simulate profiles/sigma.toml --seed 42 -o f.png # another roll sequence, chosen path
+nix run . -- simulate profiles/sigma.toml --table --trace    # also the per-item table and every event
 nix run . -- evaluate profiles/sigma.toml --samples 10000    # damage distribution
 nix run . -- check profiles/sigma.toml                       # validate, list what is not modelled
 ```
+
+`simulate` writes a figure with three panels sharing the time axis: cumulative damage (total, burn,
+direct, with skill casts marked), burn stacks, and one lane per item showing each hit, crit, miss,
+burn infliction and burn proc. Dashed lines mark when a condition switches on (player HP below 50%
+and 25%, the cooldown speed-ups that follow, enemy HP at 50% or death with `--enemy-hp`).
 
 Without Nix: `pip install -e .` provides the same `oh-raid` command, or use `python -m raid_sim`.
 

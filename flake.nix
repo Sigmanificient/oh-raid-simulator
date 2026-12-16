@@ -12,6 +12,7 @@
           pyproject = true;
           src = self;
           build-system = [ pkgs.python3Packages.setuptools ];
+          dependencies = [ pkgs.python3Packages.matplotlib ];
           nativeCheckInputs = [ pkgs.python3Packages.pytestCheckHook ];
           meta.mainProgram = "oh-raid";
         };

@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import evaluate, report
+from . import evaluate, plot, report
 from .combat import simulate
 from .compile import bag_view_cooldowns, compile_profile
 from .damage import SeededRolls
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="oh-raid", description="Clan Raid combat simulator")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("check", "validate a profile and list what is not modelled"),
-                       ("simulate", "run one fight and print the per-item breakdown"),
+                       ("simulate", "run one fight and plot its damage over time"),
                        ("evaluate", "damage distribution over many fights")):
         sp = sub.add_parser(name, help=text)
         sp.add_argument("profile", type=Path, help="profile file, e.g. profiles/sigma.toml")
@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("--boss", action="store_true", help="with --enemy-hp: the enemy does not die (raid boss)")
         if name == "simulate":
             sp.add_argument("--trace", action="store_true", help="print every event")
+            sp.add_argument("--table", action="store_true", help="also print the per-item table and the mechanics in effect")
+            sp.add_argument("-o", "--out", type=Path, help="figure path (default: <profile>-seed<N>.png)")
         if name == "evaluate":
             sp.add_argument("--samples", type=int, default=10_000)
             sp.add_argument("--exact-budget", type=int, default=50_000)
@@ -68,11 +70,18 @@ def main(argv: list[str] | None = None) -> int:
     ms = round(a.duration * 1000)
     if a.cmd == "simulate":
         trace: list[str] | None = [] if a.trace else None
-        r = simulate(c, ms, SeededRolls(a.seed), a.enemy_hp, trace, not a.boss)
+        r = simulate(c, ms, SeededRolls(a.seed), a.enemy_hp, trace, not a.boss, record=True)
         if trace:
             print("\n".join(trace) + "\n")
-        print(report.breakdown(r))
-        print(report.caveats(c))
+        out = a.out or Path(f"{a.profile.stem}-seed{a.seed}.png")
+        plot.fight(r, out)
+        print(report.summary(r))
+        print(f"figure: {out}")
+        if a.table:
+            print(report.breakdown(r))
+            print(report.caveats(c))
+        else:
+            print("\n".join(f"warning: {w}" for w in c.warnings))
         return 0
     lo, hi = evaluate.witnesses(c, ms, a.enemy_hp, not a.boss)
     print(report.mc(evaluate.monte_carlo(c, ms, a.samples, a.seed, a.enemy_hp, not a.boss)))
