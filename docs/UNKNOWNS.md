@@ -89,7 +89,9 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 |---|---|---|
 | `crit_multiplier = 2.0` | stat sheet says "Crit DMG 100%", plus "Weapon Crit DMG Increase 4%" | record a slow fight with one weapon; compare white vs crit floats for the same item |
 | Crit is rolled only after a hit, hit chance = displayed % | "85%" might be something else | count MISS / hits per item over several recordings (binomial check) |
-| One cooldown speed for every item: (1 + Item Haste) x 1.40 below half HP (Forbidden Power) x 1.10 at a quarter HP | Longsword runs about 6% slower than the others, the shield 5% faster; Assault Spear has its own haste gain | per-item curves once the detector handles covered sprites |
+| One cooldown speed for every item: (1 + Item Haste) x (1 + 0.65 x missing HP fraction), Forbidden Power with cap 25% (Darkan) + 40% (blessing), counted from the first HP loss at 1.5 s. Fire times of five items in six fights: rms 0.18 s, against 0.31 s for the former fitted two-step curve (x1.40 below half, x1.10 at a quarter), with no fitted factor | ignoring the 50% HP missing at battle start is fitted, not explained (counting it gives 0.38 s); Longsword runs a bit slower than the rest, the shield faster; Assault Spear has its own haste gain; the ability says "weapon Haste" but the shield (armor) follows it too | per-item curves once the detector handles covered sprites |
+| Forbidden Power also raises weapon DMG by the same factor (ability text); applied to weapon attacks and Flame Surge, not to burn | skills may not count as "weapon DMG"; burn might | white floats of one weapon early vs late in a fight |
+| Darkan's "Accuracy -6%" is applied as -6 points to every item (85% -> 79%) | it could be relative (85% -> 79.9%), or already included in the bag tooltips (they show the items' base accuracy, so probably not) | MISS counts per item over several recordings |
 | The 0.46 s damage seen at the start of the raid is not an item attack | no item fires before 1.4 s | find its source frame |
 | Triggers resolve immediately, depth-first | game may queue them | only matters once burn damage is modelled; compare order of floats on a frame |
 | Reactions to burn infliction are not themselves reacted to | unknown | count "+N" burn floats in the bag panel per source hit |
@@ -117,7 +119,6 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | What "Activate" counts | for weapons it equals landed hits (fires x accuracy: 28 of 33 in R3, 22 of 25 in R2). Primal Flame's count (16 to 35) is hits + casts + 9 per cast, plus 5 to 7 unexplained | |
 | Flame Surge | cooldown runs on the haste curve (casts near 5.5 s and 10 s); 9 guaranteed procs (seen in R4), yet only about 2 per cast in the raid | burn tooltip and boss traits during a raid |
 | Enemy evasion and boss rules | not modelled. Needed for R1, R5 and the raid | MISS counts per fight; whether the raid's Burn tooltip still says 50% |
-| Unexplained last x1.10 of haste after about 5 s | `low_hp_extra_haste`, tied to HP reaching a quarter because that is when it appears | which effect triggers near 5 s (HP reaches 25% at 5.15 s) |
 | `burn_tick_ms` | off by default: the tooltip describes on-hit damage only | |
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
 | `weapon_hit_scope` for gloves | all weapons, adjacent weapons, marked slots | move one gloves away from all weapons, compare its debuff row |
@@ -134,7 +135,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 - The "DMG +80%" blessing on direct (non-burn) damage.
 - Poison, Spike, Freeze, Stun.
 - Block, evasion, All DMG Reduction, boss attacks.
-- Hero skills and skill links (both of Darkan's are locked), Forbidden Power blessing ("Max DMG / Haste +40%").
+- Hero skills and skill links (both of Darkan's are locked). Price of the Pact (every 2 s: lose 1.09M HP, gain 1.09M Block) is only present through the measured HP curve.
 - Phoenix 2-star effect (extra 1.5 Burn on enhanced weapons): pet effects are taken as inactive in the raid.
 - The unexplained 0.18B between the 6.50B total and the per-item rows.
 - The jump 5.46B -> 6.00B -> 6.50B at timer 0.44.

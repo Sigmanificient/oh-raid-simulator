@@ -4,7 +4,7 @@ Event-driven combat simulator for Overgeared Hero Clan Raid builds. Stdlib-only 
 
 Status: partly validated. The burn damage formula reproduces the game's numbers, and attack rates are
 measured from recordings. Kill times of the 8 to 11 s Deep Cavern fights are reproduced within one standard
-deviation or so. The 15 s boss fights, **including the Clan Raid, are overshot by about 2.8x** (18.4B simulated
+deviation or so. The 15 s boss fights, **including the Clan Raid, are overshot by about 2.6x** (17.0B simulated
 against 6.50B observed), so raid totals from this tool are not usable yet. Read `docs/UNKNOWNS.md` first.
 There is no optimizer.
 
