@@ -1,0 +1,63 @@
+# Basil's Clan Raid setup (Rushulyte), 2026-12-16. TOML. Names refer to raid_sim/game/*.toml.
+# From six screenshots (gear, aura, artifacts, Dragon's Blessing, two Stat Details pages; Portuguese UI)
+# and one recording (YouCut_20261216_200836201, 248x570) with both raid fights: 2.65B and 2.98B.
+
+name = "Basil"
+hero = { ref = "darkan", stars = 0 }               # supply 10 on the hero card
+aura = { ref = "stars_blessing", level = 34 }      # Legendary, 0 stars (0/10), equipped: Final DMG to Bosses 6%
+artifact = "flameheart"                            # the only lit pedestal; no star badge
+backpack = "warrior_backpack"                      # "x38", the 48-cell one is locked
+
+# Read from the pre-fight bag (video 0.5 s). Supply 10/10: Longsword 3 + Training Sword 2 + Club 2
+# + Throwing Axe 3. The two rings share a sprite; which one is the Lv 70 is not known (levels are not
+# modelled anyway).
+bag = """
+.. .. .. .. .. .. .. ..
+.. .. .. .. .. .. .. ..
+.. AR PF BG LS TS CL ..
+.. A2 PF G1 LS TS CL ..
+IS .. PF .. LS TA TA ..
+IS .. .. .. .. TA .. ..
+"""
+
+# Three pets in the pre-fight screen; sprites not identified (pet actives did not fire in recorded raids).
+pets = []
+
+[artifacts]                             # owned: stars (grey pedestals are not owned)
+flameheart = 0
+spiny_chestplate = 1
+thunderfist = 1
+tainted_goblet = 0
+
+[blessings]                             # Dragon's Blessing Lv. 9, page 1
+hp = 3.56                               # two rolls: 2.35 (uncommon) + 1.21 (common)
+creature_dmg = 10.39
+attack_dmg = 6.42
+forbidden_power = 40
+# No "DMG +X% when HP is 50% or below" roll, unlike Sigma and JBlazer.
+
+[stats]                                 # Stat Details
+hp = 16.43e6                            # the gear-screen card reads 15.88M
+atk = 2.6e6                             # shown to two digits only
+crit_rate = 0.35
+crit_dmg = 1.0                          # sheet: 100%
+attack_dmg_increase = 0.0642            # sheet: 6% (the 6.42 roll)
+item_haste = 0.0
+burn_dmg_increase = 0.35                # Primal Flame's epic line, nothing else
+burn_inflict_increase = 0.50
+# Also on the sheet, not used by the engine: Initial Block 5.92M (card: 5.72M), All DMG Reduction 25%,
+# [Creature] DMG 10%, Poison DMG 1%, Spike DMG 2%, DMG vs Stunned 2%, Final DMG to Bosses 6%, PvP 6%,
+# extra coin per round 1.
+
+[items]
+# Gear: badge "2" on every piece, orange frames, read as legendary+2 (Primal Flame's badge reads "S+").
+PF = { ref = "primal_flame", grade = "legendary+2", level = 90 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 70 }
+A2 = { ref = "archmages_ring", grade = "legendary+2", level = 9 }
+G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 3 }
+BG = { ref = "lightning_gloves", grade = "legendary+2", level = 2 }
+IS = { ref = "infernal_shield", grade = "legendary+2", level = 4 }
+LS = "longsword"
+TS = "training_sword"
+CL = "club"
+TA = "throwing_axe"

@@ -115,6 +115,18 @@ class Bag(unittest.TestCase):
         self.assertAlmostEqual(by["AR"].accuracy, 0.85 - 0.06)                           # not linked to the gloves
         self.assertTrue(all(abs(it.crit_chance - 0.45) < 1e-9 for it in c.items if it.is_weapon))
 
+    def test_basil_profile(self) -> None:
+        b = load_profile(ROOT / "profiles" / "basil.toml")
+        self.assertEqual(validate_bag(b), [])
+        self.assertEqual((sum(p.item.supply or 0 for p in b.items), b.supply), (10, 10))   # Darkan at 0 stars
+        c = compile_profile(b)
+        linked = lambda code: {c.items[j].uid for j in c.neighbors[[i.uid for i in c.items].index(code)]}
+        self.assertEqual(linked("G1"), {"A2", "PF", "LS", "TS"})
+        self.assertEqual(linked("BG"), {"AR", "PF", "LS", "TS"})
+        by = {it.uid: it for it in c.items}
+        self.assertAlmostEqual(by["TS"].accuracy, 0.85 - 0.06 + 0.10)
+        self.assertAlmostEqual(by["CL"].accuracy, 0.80 - 0.06)                              # out of the gloves' reach
+
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.toml")
         self.assertEqual(validate_bag(s), [])

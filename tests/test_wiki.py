@@ -70,7 +70,7 @@ HEROES = tomllib.loads((ROOT / "data" / "wiki" / "heroes.toml").read_text())
 # Profile blessing kind -> wiki roll ranges. Fixed-value hero blessings list their possible values.
 BLESSING_RANGES = {k: HEROES["blessing"]["common"][w] for k, w in {
     "crit_dmg": "crit_dmg", "all_dmg": "all_dmg", "burn_dmg": "burn_dmg", "item_haste": "item_haste",
-    "hp": "hp", "creature_dmg": "creature_weapon_dmg"}.items()}
+    "hp": "hp", "creature_dmg": "creature_weapon_dmg", "attack_dmg": "attack_dmg"}.items()}
 FIXED_BLESSINGS = {"dmg_when_hp_le_50": (25, 40, 80), "forbidden_power": (20, 40)}
 REPEATABLE = {"sword_dmg"}      # class blessings can be rolled more than once; profiles store the sum
 
