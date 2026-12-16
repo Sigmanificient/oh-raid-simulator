@@ -1,0 +1,27 @@
+# Rebecca, wizard setup 1. Written from transcribed text, the screenshots were not available:
+# no bag layout, staff supply cost unknown, item membership unconfirmed.
+
+name = "Rebecca (wizard setup 1)"
+hero = { ref = "rebecca" }
+supply = 8
+pets = [{ ref = "red_dragon", level = 48, stars = 2 }]
+blessings = [
+  { ref = "crit_dmg", value = 6.58 },
+  { ref = "sword_dmg", value = 25.2 },
+  { ref = "all_dmg", value = 14.89 },
+  { ref = "burn_dmg", value = 14.55 },
+  { ref = "item_haste", value = 9.91 },
+]
+
+backpack = "wizard_backpack"
+bag = [
+  { ref = "primal_flame", grade = "legendary+2", damage = 2.08e6, cooldown = 1.7, accuracy = 0.85, crit = 0.35, skill = { damage = 5.20e6, cooldown = 8.0 } },
+  { ref = "training_staff", damage = 868.2e3, cooldown = 3.3, accuracy = 0.85, crit = 0.35 },
+  { ref = "fireball", damage = 6.59e6, accuracy = 0.75, crit = 0.35 },
+  { ref = "fire_bolt", damage = 3.82e6, accuracy = 0.80, crit = 0.35 },
+  { ref = "gloves_of_plague", grade = "legendary+2" },
+  # Second gloves known only from a result-screen icon; grade assumed.
+  { ref = "gloves_of_plague", grade = "legendary+2" },
+  { ref = "garnet_ring", grade = "legendary+3", damage = 1.73e6, cooldown = 5.5, accuracy = 0.85, crit = 0.35 },
+  { ref = "archmages_ring", grade = "epic+2", damage = 1.73e6, cooldown = 4.1, accuracy = 0.85, crit = 0.35 },
+]

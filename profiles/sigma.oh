@@ -1,0 +1,37 @@
+# Sigma's Clan Raid setup, 2026-12-16. TOML. Every `ref` points into raid_sim/game/*.toml.
+
+name = "Sigma"
+hero = { ref = "darkan", stars = 1 }
+supply = 11                         # hero Supply Ability
+hp = 24.42e6                        # stat sheet
+aura = { ref = "judicators_blade", level = 38 }
+artifact = { ref = "flameheart", stars = 1 }
+pets = [
+  { ref = "red_dragon", level = 56, stars = 2 },
+  { ref = "tiger", level = 56, stars = 2 },
+  { ref = "phoenix", level = 55, stars = 2 },
+]
+blessings = [
+  { ref = "dmg_when_hp_le_50", value = 80 },
+  { ref = "hp", value = 12 },
+  { ref = "creature_dmg", value = 4.8 },
+  { ref = "forbidden_power", value = 40 },
+  { ref = "item_haste", value = 13.63 },
+]
+
+backpack = "warrior_backpack"
+# at = [x, y] of the item's top-left cell. damage / cooldown (s) / accuracy / crit are
+# the bag-view tooltip values for this setup.
+bag = [
+  { ref = "infernal_shield", grade = "epic+2", level = 42, at = [0, 4] },
+  { ref = "assault_spear", at = [2, 2], damage = 6.91e6, cooldown = 2.1, accuracy = 0.80, crit = 0.40 },
+  { ref = "club", at = [3, 1], damage = 4.93e6, cooldown = 2.0, accuracy = 0.80, crit = 0.40 },
+  { ref = "longsword", at = [3, 3], damage = 5.26e6, cooldown = 1.6, accuracy = 0.85, crit = 0.40 },
+  { ref = "training_sword", at = [4, 1], damage = 3.29e6, cooldown = 1.8, accuracy = 0.85, crit = 0.40 },
+  # Which of the two gloves sits in which cell is not visible on the grid.
+  { ref = "gloves_of_plague", grade = "legendary+2", level = 42, at = [4, 3] },
+  { ref = "gloves_of_plague", grade = "epic+2", level = 42, at = [4, 4] },
+  { ref = "primal_flame", grade = "legendary+3", level = 90, at = [5, 3], damage = 3.95e6, cooldown = 1.7, accuracy = 0.85, crit = 0.40, skill = { damage = 9.87e6, cooldown = 8.0 } },
+  { ref = "garnet_ring", grade = "mythic", level = 44, at = [6, 3], damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 },
+  { ref = "archmages_ring", grade = "legendary+2", level = 44, at = [6, 4], damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 },
+]
