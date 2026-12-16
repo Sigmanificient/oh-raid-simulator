@@ -1,6 +1,6 @@
 # Bag-view tooltips of Sigma's setup, read from the raid recording (2026-12-16).
 # [damage, cooldown s, accuracy, crit]. The simulator computes these from the profile; tests compare.
-profile = "sigma.oh"
+profile = "sigma.toml"
 
 [tooltips]
 AS = [6.91e6, 2.1, 0.80, 0.40]

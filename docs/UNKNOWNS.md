@@ -141,7 +141,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 ## 6. Material still needed
 
-- The Rebecca / Wizard Backpack screenshots (bag layout, staff tooltip with supply cost, both result tabs). `profiles/rebecca.oh` is built from transcribed text and has no placements.
+- The Rebecca / Wizard Backpack screenshots (bag layout, staff tooltip with supply cost, both result tabs). `profiles/rebecca.toml` is built from transcribed text and has no placements.
 - For any build: the bag with each gloves selected, so the marked slots are visible.
 - A raid recording at x1 speed if the game allows it. At x2 the video has about 19 frames per game second.
 - The result screen's activation counts for the raid (the Dark Hallway report had them, the raid screen in the video did not show them).

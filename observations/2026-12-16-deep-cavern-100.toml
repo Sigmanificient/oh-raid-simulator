@@ -1,7 +1,7 @@
 # Deep Cavern stage 100, five rounds with the raid bag unchanged (no shop purchase), 2026-12-16 13:11.
 # Source: screen recording 5348.mp4, x2 speed, 30 s rounds. HUD read by OCR, result screens by eye.
 # HP resets to 24.42M each round; the pets' icons are greyed out in every fight.
-profile = "sigma.oh"
+profile = "sigma.toml"
 mode = "deep_cavern"
 round_time_s = 30.0
 

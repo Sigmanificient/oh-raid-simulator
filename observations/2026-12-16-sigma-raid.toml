@@ -1,6 +1,6 @@
 # Clan Raid vs Sealed Manticore, recorded 2026-12-16 11:31 (UTC+3), x2 speed.
 # HUD read by OCR with manual correction; per-frame data in 2026-12-16-sigma-raid-frames.csv.
-profile = "sigma.oh"
+profile = "sigma.toml"
 mode = "clan_raid"
 duration_s = 15.0
 total_damage = 6.50e9

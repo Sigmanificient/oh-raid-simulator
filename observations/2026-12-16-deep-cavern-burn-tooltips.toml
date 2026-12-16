@@ -1,7 +1,7 @@
 # Burn tooltip readings, Sigma, Deep Cavern stage 100, rounds 1-5 (screenshots 5337-5345),
 # plus the earlier reference reading. Tooltip text: "When hit, 50% chance to take X DMG.
 # DMG increases in proportion to Burn stacks."
-profile = "sigma.oh"
+profile = "sigma.toml"
 mode = "deep_cavern"
 player_max_hp = 24.42e6
 

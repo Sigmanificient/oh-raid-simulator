@@ -1,6 +1,6 @@
 # Dark Hallway round 1/5, from the user's transcription of the result screenshots.
 # Ended on enemy death after 10.40 s (timer 30.00 -> 19.60): not a 15 s sample.
-profile = "rebecca.oh"
+profile = "rebecca.toml"
 mode = "dark_hallway"
 duration_s = 10.40
 

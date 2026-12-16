@@ -11,10 +11,10 @@ There is no optimizer.
 ## Simulate a fight from a profile
 
 ```sh
-nix run . -- simulate profiles/sigma.oh                    # one 15 s fight, per-item breakdown
-nix run . -- simulate profiles/sigma.oh --seed 42 --trace  # every event
-nix run . -- evaluate profiles/sigma.oh --samples 10000    # damage distribution
-nix run . -- check profiles/sigma.oh                       # validate, list what is not modelled
+nix run . -- simulate profiles/sigma.toml                    # one 15 s fight, per-item breakdown
+nix run . -- simulate profiles/sigma.toml --seed 42 --trace  # every event
+nix run . -- evaluate profiles/sigma.toml --samples 10000    # damage distribution
+nix run . -- check profiles/sigma.toml                       # validate, list what is not modelled
 ```
 
 Without Nix: `pip install -e .` provides the same `oh-raid` command, or use `python -m raid_sim`.
@@ -35,7 +35,7 @@ Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 | Path | Content |
 |---|---|
 | `raid_sim/game/*.toml` | Game truth: items with shapes and effects, backpack grids, artifacts, hero / pet / aura / blessing ids |
-| `profiles/*.oh` | One player's setup (TOML): references into the game data, grades, levels, bag positions, tooltip values |
+| `profiles/*.toml` | One player's setup (TOML): references into the game data, grades, levels, bag positions, tooltip values |
 | `observations/` | Recorded fights: result screens, timelines, per-frame CSV, player HP curve |
 | `raid_sim/data.py` | Loading and strict validation of game data and profiles |
 | `raid_sim/mechanics.py` | Every tunable rule and whether it is observed, inferred, assumed or unknown |
@@ -46,7 +46,7 @@ Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 
 ## Writing a profile
 
-A profile says what a player has, nothing about how the fight unfolds. See `profiles/sigma.oh`.
+A profile says what a player has, nothing about how the fight unfolds. See `profiles/sigma.toml`.
 
 ```toml
 name = "Sigma"

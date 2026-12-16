@@ -1,4 +1,4 @@
-"""Game data (truth, raid_sim/game/*.toml) and profiles (*.oh, one player's setup).
+"""Game data (truth, raid_sim/game/*.toml) and profiles (profiles/*.toml, one player's setup).
 
 A profile is TOML made of references into the game data, plus the values that
 only exist per setup: grades, levels, bag positions, and the damage/cooldown

@@ -79,7 +79,7 @@ class Bag(unittest.TestCase):
             tip(rot=90)                                         # drawn upright, cannot be lying down
 
     def test_shipped_profiles(self) -> None:
-        s = load_profile(ROOT / "profiles" / "sigma.oh")
+        s = load_profile(ROOT / "profiles" / "sigma.toml")
         self.assertEqual(validate_bag(s), [])
         self.assertEqual((sum(p.item.supply or 0 for p in s.items), s.supply), (11, 11))                # 11 from Darkan at 1 star
         self.assertEqual({p.uid: len(p.cells) for p in s.items}["AS"], 4)
@@ -90,10 +90,10 @@ class Bag(unittest.TestCase):
         self.assertEqual(sum(u.startswith("artifact ") for u in s.unapplied), 7)
         self.assertEqual(s.hp_curve[0], (0, 12.21e6))
         self.assertEqual(compile_profile(s).scripted_player_hp, s.hp_curve)                    # used without --fight
-        self.assertIsNone(compile_profile(load_profile(ROOT / "profiles" / "rebecca.oh")).neighbors)
+        self.assertIsNone(compile_profile(load_profile(ROOT / "profiles" / "rebecca.toml")).neighbors)
 
     def test_grade_gates_effects_and_artifact_adds(self) -> None:
-        by = {p.uid: {e.id: e for e in p.effects} for p in load_profile(ROOT / "profiles" / "sigma.oh").items}
+        by = {p.uid: {e.id: e for e in p.effects} for p in load_profile(ROOT / "profiles" / "sigma.toml").items}
         self.assertNotIn("enemy_hp50_burn", by["G1"])                         # epic+2
         self.assertIn("enemy_hp50_burn", by["G2"])                            # legendary+2
         self.assertNotIn("burn_crit_double", by["PF"])                        # mythic only
@@ -139,7 +139,7 @@ class Timing(unittest.TestCase):
         self.assertEqual(c.haste_curve, ((0, 1.0), (3000, 2.0)))
         # 2 s cooldown: first at 2.0; next has 1 s at x1 then 0.5 s at x2 -> 3.5; then every 1 s up to 14.5
         self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 13)
-        sigma = compile_profile(load_profile(ROOT / "profiles" / "sigma.oh")).haste_curve
+        sigma = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml")).haste_curve
         self.assertEqual([t for t, _ in sigma], [0, 1500, 5150])                          # below half, then a quarter
         for (_, got), want in zip(sigma, (1.13, 1.58, 1.74)):                             # measured from fire times
             self.assertAlmostEqual(got, want, delta=0.005)
@@ -160,7 +160,7 @@ class Rolls(unittest.TestCase):
         self.assertEqual((r.hits, r.crits, r.total()), ([6], [5], 100.0 + 5 * 200.0))
 
     def test_seed_reproducible_and_replayable(self) -> None:
-        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.oh"))
+        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"))
         s = SeededRolls(7)
         a = simulate(c, 15_000, s)
         self.assertEqual(a.direct, simulate(c, 15_000, SeededRolls(7)).direct)
@@ -292,7 +292,7 @@ class Burn(unittest.TestCase):
         """Regression against the game: in-fight Burn tooltip values for Sigma's setup."""
         with open(ROOT / "observations" / "2026-12-16-deep-cavern-burn-tooltips.toml", "rb") as f:
             obs = tomllib.load(f)
-        sigma = load_profile(ROOT / "profiles" / "sigma.oh")
+        sigma = load_profile(ROOT / "profiles" / "sigma.toml")
         base = compile_profile(sigma).mech.burn_damage_per_stack
         fx = {e.id: e.amount for p in sigma.items for e in p.effects}
         blessing = {e.id: e.amount for e in sigma.passives}["dmg_when_hp_le_50"]
@@ -307,7 +307,7 @@ class Tooltips(unittest.TestCase):
         """Regression against the game: damage, cooldown, accuracy and crit of every item in Sigma's bag."""
         with open(ROOT / "observations" / "2026-12-16-sigma-bag-tooltips.toml", "rb") as f:
             obs = tomllib.load(f)
-        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.oh"))
+        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"))
         shown = dict(zip((it.uid for it in c.items), bag_view_cooldowns(c)))
         by = {it.uid: it for it in c.items}
         for code, (dmg, cd, acc, crit) in obs["tooltips"].items():

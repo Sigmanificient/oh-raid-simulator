@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
                        ("simulate", "run one fight and print the per-item breakdown"),
                        ("evaluate", "damage distribution over many fights")):
         sp = sub.add_parser(name, help=text)
-        sp.add_argument("profile", type=Path, help="profile file, e.g. profiles/sigma.oh")
+        sp.add_argument("profile", type=Path, help="profile file, e.g. profiles/sigma.toml")
         sp.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                         help="override a mechanics rule, e.g. --set burn_tick_ms=500")
         sp.add_argument("--fight", type=Path, help="observation file whose player_hp_curve drives HP-conditional effects")
