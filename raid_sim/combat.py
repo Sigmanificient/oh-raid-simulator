@@ -44,6 +44,12 @@ class Result:
     enemy_hp_left: float | None
     player_hp: float | None
     block: float
+    # With record=True, every damage instance and status change in time order:
+    # (t_ms, source uid, kind, damage, burn stacks after).
+    # kind: hit | crit | miss | skill | skill_crit | skill_miss | burn | burn_crit | inflict
+    events: list[tuple[int, str, str, float, float]] | None
+    # Moments a condition switches on: (t_ms, label).
+    marks: list[tuple[int, str]]
 
     def total(self) -> float:
         """Direct damage, plus burn damage only when a burn formula was supplied."""
@@ -51,8 +57,9 @@ class Result:
 
 
 def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None = None,
-             trace: list[str] | None = None, enemy_dies: bool = True) -> Result:
-    """enemy_hp is the enemy's max HP. With enemy_dies=False (raid boss) it only feeds HP conditions."""
+             trace: list[str] | None = None, enemy_dies: bool = True, record: bool = False) -> Result:
+    """enemy_hp is the enemy's max HP. With enemy_dies=False (raid boss) it only feeds HP conditions.
+    record=True fills Result.events (about 15% slower, so Monte Carlo leaves it off)."""
     m = c.mech
     items = c.items
     n = len(items)
@@ -79,6 +86,14 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     reactors = [(it.idx, e) for it in items for e in it.by_trigger.get("on_item_inflict_burn", ())]
     weapon_hit_fx = [(it.idx, e) for it in items for e in it.by_trigger.get("on_weapon_hit", ())]
 
+    events: list[tuple[int, str, str, float, float]] | None = [] if record else None
+    marks: list[tuple[int, str]] = [(ts, f"cooldowns x{v:.2f}") for ts, v in c.haste_curve if ts > 0]
+    if c.player_hp is not None:
+        for frac, label in ((0.5, "player HP < 50%"), (0.25, "player HP <= 25%")):
+            ts = next((t for t, h in scripted if (h < frac * c.player_hp if frac == 0.5 else h <= frac * c.player_hp * (1 + 1e-9))), None)
+            if ts is not None:
+                marks.append((ts, label))
+    enemy_half_marked = False
     heap: list[tuple[int, int, int, int, int, int]] = []
     seq = 0
 
@@ -134,14 +149,23 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     def in_scope(owner: int, other: int) -> bool:
         return m.weapon_hit_scope == "all" or other in c.neighbors[owner]  # type: ignore[index]
 
-    def hurt(src: int, dmg: float) -> None:
-        nonlocal enemy_hp
+    def damage_enemy(dmg: float, t: int) -> None:
+        nonlocal enemy_hp, enemy_half_marked
+        if enemy_hp is None:
+            return
+        enemy_hp -= dmg
+        if not enemy_half_marked and enemy_max is not None and enemy_hp <= 0.5 * enemy_max:
+            enemy_half_marked = True
+            marks.append((t, "enemy HP <= 50%"))
+
+    def hurt(src: int, dmg: float, t: int) -> None:
         direct[src] += dmg
-        if enemy_hp is not None:
-            enemy_hp -= dmg
+        damage_enemy(dmg, t)
 
     def do_inflict(src: int, amount: float, t: int, reactive: bool = False, mult: float = 1.0) -> None:
         amt = status.inflict(burn, src, amount, mult)
+        if events is not None:
+            events.append((t, items[src].uid, "inflict", 0.0, burn.stacks))
         log(t, f"burn +{amt:g} by {items[src].uid}{' (reaction)' if reactive else ''} -> {burn.stacks:g}")
         if reactive:
             return
@@ -158,9 +182,10 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                               m.crit_multiplier if crit else 1.0)
         if m.burn_crit_accumulates:
             burn_crit = min(1.0, burn_crit + crit_ramp)
-        if enemy_hp is not None:
-            enemy_hp -= dmg
+        damage_enemy(dmg, t)
         who = items[src].uid if src < n else "tick"
+        if events is not None:
+            events.append((t, who, "burn_crit" if crit else "burn", dmg, burn.stacks))
         log(t, f"burn {'CRIT' if crit else 'proc'} by {who}: stacks={burn.stacks:g} bonus={bonus + burn.dmg_bonus:.2f} "
                + (f"dmg={dmg:,.0f}" if m.burn_damage_per_stack is not None else "dmg=UNKNOWN"))
 
@@ -210,11 +235,13 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         hit, crit, dmg = resolve_hit(it.damage, it.accuracy, it.crit_chance, m.crit_multiplier,
                                      m.direct_multiplier, rolls, it.uid)
         log(t, f"{it.uid} attack: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
+        if events is not None:
+            events.append((t, it.uid, ("crit" if crit else "hit") if hit else "miss", dmg if hit else 0.0, burn.stacks))
         if not hit:
             return
         hits[i] += 1
         crits[i] += crit
-        hurt(i, dmg)
+        hurt(i, dmg, t)
         for e in it.by_trigger.get("on_hit", ()):
             apply(e, i, t)
         if it.is_weapon or (it.is_spell and m.spells_count_as_weapon_hits):
@@ -256,8 +283,10 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                                          it.crit_chance, m.crit_multiplier, m.direct_multiplier, rolls,
                                          it.uid + ":skill", m.skill_can_crit)
             log(t, f"{it.uid} skill: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
+            if events is not None:
+                events.append((t, it.uid, ("skill_crit" if crit else "skill") if hit else "skill_miss", dmg if hit else 0.0, burn.stacks))
             if hit:
-                hurt(i, dmg)
+                hurt(i, dmg, t)
                 for e in it.by_trigger.get("on_skill_hit", ()):
                     apply(e, i, t)
                 burn_proc(i, t)
@@ -277,6 +306,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         if enemy_dies and enemy_hp is not None and enemy_hp <= 0:
             end_ms, ended_by = t, "enemy_dead"
             log(t, "enemy dead")
+            marks.append((t, "enemy dead"))
             break
     return Result(c.name, duration_ms, end_ms, ended_by, tuple(it.uid for it in items), direct, attacks, hits,
-                  crits, skill_casts, burn, m.burn_damage_per_stack is not None, enemy_hp, hp, block)
+                  crits, skill_casts, burn, m.burn_damage_per_stack is not None, enemy_hp, hp, block, events,
+                  sorted(marks))
