@@ -21,8 +21,8 @@ Without Nix: `pip install -e .` provides the same `oh-raid` command, or use `pyt
 
 Options:
 
-- The player's HP follows the profile's `hp_curve` (this setup drains its own HP on a fixed schedule);
-  `--fight FILE` replays the `player_hp_curve` of one observation instead.
+- The player's HP follows the hero's drain schedule from the game data (Darkan loses HP on a fixed
+  schedule); `--fight FILE` replays the `player_hp_curve` of one observation instead.
 - `--set KEY=VALUE` overrides a rule in `raid_sim/mechanics.py`, e.g. `--set burn_crit_accumulates=false`
   or `--set spell_rule=round_robin`. This is how candidate mechanics are tested.
 - `--enemy-hp N` sets the enemy's max HP: effects that depend on it apply, and the fight ends on death

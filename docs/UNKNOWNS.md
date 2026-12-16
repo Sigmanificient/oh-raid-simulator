@@ -90,7 +90,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | Reactions to burn infliction are not themselves reacted to | unknown | count "+N" burn floats in the bag panel per source hit |
 | "Most common debuff" does nothing when the enemy has no debuff | unknown | watch the first gloves proc before any burn exists |
 | Hero, aura, artifact, pets, blessings are already inside tooltip values | the bag tooltip clearly includes some bonuses (values differ from the gear screen), but not necessarily all (e.g. "DMG +80% when HP <= 50%", "Final DMG to Bosses 7%") | unequip one source at a time and re-read the tooltips; compare white floats to tooltip damage |
-| Player HP is not simulated; HP-conditional effects follow the `player_hp_curve` of an observation file (`--fight`) | boss attacks, block absorption and evasion are not modelled | needs boss attack pattern; out of scope until damage is validated |
+| Player HP is not simulated; it follows the hero's measured drain curve, or an observation's `player_hp_curve` with `--fight` | boss attacks, block absorption and evasion are not modelled | needs boss attack pattern; out of scope until damage is validated |
 | 4-neighbour adjacency for positional scope | diagonal or explicit slot markers may be the rule | gloves icon shows marked cells: screenshot the highlighted slots for each gloves position |
 
 ## 4. Unknown, parameterised
