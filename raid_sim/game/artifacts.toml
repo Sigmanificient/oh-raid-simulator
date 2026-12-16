@@ -1,5 +1,28 @@
-# add: amount added to an effect of the target item.
+# target / add: an equipped artifact adds to the amount of an effect of its exclusive item.
+# ownership.<stars>: [All] bonuses as fractions, at the star level they were read at.
+# Ownership bonuses are not applied by the engine: they are already in the stat sheet
+# and tooltip values (e.g. Burn DMG Increase 38% = Primal Flame 35% + Ember Crown 3%).
 
 [flameheart]
 target = "primal_flame"
-add = { basic_burn = 3.0 }   # "On Basic Attack Hit: Burn inflicted increases by 3" (1 star)
+add = { basic_burn = 3.0 }      # equip effect, no star needed: basic attack Burn inflicted +3
+# Equip effect by stars: All DMG Reduction 28% (1), 31% (2).
+ownership.1 = { total_atk = 0.04 }
+
+[thunderfist]
+ownership.2 = { total_hp = 0.03, dmg_vs_stunned = 0.03 }
+
+[spiny_chestplate]
+ownership.3 = { total_hp = 0.04, spike_dmg = 0.04 }
+
+[ember_crown]
+ownership.2 = { total_hp = 0.03, burn_dmg = 0.03 }
+
+[tainted_goblet]
+ownership.3 = { total_hp = 0.04, poison_dmg = 0.04 }
+
+[sword_of_decision]
+ownership.2 = { total_hp = 0.03, weapon_dmg = 0.03 }
+
+[silverplume]
+ownership.3 = { total_hp = 0.04, weapon_crit_dmg = 0.04 }

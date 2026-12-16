@@ -85,6 +85,8 @@ def _neighbors(profile: Profile) -> tuple[frozenset[int], ...] | None:
 
 def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
                     hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
+    if mech.burn_damage_per_stack is None and profile.burn_per_stack is not None:
+        mech = replace(mech, burn_damage_per_stack=profile.burn_per_stack)
     errors = validate_bag(profile)
     if errors:
         raise ValueError("invalid bag:\n  " + "\n  ".join(errors))
@@ -111,7 +113,10 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if spells and mech.spell_rule == "none":
         warnings.append("spells present but spell_rule=none: spell damage is NOT simulated")
     if mech.burn_damage_per_stack is None:
-        warnings.append("burn_damage_per_stack unknown: burn damage is NOT computed, totals are direct damage only")
+        warnings.append("no Burn tooltip reading in the profile: burn damage is NOT computed, totals are direct damage only")
+    elif mech.burn_damage_per_stack == profile.burn_per_stack:
+        warnings.append("burn factor comes from one Burn tooltip reading; whether that reading already contained "
+                        "in-fight burn bonuses is unknown, so burn damage is an estimate")
     if any(e.condition == "player_hp_le_50" for c in items for es in c.by_trigger.values() for e in es) \
             and not hp_curve:
         warnings.append("HP-conditional effects present, but boss attacks are not simulated and no --fight HP curve was given")

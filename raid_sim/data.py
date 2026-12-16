@@ -53,7 +53,7 @@ class ItemDef:
 
 @dataclass(frozen=True)
 class Artifact:
-    target: str
+    target: str | None                      # exclusive item, None for ownership-only artifacts
     add: tuple[tuple[str, float], ...]
 
 
@@ -96,6 +96,7 @@ class Profile:
     supply: int
     items: tuple[Placed, ...]
     hp: float | None = None
+    burn_per_stack: float | None = None     # from the Burn tooltip: damage / stacks
     unapplied: tuple[str, ...] = ()     # referenced elements the engine does not use yet
 
 
@@ -144,11 +145,12 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
         items[iid] = d
     artifacts = {}
     for aid, raw in _toml(game_dir / "artifacts.toml").items():
-        _check(raw, {"target", "add"}, f"artifacts.toml:{aid}")
-        ids = {e.id for e in items[raw["target"]].effects}
-        if set(raw["add"]) - ids:
-            raise ValueError(f"artifacts.toml:{aid}: unknown effect id(s) {sorted(set(raw['add']) - ids)}")
-        artifacts[aid] = Artifact(raw["target"], tuple(raw["add"].items()))
+        _check(raw, {"target", "add", "ownership"}, f"artifacts.toml:{aid}")
+        add = raw.get("add", {})
+        ids = {e.id for e in items[raw["target"]].effects} if "target" in raw else set()
+        if set(add) - ids:
+            raise ValueError(f"artifacts.toml:{aid}: unknown effect id(s) {sorted(set(add) - ids)}")
+        artifacts[aid] = Artifact(raw.get("target"), tuple(add.items()))
     return Game(
         items=items,
         backpacks={k: tuple(v["mask"]) if "mask" in v else None for k, v in _toml(game_dir / "backpacks.toml").items()},
@@ -174,7 +176,7 @@ def _prob(v: float, where: str) -> float:
 
 
 _ENTRY = {"ref", "grade", "level", "at", "rot", "damage", "cooldown", "accuracy", "crit", "skill"}
-_TOP = {"name", "hero", "supply", "hp", "aura", "artifact", "pets", "blessings", "backpack", "bag"}
+_TOP = {"name", "hero", "supply", "hp", "burn", "aura", "artifact", "artifacts", "pets", "blessings", "backpack", "bag"}
 
 
 def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Profile:
@@ -185,6 +187,12 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
             unapplied.append(f"{key} {_ref(raw[key], pool, key, where)}")
     unapplied += [f"pet {_ref(p, game.pets, 'pet', where)}" for p in raw.get("pets", ())]
     unapplied += [f"blessing {_ref(b, game.blessings, 'blessing', where)}" for b in raw.get("blessings", ())]
+    unapplied += [f"artifact {_ref(a, game.artifacts, 'artifact', where)} (ownership)" for a in raw.get("artifacts", ())]
+    burn = raw.get("burn")
+    if burn is not None:
+        _check(burn, {"stacks", "damage"}, f"{where}:burn")
+        if burn["stacks"] <= 0:
+            raise ValueError(f"{where}:burn: stacks must be > 0")
     artifact = game.artifacts[_ref(raw["artifact"], game.artifacts, "artifact", where)] if "artifact" in raw else None
     mask = game.backpacks[_ref(raw["backpack"], game.backpacks, "backpack", where)]
 
@@ -219,7 +227,8 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         x, y = e.get("at", (None, None))
         placed.append(Placed(uid, d, x, y, int(e.get("rot", 0)), attack,
                              float(sk["damage"]) if sk else None, round(sk["cooldown"] * 1000) if sk else None, effects))
-    return Profile(raw["name"], mask, int(raw["supply"]), tuple(placed), raw.get("hp"), tuple(unapplied))
+    return Profile(raw["name"], mask, int(raw["supply"]), tuple(placed), raw.get("hp"),
+                   burn["damage"] / burn["stacks"] if burn else None, tuple(unapplied))
 
 
 def load_profile(path: Path, game: Game | None = None) -> Profile:

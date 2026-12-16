@@ -49,6 +49,7 @@ class Bag(unittest.TestCase):
         s = load_profile(ROOT / "profiles" / "sigma.oh")
         self.assertEqual(validate_bag(s), [])
         self.assertEqual(sum(p.item.supply or 0 for p in s.items), 11)
+        self.assertEqual(sum(u.startswith("artifact ") for u in s.unapplied), 7)
         self.assertIsNone(compile_profile(load_profile(ROOT / "profiles" / "rebecca.oh")).neighbors)
 
     def test_grade_gates_effects_and_artifact_adds(self) -> None:
@@ -184,6 +185,14 @@ class Burn(unittest.TestCase):
         solo = ScriptedRolls((), True)
         simulate(compile_profile(profile([{"ref": "club", **atk(acc=0.5)}])), 15_000, solo)
         self.assertEqual(len(solo.probs), 7)
+
+
+    def test_burn_factor_from_profile_tooltip(self) -> None:
+        raw = {"name": "t", "supply": 9, "backpack": "wizard_backpack", "bag": [], "burn": {"stacks": 27, "damage": 31.66e6}}
+        c = compile_profile(parse_profile(raw, GAME))
+        self.assertAlmostEqual(c.mech.burn_damage_per_stack, 31.66e6 / 27)
+        from raid_sim.mechanics import Mechanics
+        self.assertEqual(compile_profile(parse_profile(raw, GAME), Mechanics(burn_damage_per_stack=5.0)).mech.burn_damage_per_stack, 5.0)
 
 
 class Fight(unittest.TestCase):

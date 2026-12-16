@@ -5,7 +5,18 @@ hero = { ref = "darkan", stars = 1 }
 supply = 11                         # hero Supply Ability
 hp = 24.42e6                        # stat sheet
 aura = { ref = "judicators_blade", level = 38 }
-artifact = { ref = "flameheart", stars = 1 }
+# In-fight Burn tooltip: "When hit, 50% chance to take 31.66M DMG" at 27 stacks.
+burn = { stacks = 27, damage = 31.66e6 }
+artifact = { ref = "flameheart", stars = 1 }      # equipped
+artifacts = [                                     # owned
+  { ref = "flameheart", stars = 1 },
+  { ref = "thunderfist", stars = 2 },
+  { ref = "spiny_chestplate", stars = 3 },
+  { ref = "ember_crown", stars = 2 },
+  { ref = "tainted_goblet", stars = 3 },
+  { ref = "sword_of_decision", stars = 2 },
+  { ref = "silverplume", stars = 3 },
+]
 pets = [
   { ref = "red_dragon", level = 56, stars = 2 },
   { ref = "tiger", level = 56, stars = 2 },

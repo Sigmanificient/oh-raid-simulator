@@ -34,7 +34,7 @@ def breakdown(r: Result) -> str:
     lines.append(f"direct damage: {human(sum(r.direct))}   burn stacks at end: {b.stacks:g}   "
                  f"burn inflicted: {sum(b.inflicted):g}   burn activations: {sum(b.activations)}")
     if r.burn_known:
-        lines.append(f"burn damage: {human(sum(b.damage))}   TOTAL: {human(r.total())}")
+        lines.append(f"burn damage: {human(sum(b.damage))}   total: {human(r.total())}  (estimate, see warnings)")
     else:
         lines.append("burn damage: UNKNOWN (no formula set). The figure above is NOT a total damage prediction.")
     return "\n".join(lines)
