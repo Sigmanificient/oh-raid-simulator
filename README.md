@@ -45,6 +45,7 @@ Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 | `raid_sim/game/*.toml` | Game truth: items with shapes and effects, backpack grids, artifacts, hero / pet / aura / blessing ids |
 | `profiles/*.toml` | One player's setup (TOML): references into the game data, grades, levels, bag positions, tooltip values |
 | `observations/` | Recorded fights: result screens, timelines, per-frame CSV, player HP curve |
+| `data/wiki/*.toml` | Reference tables transcribed from the community wiki (222 items, gear, heroes, blessings, pets); not read by the engine, cross-checked by `tests/test_wiki.py`. Digest and disagreements: `docs/wiki-notes.md` |
 | `raid_sim/data.py` | Loading and strict validation of game data and profiles |
 | `raid_sim/mechanics.py` | Every tunable rule and whether it is observed, inferred, assumed or unknown |
 | `raid_sim/compile.py` | Bag validation (cells, overlap, supply), adjacency, flattening |
