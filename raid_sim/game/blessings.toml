@@ -9,6 +9,11 @@ action = "burn_dmg_bonus"
 condition = "player_hp_below_half"
 
 [forbidden_power]
+# "Max DMG / Haste +X%". Inferred from measured fire times: cooldowns run X% faster once HP is below half.
+# The "Max DMG" part is not modelled.
+action = "haste"
+condition = "player_hp_below_half"
+
 [crit_dmg]
 [sword_dmg]
 [all_dmg]

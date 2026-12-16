@@ -1,7 +1,13 @@
-# Referenced by profiles. Hero bonuses are not applied by the engine yet.
+# supply: bag supply capacity by star count (only the star levels seen so far).
+# hp_curve: [t_s, fraction of max HP]. Some heroes drain their own HP on a fixed schedule.
 
 [darkan]
 name = "Darkan"
+supply = { 1 = 11 }
+# Measured in six fights with Infernal Shield equipped: half HP after the opening trade, then
+# 5% steps (counted under Darkan on the result screen) down to 5%. Same curve against every enemy.
+hp_curve = [[0, 0.50], [1.5, 0.45], [2.8, 0.40], [3.4, 0.35], [4.0, 0.30], [5.15, 0.25], [6.2, 0.15], [7.3, 0.10], [8.3, 0.05]]
 
 [rebecca]
 name = "Rebecca"
+supply = { 1 = 8 }      # star count not seen, the 8 is from a transcribed "7/8"
