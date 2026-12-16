@@ -28,7 +28,7 @@ Direct (non-burn) damage is about 4% of the total, so burn rules dominate everyt
 | Bag tooltip damage and cooldown differ between setups and from the gear screen | Primal Flame 2 s (gear) vs 1.8 s / 1.7 s (bag) |
 | Result screen lists damage per item; no "burn" row | raid result tabs |
 | "Burn inflicted increases by 3" on Primal Flame basic hits is Flameheart's equip effect (no star needed) | artifact screenshot |
-| Burn: "When hit, 50% chance to take 31.66M DMG. DMG increases in proportion to Burn stacks", read at 27 stacks | in-fight Burn tooltip. Which fight and which moment is not recorded |
+| Burn: "When hit, 50% chance to take 31.66M DMG. DMG increases in proportion to Burn stacks", read at 27 stacks | in-fight Burn tooltip, taken in a different fight from the recorded raid as a reference. The moment (HP above or below 50%) is not recorded |
 | Stat sheet percentages are sums of ownership and grade effects: Burn DMG 38% = Primal Flame 35% + Ember Crown 3%; Poison 4%, Spike 4%, Weapon Crit DMG 4%, DMG vs Stunned 3%, Attack DMG 3% each match one artifact | artifact screenshots vs stat sheet |
 
 ## 2. Inferred
