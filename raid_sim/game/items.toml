@@ -163,7 +163,9 @@ name = "Training Staff"
 category = "weapon"
 tags = ["staff"]
 damage = 0.5
-cooldown = 3.3          # from one transcribed tooltip, links unknown
+# Base 3.6 s on the community wiki. The one transcribed tooltip read 3.3 s on a profile with Item
+# Haste 9.91%: 3.6 / 1.0991 = 3.28, so the tooltip already showed the hasted value.
+cooldown = 3.6
 accuracy = 0.85
 # On Attack: Activate Spell. Which spell is governed by Mechanics.spell_rule.
 effects = [{ id = "cast", trigger = "on_attack", action = "activate_spell" }]
