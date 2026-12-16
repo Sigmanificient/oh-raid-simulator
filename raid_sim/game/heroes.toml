@@ -20,4 +20,13 @@ hp_curve = [[0, 0.50], [1.5, 0.45], [2.8, 0.40], [3.4, 0.35], [4.0, 0.30], [5.15
 
 [rebecca]
 name = "Rebecca"
-supply = { 1 = 8 }      # star count not seen, the 8 is from a transcribed "7/8"
+# 1 star: from a transcribed "7/8" (star count not seen). 3 stars: Sigma's Rebecca (screenshot 5438).
+supply = { 1 = 8, 3 = 11 }
+# No self-drain: HP stays full unless the enemy hits (not simulated), so hp_curve is empty.
+# Hero abilities (screenshots 5437, 5438):
+#   [banner icon]: tooltip not seen yet.
+#   Courage to Protect All: Start of Battle: gain 4.38M Block (2 u). All Weapons deal additional DMG
+#     equal to 10% of the hero's Block. Not modelled: Block is not tracked (the enemy does not attack).
+#   Safety First!: Armor appears 10% more often in the Shop (skill link at 4 stars).
+#   Ownership: [All] Total HP +17% at 3 stars (inside the stat sheet).
+#   Supplies: Anvil, a sword, Plate Armor; Greatsword at 5 stars, Mithril Armor at 7.

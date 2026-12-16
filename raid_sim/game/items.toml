@@ -32,6 +32,19 @@ effects = [
   { id = "burn_crit_double", grade = "mythic", action = "unsupported" },
 ]
 
+[celestial_shield]
+name = "Celestial Shield"
+category = "armor"
+supply = 0
+shape = [[0, 0], [0, 1]]
+# Screenshot 5449, Legendary+2. Grade effects: uncommon HP +10%, epic HP +15% (stat sheet).
+# When taking Lethal DMG: Invincible for 4 s, then fully heal (once per battle); rare: fully heal
+# when Invincible activates; legendary: while Invincible, all items gain 35% Haste; mythic:
+# Invincible lasts 4 s longer. None of it triggers here: the enemy's attacks are not simulated.
+effects = [
+  { id = "last_stand", trigger = "battle_start", action = "unsupported" },
+]
+
 [garnet_ring]
 name = "Garnet Ring"
 category = "weapon"

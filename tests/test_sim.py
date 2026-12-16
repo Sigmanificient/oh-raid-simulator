@@ -364,7 +364,7 @@ class Tooltips(unittest.TestCase):
             dmg, cd, acc, crit = obs[it.uid]
             self.assertAlmostEqual(it.damage / dmg, 1.0, delta=3e-3, msg=it.uid)
             self.assertEqual((it.cooldown_ms, it.accuracy, it.crit_chance), (cd * 1000, acc, crit), msg=it.uid)
-        self.assertEqual(len(GAME.items), 64)
+        self.assertEqual(len(GAME.items), 65)
 
     def test_every_shape_is_connected_and_clear_of_its_slots(self) -> None:
         for it in GAME.items.values():
