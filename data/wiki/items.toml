@@ -1577,3 +1577,506 @@ effect = "Start of Battle: Gain 10 Dodge. On Successful Evasion: Cleanse 5 Freez
 footprint = ["FF", "F."]
 value = 20
 components = ["Winged Boots", "Hawk Feather Talisman"]
+
+[crows_claw]
+name = "Crow's Claw"
+class = "ranger"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 10 Dodge. (rest of the wiki row cut off when read)"
+footprint = ["F", "F"]
+value = 14
+recipes = ["Crow's Footsteps"]
+components = ["Leather Boots", "Crow Amulet or Black Feather"]
+
+[crows_footsteps]
+name = "Crow's Footsteps"
+class = "ranger"
+grade = "legendary"
+tags = ["armor"]
+effect = "Start of Battle: Gain 10 Dodge. When HP is below or equal to 50%: Gain 15 Dodge for 5s and Heal 0.20x Max HP (Activates once per battle)."
+footprint = ["FF", ".F"]
+value = 20
+components = ["Crow's Claw", "Clone Potion"]
+
+[crow_necklace]
+name = "Crow Necklace"
+class = "ranger"
+grade = "legendary"
+tags = ["armor"]
+effect = "Start of Battle: For every linked Item that grants Dodge, gain 7 Dodge. Every 3.5s: Remove 6 random buff(s) from the enemy."
+footprint = ["SFS", ".F."]
+value = 14
+components = ["Absorbing Necklace", "Crow Amulet or Black Feather"]
+
+[venomous_insect]
+name = "Venomous Insect"
+class = "ranger"
+grade = "rare"
+tags = ["tool", "creature"]
+effect = "Every 3s: Inflict 3 Poison."
+footprint = ["F"]
+value = 6
+recipes = ["Poison Potion", "Venomous Fairy", "Venomous Crossbow"]
+
+[widow_spider]
+name = "Widow Spider"
+class = "ranger"
+grade = "epic"
+tags = ["tool", "creature"]
+effect = "Start of Battle: Increase the amount of Poison inflicted by linked Item by 25%."
+footprint = ["SS", "FF"]
+value = 8
+recipes = ["Cobra Whip", "Violet Assassin"]
+
+[poison_potion]
+name = "Poison Potion"
+class = "ranger"
+grade = "rare"
+tags = ["tool", "potion"]
+effect = "Every 5.5s: Heal 0.10x Max HP. On linked Weapon Hit: Inflict 1 Poison."
+footprint = ["SFS"]
+value = 10
+recipes = ["Massive Poison Potion"]
+components = ["HP Potion", "Venomous Insect"]
+
+[massive_poison_potion]
+name = "Massive Poison Potion"
+class = "ranger"
+grade = "rare"
+tags = ["tool", "potion"]
+effect = "Every 5.5s: Heal 0.24x Max HP. On linked Weapon Hit: Inflict 1 Poison."
+footprint = ["SFS", "SFS"]
+value = 10
+components = ["Poison Potion", "Poison Potion"]
+
+[target]
+name = "Target"
+class = "ranger"
+grade = "common"
+tags = ["tool"]
+effect = "Start of Battle: Gain 10 Focus."
+footprint = ["F"]
+value = 3
+recipes = ["Focus Potion", "Hunter's Bow", "Hawk"]
+
+[focus_potion]
+name = "Focus Potion"
+class = "ranger"
+grade = "uncommon"
+tags = ["tool", "potion"]
+effect = "Start of Battle: Gain 10 Focus. Every 5.5s: Heal 0.12x Max HP."
+footprint = ["F"]
+value = 6
+components = ["HP Potion", "Target"]
+
+[fairy_dust]
+name = "Fairy Dust"
+class = "ranger"
+grade = "uncommon"
+tags = ["tool"]
+effect = "When HP is below or equal to 50%: Gain 15 Dodge for 4s (Activates once per battle)."
+footprint = ["F"]
+value = 4
+recipes = ["Dancing Crescent Moon", "Clone Potion", "Fairy Blessing", "Shiny Bow"]
+
+[clone_potion]
+name = "Clone Potion"
+class = "ranger"
+grade = "rare"
+tags = ["tool", "potion"]
+effect = "When HP is below or equal to 50%: Gain 15 Dodge for 4s (Activates once per battle)."
+footprint = ["F"]
+value = 8
+components = ["HP Potion", "Fairy Dust"]
+
+[glowstone]
+name = "Glowstone"
+class = "ranger"
+grade = "uncommon"
+tags = ["tool"]
+effect = "Start of Battle: linked Weapon Accuracy increases by 5%. On linked Weapon Hit: 40% chance to Heal 0.05x Max HP."
+footprint = [".S", "F.", ".S"]
+value = 4
+recipes = ["Telescope", "Fairy Blessing"]
+
+[fairy_blessing]
+name = "Fairy Blessing"
+class = "ranger"
+grade = "rare"
+tags = ["tool"]
+effect = "On linked Weapon Hit: 40% chance to Heal 0.05x Max HP. When HP is below or equal to 50%: Gain 15 Dodge for 5s and Heal 0.05x Max HP (Activates once per battle)."
+footprint = ["S.S", ".F.", "S.S"]
+value = 8
+recipes = ["Fairy Armor", "Fairy Forest Twig"]
+components = ["Glowstone", "Fairy Dust"]
+
+[monocle]
+name = "Monocle"
+class = "ranger"
+grade = "common"
+tags = ["tool"]
+effect = "On linked Weapon Miss: linked Weapon's next attack gains 45% Accuracy."
+footprint = ["SFF"]
+value = 2
+recipes = ["Telescope", "Detection Dog"]
+
+[telescope]
+name = "Telescope"
+class = "ranger"
+grade = "uncommon"
+tags = ["tool"]
+effect = "Start of Battle: linked Weapon Accuracy increases by 45%."
+footprint = ["SFF"]
+value = 6
+recipes = ["Arbalest", "Marksman's Hat"]
+components = ["Monocle", "Glowstone"]
+
+[hawk_feather_talisman]
+name = "Hawk Feather Talisman"
+class = "ranger"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: linked Weapon Increases Crit DMG by 40%."
+footprint = [".FS", "SF.", "..S"]
+value = 7
+recipes = ["Air Walker", "True Sight", "War Hawk"]
+
+[black_feather]
+name = "Black Feather"
+class = "ranger"
+grade = "rare"
+tags = ["tool"]
+effect = "When HP is below or equal to 50%: Evade all attacks for 1s per Black Feather in your backpack (Activates once per battle)."
+footprint = ["F", "F"]
+value = -1
+recipes = ["Crow's Claw", "Black Bow", "Crow Hat", "Crow Necklace", "Large Crow"]
+
+[hawks_claw]
+name = "Hawk's Claw"
+class = "ranger"
+grade = "rare"
+tags = ["tool"]
+effect = "Linked Weapon Increases Crit Rate by 0.25% for every Focus stack."
+footprint = ["..F", ".S.", "S.S"]
+value = 5
+recipes = ["Tracker's Bow", "Hawk's Claw Gloves", "Galeclaw"]
+
+[crow_amulet]
+name = "Crow Amulet"
+class = "ranger"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: Gain 4 Dodge for every linked Weapon."
+footprint = ["..F", ".S.", "S.S"]
+value = 8
+recipes = ["Crow's Claw", "Black Bow", "Crow Hat", "Crow Necklace", "Large Crow"]
+
+[rope_trap]
+name = "Rope Trap"
+class = "ranger"
+grade = "rare"
+tags = ["tool", "trap"]
+effect = "Start of Battle: linked Item slows down by 20%, but Crit Rate increases by 50%."
+footprint = ["S.", "FF", ".S"]
+value = 5
+recipes = ["Bola", "Enhanced Bear Trap", "Harpoon", "Rope Whip"]
+
+[poison_powder]
+name = "Poison Powder"
+class = "ranger"
+grade = "common"
+tags = ["tool"]
+effect = "Start of Battle: Inflict 5 Poison."
+footprint = ["F"]
+value = 2
+recipes = ["Poison Bow", "Poison Crossbow"]
+
+[adrenaline]
+name = "Adrenaline"
+class = "ranger"
+grade = "common"
+tags = ["tool"]
+effect = "Increase linked Weapon Crit Rate by the amount Accuracy exceeds 100%."
+footprint = [".F", "S."]
+value = -1
+
+# --- Wizard ---
+
+[training_staff]
+name = "Training Staff"
+class = "wizard"
+grade = "common"
+tags = ["weapon", "staff"]
+damage = 0.5
+cooldown = 3.6
+accuracy = 0.85
+effect = "Every 3.5s: Activate linked Spell."
+footprint = [".S", "SF", ".F"]
+value = 4
+recipes = ["Wyrdwood Staff"]
+
+[wyrdwood_staff]
+name = "Wyrdwood Staff"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "staff"]
+damage = 0.5
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Attack: Activate linked Spell."
+footprint = [".S.", "SFS", ".F.", ".F."]
+value = 6
+recipes = ["Archmage's Staff", "Flame Staff", "Lightning Rod Wand"]
+components = ["Training Staff", "Wyrd Branch"]
+
+[archmages_staff]
+name = "Archmage's Staff"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "staff"]
+damage = 0.5
+cooldown = 2.5
+accuracy = 0.85
+effect = "Start of Battle: linked Spell DMG increases by 40% of ATK. On Attack: linked Spell activates."
+footprint = [".S.", "SFS", ".F.", ".F."]
+value = 12
+recipes = ["Staff of the Sage", "Maestro"]
+components = ["Wyrdwood Staff", "Magic Stone"]
+
+[staff_of_the_sage]
+name = "Staff of the Sage"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "staff"]
+damage = 0.5
+cooldown = 2.6
+accuracy = 0.85
+effect = "Start of Battle: linked Spell DMG increases by 40% of ATK. On Attack: Activate linked Spell. Increase Spell Burn and Freeze by 20%."
+footprint = [".S.S", "SFS.", ".F..", ".F.."]
+value = 20
+components = ["Archmage's Staff", "Element Amplifier"]
+
+[maestro]
+name = "Maestro"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "staff"]
+damage = 0.5
+cooldown = 2.2
+accuracy = 0.85
+effect = "Start of Battle: Increases DMG for linked Creature and Spell by 60% of ATK. On Attack: After hasting linked Creature by 7%, immediately activate linked Spell."
+footprint = [".SS.", "SFFS", "SFFS", ".SS."]
+value = 16
+components = ["Archmage's Staff", "Whip"]
+
+[flame_staff]
+name = "Flame Staff"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "staff"]
+damage = 0.5
+cooldown = 2.6
+accuracy = 0.85
+effect = "On Attack: Activate linked Spell, and inflict 3 Burn for 1s for every linked Spell."
+footprint = [".S.", "SFS", ".F.", ".F."]
+value = 12
+components = ["Wyrdwood Staff", "Torch"]
+
+[ice_spear_staff]
+name = "Ice Spear Staff"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "staff"]
+damage = 2.5
+cooldown = 2.5
+accuracy = 0.85
+effect = "On Attack: Activate linked Spell. On Hit: Inflict 10 Freeze for 3s, removing 0.10x Block per Freeze."
+footprint = [".S.", "SFS", ".F.", ".F.", ".F."]
+value = 18
+components = ["Wyrdwood Staff", "Alchemy Magic: Ice Spear"]
+
+[lightning_rod_wand]
+name = "Lightning Rod Wand"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "staff"]
+damage = 1.6
+cooldown = 2.5
+accuracy = 0.85
+effect = "On Hit: 50% chance to Stun for 0.5s. On Enemy Stun: Activate linked Spell."
+footprint = [".S.", ".F.", "SFS", ".F."]
+value = 12
+recipes = ["Astrape"]
+components = ["Wyrdwood Staff", "Combat Hammer"]
+
+[astrape]
+name = "Astrape"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "staff"]
+damage = 2.1
+cooldown = 2.0
+accuracy = 0.85
+effect = "On Hit: 50% chance to Stun for 0.5s. On Enemy Stun: Activate linked Spell."
+footprint = [".S.", ".F.", "SFS", ".F.", ".F."]
+value = 18
+components = ["Lightning Rod Wand", "Spear"]
+
+[scorching_firefly]
+name = "Scorching Firefly"
+class = "wizard"
+grade = "epic"
+tags = ["weapon"]
+damage = 0.1
+cooldown = 3.0
+accuracy = 0.85
+effect = "Start of Battle: Gain 10 Dodge. On Hit: Inflict 1 Burn for 3s. Attack five times."
+footprint = ["F", "F", "F", "F"]
+value = 16
+components = ["Lavafield Flask", "Broom"]
+
+[spell_thief]
+name = "Spell Thief"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "sword"]
+damage = 0.8
+cooldown = 7.0
+accuracy = 0.85
+effect = "On Hit: Increase DMG by 10% of ATK. On linked Spell Activation: Refunds 30% of Cooldown."
+footprint = [".S.", "SFS", "SFS", ".S."]
+value = 10
+components = ["Dagger", "Intermediate Magic: Magic Missile"]
+
+[frozen_dog]
+name = "Frozen Dog"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 2.0
+cooldown = 3.5
+accuracy = 0.85
+effect = "On Inflicting 35 Freeze: Attack. On linked Weapon Hit: 50% chance to Attack."
+footprint = ["..F", "SFF"]
+value = 10
+recipes = ["Frost Spirit"]
+components = ["Friendly Dog", "Transformation Magic: Instant Freeze"]
+
+[frost_spirit]
+name = "Frost Spirit"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "creature", "spell", "ice"]
+damage = 2.3
+cooldown = 3.5
+accuracy = 0.85
+effect = "On Inflicting 35 Freeze: Attack. On Hit: Inflict 3 Freeze."
+footprint = ["F.F", "FFF"]
+value = 18
+components = ["Frozen Dog", "Element Amplifier"]
+
+[blazing_hound]
+name = "Blazing Hound"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 2.3
+cooldown = 3.5
+accuracy = 0.85
+effect = "On Inflicting 35 Burn: Attack. On linked Weapon Hit: 50% chance to Attack."
+footprint = ["..F", "SFF"]
+value = 10
+recipes = ["Blazing Spirit"]
+components = ["Friendly Dog", "Intermediate Magic: Ignite"]
+
+[blazing_spirit]
+name = "Blazing Spirit"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "creature", "spell", "flame"]
+damage = 2.8
+cooldown = 3.5
+accuracy = 0.85
+effect = "On Inflicting 35 Burn: Attack. On Hit: Inflict 2 Burn."
+footprint = [".F", "FF", "FF"]
+value = 18
+components = ["Blazing Hound", "Element Amplifier"]
+
+[snowball]
+name = "Snowball"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon"]
+damage = 1.2
+cooldown = 2.0
+accuracy = 0.8
+effect = "On Hit: Inflict 7 Freeze (Activates once per battle)."
+footprint = ["F"]
+value = 4
+recipes = ["Mr. Snowman"]
+components = ["Rock", "Snow Powder"]
+
+[mr_snowman]
+name = "Mr. Snowman"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "creature"]
+damage = 1.2
+cooldown = 3.0
+accuracy = 0.8
+effect = "On Hit: Inflict 10 Freeze (Activates once per battle)."
+footprint = ["F", "F"]
+value = 6
+components = ["Snowball", "Snowball"]
+
+[hat_thief]
+name = "Hat Thief"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "creature"]
+damage = 1.5
+cooldown = 3.0
+accuracy = 0.85
+effect = "On Hit: Heal 0.08x Max HP. On linked Spell Activation: 50% chance to Attack."
+footprint = ["FFS", "FFS"]
+value = 16
+components = ["Fairy", "Wizard's Hat"]
+
+[thunder_dragon]
+name = "Thunder Dragon"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "creature", "spell", "lightning"]
+damage = 1.8
+cooldown = 2.5
+accuracy = 0.9
+effect = "Attack 0 ~ 2 more time(s). Start of Battle: linked Staff Haste increases by 15%. On Enemy Stun: Increase Crit DMG by 7% and Attacks deal Critical Hit."
+footprint = ["SFF.", ".FFS"]
+value = 26
+components = ["Dragon", "Fusion Magic: Lightning Storm"]
+
+[millennium_dragon]
+name = "Millennium Dragon"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "creature"]
+damage = 2.4
+cooldown = 3.0
+accuracy = 0.9
+effect = "On Hit: Remove 10 enemy Freeze to inflict 3 Burn. Remove 10 enemy Burn to inflict 3 Freeze."
+footprint = ["FF", "FF"]
+value = -1
+components = ["Dragon", "Hourglass"]
+
+[beginner_magic_ice_beat]
+name = "Beginner Magic: Ice Beat"
+class = "wizard"
+grade = "common"
+tags = ["weapon", "spell", "ice"]
+damage = 1.0
+accuracy = 0.85
+effect = "On Hit: Inflict 3 Freeze for 6s."
+footprint = ["F"]
+value = 3
+recipes = ["Intermediate Magic: Icicle Summon", "Ice Gloves"]
