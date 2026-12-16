@@ -24,7 +24,7 @@ name = "Rebecca"
 supply = { 1 = 8, 3 = 11 }
 # No self-drain: HP stays full unless the enemy hits (not simulated), so hp_curve is empty.
 # Hero abilities (screenshots 5437, 5438):
-#   [banner icon]: tooltip not seen yet.
+#   Banner: unlocks the Banner item (shop/bag item, no combat effect of its own here).
 #   Courage to Protect All: Start of Battle: gain 4.38M Block (2 u). All Weapons deal additional DMG
 #     equal to 10% of the hero's Block. Not modelled: Block is not tracked (the enemy does not attack).
 #   Safety First!: Armor appears 10% more often in the Shop (skill link at 4 stars).
