@@ -28,11 +28,16 @@ What closed the earlier gap (the simulator used to be 25% to 40% short):
 
 What is still wrong:
 
-- Long boss fights. The raid's damage counter moves in single steps of 0.19B to 0.5B that equal one burn crit
-  at the current stack count: about 1.5 burn procs per second for about 4.5 hits per second, and no 9-proc
-  burst after a Flame Surge. In Deep Cavern R4 a Flame Surge did land 9 procs within 0.4 s (2.8B). So in the
-  raid, and probably against the final boss, fewer hits turn into burn damage. Enemy evasion (MISS floats on
-  both bosses) or a boss-specific rule would do it; neither is modelled.
+- Long boss fights, and the cause is the number of burn procs, not their size. The raid's per-frame damage
+  counter contains about 24 burn-sized steps in 15 s, worth 6.1B of the 6.50B. The default rules produce about
+  70 procs: about 30 from weapon hits (61 hits at 50%), about 14 from gloves activations, 27 from three Flame
+  Surges. The three surges show in the raid counter as 5.9, 4.4 and 4.4 times the non-crit burn value, which is
+  what nine 50% rolls without crit give, not nine guaranteed procs. In Deep Cavern R4 one surge was worth 2.8B
+  (about 19 times the non-crit value, with crit-marked floats on screen).
+  With `--set debuff_infliction_procs_burn=false --set activate_burn_rolls=true` the raid simulates at
+  9.0B +- 2.0B and R5 at 8.9B +- 2.2B, but R2 to R4 then die 1.3 to 3 s late. No single rule set fits both modes yet.
+- The boss's listed traits do not explain it: it cannot die and is immune to HP-based damage, with no evasion
+  or burn resistance shown (`observations/sealed-manticore.toml`).
 - Stacks at kill time are about 20% low in R3 and R4.
 - R1's enemy evades about half the hits (observed 16 hits for 30 fires).
 
@@ -93,7 +98,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | Parameter | Candidates | What would settle it |
 |---|---|---|
 | How the burn base derives from the profile | fitted per profile (341.92K for Sigma) | the same tooltip readings on a second profile, or after an ATK change |
-| Raid boss max HP | believed infinite by the player (the goal is damage, not a kill), so the gloves' +100% is taken as never applying in the raid. Not verified. `--enemy-hp N --boss` tests the alternative. The "13.53B" in the Clan Raid header is the player's raid damage so far that day (the first fight), not boss HP | boss HP bar in a raid recording, if the game shows one |
+| Raid boss HP | "This enemy cannot die" (boss trait). Whether it has an HP bar that can pass below half is not shown, so the gloves' +100% is taken as never applying in the raid. `--enemy-hp N --boss` tests the alternative. The "13.53B" in the Clan Raid header is the player's raid damage so far that day (the first fight), not boss HP | boss HP bar in a raid recording, if the game shows one |
 | Whether "Final DMG dealt to Bosses 7%" applies on top in the raid | not applied | |
 | Which hits can proc burn | all landed hits including skills (current), weapon hits only, per-item rules | burn-coloured floats per frame against item fire times |
 | "Activate Burn N times" | N guaranteed procs (current), N rolls at 50% | Flame Surge frame at timer 7.00 |
@@ -135,7 +140,8 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 ## 7. Next step
 
-1. The raid boss. Why about 1.5 burn procs per second there, and why Flame Surge gives 2 procs instead of 9.
-   A raid recording with the Burn tooltip opened once and the boss's trait icons visible would tell.
+1. Why a raid produces a third of the simulated burn procs. Counting burn-sized steps in the enemy HP of the
+   Deep Cavern rounds, the same way as for the raid counter, would show whether the two modes really differ
+   or whether the Deep Cavern fit hides compensating errors.
 2. Per-item fire times for Primal Flame, Assault Spear and Archmage's Ring (sprites covered by floats).
 3. Hit and miss counts per fight, to model enemy evasion.
