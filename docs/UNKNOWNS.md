@@ -34,7 +34,7 @@ The simulator does not predict total damage yet. In the one full 15 s raid recor
 
 ## 3. Assumptions currently in the code
 
-Each is a field of `Mechanics` (override with `--set`) or a structural choice noted here.
+Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`) or a structural choice noted here.
 
 | Assumption | Why it may be wrong | Experiment |
 |---|---|---|
@@ -46,7 +46,7 @@ Each is a field of `Mechanics` (override with `--set`) or a structural choice no
 | Reactions to burn infliction are not themselves reacted to | unknown | count "+N" burn floats in the bag panel per source hit |
 | "Most common debuff" does nothing when the enemy has no debuff | unknown | watch the first gloves proc before any burn exists |
 | Hero, aura, artifact, pets, blessings are already inside tooltip values | the bag tooltip clearly includes some bonuses (values differ from the gear screen), but not necessarily all (e.g. "DMG +80% when HP <= 50%", "Final DMG to Bosses 7%") | unequip one source at a time and re-read the tooltips; compare white floats to tooltip damage |
-| Player HP is not simulated; HP-conditional effects follow `scripted_player_hp` from a recording | boss attacks, block absorption and evasion are not modelled | needs boss attack pattern; out of scope until damage is validated |
+| Player HP is not simulated; HP-conditional effects follow the `player_hp_curve` of an observation file (`--fight`) | boss attacks, block absorption and evasion are not modelled | needs boss attack pattern; out of scope until damage is validated |
 | 4-neighbour adjacency for positional scope | diagonal or explicit slot markers may be the rule | gloves icon shows marked cells: screenshot the highlighted slots for each gloves position |
 
 ## 4. Unknown, parameterised
@@ -79,7 +79,7 @@ Each is a field of `Mechanics` (override with `--set`) or a structural choice no
 
 ## 6. Material still needed
 
-- The Rebecca / Wizard Backpack screenshots (bag layout, staff tooltip with supply cost, both result tabs). `setup_1.json` is built from transcribed text and has no placements.
+- The Rebecca / Wizard Backpack screenshots (bag layout, staff tooltip with supply cost, both result tabs). `profiles/rebecca.oh` is built from transcribed text and has no placements.
 - For any build: the bag with each gloves selected, so the marked slots are visible.
 - A raid recording at x1 speed if the game allows it. At x2 the video has about 19 frames per game second.
 - The result screen's activation counts for the raid (the Dark Hallway report had them, the raid screen in the video did not show them).

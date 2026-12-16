@@ -1,41 +1,52 @@
-# raid_sim
+# oh-raid-simulator
 
-Event-driven combat simulator for Clan Raid builds. Stdlib-only Python 3.11+.
+Event-driven combat simulator for Overgeared Hero Clan Raid builds. Stdlib-only Python 3.11+.
 
 Status: foundation. Timing, hit/crit rolls, burn infliction and source accounting are implemented and tested.
 Burn damage, damage-bonus stacking and several triggers are **not established**, so the simulator does not
 output a total-damage prediction yet. Read `docs/UNKNOWNS.md` first. There is no optimizer.
 
+## Simulate a fight from a profile
+
 ```sh
-nix develop            # python3 + pytest (nixpkgs#python3, python3Packages.pytest)
-nix develop -c python -m pytest -q
-python -m unittest discover -s tests
-python -m raid_sim validate --build raid_sim/game_data/darkan_raid.json
-python -m raid_sim simulate --build raid_sim/game_data/darkan_raid.json --duration 15 --seed 42 --trace
-python -m raid_sim evaluate --build raid_sim/game_data/darkan_raid.json --samples 10000
-python -m raid_sim simulate --build raid_sim/game_data/setup_1.json --set spell_rule='"round_robin"'
-python -m raid_sim simulate --build raid_sim/game_data/darkan_raid.json --enemy-hp 5e7     # regular-encounter mode
+nix run . -- simulate profiles/sigma.oh                    # one 15 s fight, per-item breakdown
+nix run . -- simulate profiles/sigma.oh --seed 42 --trace  # every event
+nix run . -- evaluate profiles/sigma.oh --samples 10000    # damage distribution
+nix run . -- check profiles/sigma.oh                       # validate, list what is not modelled
 ```
 
-`--set KEY=VALUE` overrides any field of `Mechanics` (JSON value), which is how candidate rules are tested.
+Without Nix: `pip install -e .` provides the same `oh-raid` command, or use `python -m raid_sim`.
+
+Options:
+
+- `--fight observations/2026-12-16-sigma-raid.toml` replays that fight's player HP curve, which is what
+  HP-conditional effects ("when HP <= 50%") follow, since boss attacks are not simulated.
+- `--set KEY=VALUE` overrides a rule in `raid_sim/mechanics.py`, e.g. `--set burn_inflict_multiplier=1.5`
+  or `--set spell_rule=round_robin`. This is how candidate mechanics are tested.
+- `--enemy-hp N` stops on enemy death (regular encounters); `--duration S` changes the time limit.
+
+Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 
 ## Layout
 
-| File | Role |
+| Path | Content |
 |---|---|
-| `data.py` | Typed model, JSON loading, strict validation, `Mechanics` and the status of each rule |
-| `compile.py` | Bag validation (cells, overlap, supply), adjacency, flattening into `Compiled` |
-| `damage.py` | Hit/crit resolution, roll sources (seeded, scripted/replay) |
-| `status.py` | Burn: `inflict` and `activate` as separate operations |
-| `combat.py` | Event loop: integer ms, ordering by (time, phase, sequence) |
-| `evaluate.py` | Monte Carlo, exact enumeration with a budget, reachable witnesses |
-| `report.py` | Text reports, always printed with the mechanics in effect and their status |
-| `game_data/` | Definitions, two build fixtures, raw observations |
+| `raid_sim/game/*.toml` | Game truth: items with shapes and effects, backpack grids, artifacts, hero / pet / aura / blessing ids |
+| `profiles/*.oh` | One player's setup (TOML): references into the game data, grades, levels, bag positions, tooltip values |
+| `observations/` | Recorded fights: result screens, timelines, per-frame CSV, player HP curve |
+| `raid_sim/data.py` | Loading and strict validation of game data and profiles |
+| `raid_sim/mechanics.py` | Every tunable rule and whether it is observed, inferred, assumed or unknown |
+| `raid_sim/compile.py` | Bag validation (cells, overlap, supply), adjacency, flattening |
+| `raid_sim/combat.py` | Event loop: integer ms, ordering by (time, phase, sequence) |
+| `raid_sim/damage.py`, `status.py` | Hit/crit resolution and roll sources; burn infliction and activation |
+| `raid_sim/evaluate.py`, `report.py` | Monte Carlo, exact enumeration with a budget, witnesses; text reports |
 
-## Conventions
+## Writing a profile
 
-- Definitions hold structure; build files hold the values the game displayed for that setup.
-- Observations are stored raw, keyed by what was on screen. Inferred item identity is a separate field with a confidence.
-- A probability of exactly 0 or 1 consumes no roll.
-- Triggered effects resolve immediately inside the triggering event. Reactions to burn infliction are not reacted to.
-- Hero, aura, artifact, pets and blessings are recorded but not applied: displayed tooltip values are assumed to include them.
+A profile says what you have, not what it does. Gear effects come from the game data and are switched on
+by the piece's `grade`; an `artifact` reference adjusts its target item. What a profile must carry itself
+is whatever only exists per setup: bag positions and the damage / cooldown / accuracy / crit the bag
+tooltips show, because the formulas producing those numbers are unknown.
+
+Hero, aura, pets and blessings are validated references but not applied yet: their bonuses are assumed to
+be inside the tooltip values.
