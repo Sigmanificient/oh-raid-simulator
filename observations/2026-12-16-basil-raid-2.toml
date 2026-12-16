@@ -1,0 +1,54 @@
+# Clan Raid vs Sealed Manticore, Basil, fight 2 of 2 on 2026-12-16 (YouCut_20261216_200836201, video 41.7-60.2 s).
+# The video is 248x570 and was edited (fight time runs 0.8-0.9x video time), so fight time comes from the HUD timer.
+profile = "basil.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 2.980e+09
+final_burn_counter = 219
+
+# [t_s, hp]. HP read by OCR, snapped to 5% steps of 16.43M (0.8215M). Infernal Shield halves HP at 0 s, then
+# Darkan's Price of the Pact and the shield drain 5% at a time; two-step drops are two drains between reads.
+# No healing item. The boss's hits are inside these numbers too.
+player_hp_curve = [
+  [0.00, 8.215e+06],
+  [1.56, 7.394e+06],
+  [3.00, 6.572e+06],
+  [4.65, 4.929e+06],
+  [5.66, 4.108e+06],
+  [7.04, 2.464e+06],
+  [8.39, 1.643e+06],
+  [9.60, 8.215e+05],
+]
+
+# Result screen, weapon tab, only the first four rows are on screen; -1 = share not shown.
+attack_rows = [
+  ["primal_flame", 1.11e+09, 38.0],
+  ["longsword", 3.211e+08, 10.9],
+  ["training_sword", 2.904e+08, 9.8],
+  ["archmages_ring", 2.899e+08, -1],
+]
+
+# [timer_s, cumulative damage, burn counter], read off one frame per second (OCR on this resolution misreads
+# B as 8 and drops decimals; these were checked by eye). -1 = not readable.
+timeline = [
+  [15.00, 0, 0],
+  [14.52, 2.621e+07, 5],
+  [13.56, 2.621e+07, 18],
+  [12.78, 5.316e+07, 27],
+  [11.92, 7.232e+07, 38],
+  [11.22, 1.805e+08, 50],
+  [10.28, 2.481e+08, 61],
+  [9.50, 2.678e+08, 69],
+  [8.82, 3.441e+08, 79],
+  [7.88, 5.751e+08, 87],
+  [7.08, 8.884e+08, 103],
+  [6.28, 9.076e+08, 113],
+  [5.54, 1.42e+09, 123],
+  [4.58, 1.74e+09, 137],
+  [3.86, 1.93e+09, 153],
+  [3.06, 2.02e+09, 174],
+  [2.18, 2.25e+09, 184],
+  [1.52, 2.26e+09, 193],
+  [0.56, 2.95e+09, 214],
+  [0.00, 2.98e+09, 218],
+]
