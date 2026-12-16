@@ -15,10 +15,11 @@ class Mechanics:
     skill_can_crit: bool = True
     apply_haste: bool = False
     haste_model: str = "divide"             # "divide": cd/(1+h), "reduce": cd*(1-h)
-    weapon_hit_scope: str = "all"           # "all" | "adjacent"
+    weapon_hit_scope: str = "adjacent"      # "all" | "adjacent": which weapons an "On Weapon Hit" item reacts to
     spells_count_as_weapon_hits: bool = False
     spell_rule: str = "none"                # "none" | "all" | "round_robin"
-    burn_inflict_multiplier: float | None = None    # None: 1 + the profile's Burn Inflict Increase
+    debuff_inflict_multiplier: float | None = None  # on "inflict N debuffs" effects. None: 1 + the profile's Burn Inflict Increase
+    debuff_infliction_procs_burn: bool = True       # such an infliction counts as a hit for the burn proc
     burn_damage_per_stack: float | None = None      # None: the profile's burn base
     burn_crit_accumulates: bool = True              # "+3% Burn Crit Rate when dealing burn DMG" adds up per proc
     burn_tick_ms: int | None = None
@@ -31,17 +32,18 @@ class Mechanics:
 STATUS: dict[str, str] = {
     "crit_multiplier": "assumption (stat sheet shows 'Crit DMG 100%', reading as x2 is unverified)",
     "direct_multiplier": "unknown (stacking of DMG bonuses on displayed damage not established)",
-    "first_attack_fraction": "unknown (raid video shows first damage 0.46 s in, shorter than any cooldown)",
+    "first_attack_fraction": "observed 1.0 (first fires at tooltip / 1.13 in six fights: 1.43 s for a 1.6 s item, 2.9 s for 4.1 s)",
     "first_skill_fraction": "unknown",
     "end_inclusive": "unknown",
     "skill_uses_accuracy": "unknown",
     "skill_can_crit": "unknown",
-    "apply_haste": "assumption (bag tooltip cooldowns are taken as already hasted)",
+    "apply_haste": "inferred (bag tooltips include the gloves' weapon haste: 2 s on the gear screen, 1.7-1.8 s in the bag). Other haste comes from the profile's haste_curve",
     "haste_model": "unknown",
-    "weapon_hit_scope": "unknown (gloves show slot markers, adjacency is likely but unproven)",
+    "weapon_hit_scope": "inferred adjacent (gloves activate 1.0-1.5 times/s, matching their 2-3 neighbours, not all 7 weapons; the gloves with one more neighbour activate more in all four rounds)",
     "spells_count_as_weapon_hits": "unknown",
     "spell_rule": "unknown (spells are not cast until a rule is chosen)",
-    "burn_inflict_multiplier": "inferred (gloves show +3 = 2 x 1.5 in fights; raid ends at 293 stacks vs ~280 simulated)",
+    "debuff_inflict_multiplier": "inferred (gloves float +3 = 2 x 1.5; rings and Primal Flame float their unmultiplied 4.5 and 1.5 as +4/+5 and +1/+2)",
+    "debuff_infliction_procs_burn": "inferred (gloves have damage rows of 47-52M per activation, close to a weapon's 60-76M per hit; with it rounds 2-4 kill times fit within 0.5 stdev)",
     "burn_damage_per_stack": "observed (nine Burn tooltip readings fit stacks x base x (1 + additive bonuses) within 0.04%)",
     "burn_crit_accumulates": "inferred, low confidence (raid burn floats roughly double late in the fight; flat 3% gives half the observed total)",
     "burn_tick_ms": "unknown",

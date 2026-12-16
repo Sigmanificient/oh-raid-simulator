@@ -32,6 +32,7 @@ class Compiled:
     player_hp: float | None                # max HP
     burn_dmg: float                         # static Burn DMG Increase
     passives: tuple[Effect, ...]
+    haste_curve: tuple[tuple[int, float], ...]
     scripted_player_hp: tuple[tuple[int, float], ...]
     warnings: tuple[str, ...]
 
@@ -90,8 +91,8 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     hp_curve = hp_curve or profile.hp_curve
     if mech.burn_damage_per_stack is None:
         mech = replace(mech, burn_damage_per_stack=profile.burn_base)
-    if mech.burn_inflict_multiplier is None:
-        mech = replace(mech, burn_inflict_multiplier=1.0 + profile.burn_inflict)
+    if mech.debuff_inflict_multiplier is None:
+        mech = replace(mech, debuff_inflict_multiplier=1.0 + profile.burn_inflict)
     errors = validate_bag(profile)
     if errors:
         raise ValueError("invalid bag:\n  " + "\n  ".join(errors))
@@ -100,7 +101,8 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if neighbors is None:
         warnings.append("bag placements unknown: positional effects cannot be evaluated")
         if mech.weapon_hit_scope == "adjacent":
-            raise ValueError("weapon_hit_scope=adjacent needs known placements")
+            warnings.append("no placements, so 'On Weapon Hit' items react to every weapon instead of adjacent ones")
+            mech = replace(mech, weapon_hit_scope="all")
     items: list[CItem] = []
     for i, p in enumerate(profile.items):
         by: dict[str, list[Effect]] = {}
@@ -132,7 +134,7 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if profile.unapplied:
         warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
     return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, profile.burn_dmg,
-                    profile.passives, hp_curve, tuple(warnings))
+                    profile.passives, profile.haste_curve, hp_curve, tuple(warnings))
 
 
 def with_mechanics(c: Compiled, **overrides: object) -> Compiled:

@@ -119,6 +119,20 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         v = base / (1.0 + haste[i]) if m.haste_model == "divide" else base * (1.0 - haste[i])
         return max(1, round(v))
 
+    segs = c.haste_curve or ((0, 1.0),)
+
+    def after(t: int, work: float) -> int:
+        """Time at which `work` ms of cooldown, started at t, completes under the profile's haste curve."""
+        i = max(k for k, (ts, _) in enumerate(segs) if ts <= t)
+        now = float(t)
+        while True:
+            speed = segs[i][1]
+            if i + 1 == len(segs) or now + work / speed <= segs[i + 1][0]:
+                return round(now + work / speed)
+            work -= (segs[i + 1][0] - now) * speed
+            now = segs[i + 1][0]
+            i += 1
+
     def in_scope(owner: int, other: int) -> bool:
         return m.weapon_hit_scope == "all" or other in c.neighbors[owner]  # type: ignore[index]
 
@@ -128,8 +142,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         if enemy_hp is not None:
             enemy_hp -= dmg
 
-    def do_inflict(src: int, amount: float, t: int, reactive: bool = False) -> None:
-        amt = status.inflict(burn, src, amount, m.burn_inflict_multiplier)
+    def do_inflict(src: int, amount: float, t: int, reactive: bool = False, mult: float = 1.0) -> None:
+        amt = status.inflict(burn, src, amount, mult)
         log(t, f"burn +{amt:g} by {items[src].uid}{' (reaction)' if reactive else ''} -> {burn.stacks:g}")
         if reactive:
             return
@@ -163,7 +177,9 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         elif e.action == "inflict_common_debuff":
             # Only Burn is modelled, so "most common debuff" is Burn whenever any is present.
             if rolls(e.chance, f"{items[owner].uid}:{e.id}") and (burn.stacks > 0 or not m.common_debuff_requires_existing):
-                do_inflict(owner, e.amount, t)
+                do_inflict(owner, e.amount, t, mult=m.debuff_inflict_multiplier)
+                if m.debuff_infliction_procs_burn:
+                    burn_proc(owner, t)
         elif e.action == "weapon_haste":
             for it in items:
                 if it.is_weapon and in_scope(owner, it.idx):
@@ -217,11 +233,11 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                     apply(e, it.idx, t)
             for it in items:
                 if it.cooldown_ms is not None and it.damage > 0:
-                    push(round(cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
+                    push(after(0, cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
                 if it.skill_cooldown_ms is not None:
-                    push(round(it.skill_cooldown_ms * m.first_skill_fraction), Ev.SKILL_CAST, it.idx)
+                    push(after(0, it.skill_cooldown_ms * m.first_skill_fraction), Ev.SKILL_CAST, it.idx)
                 for k, e in enumerate(it.by_trigger.get("every", ())):
-                    push(e.period_ms, Ev.PERIODIC, it.idx, k)
+                    push(after(0, e.period_ms), Ev.PERIODIC, it.idx, k)
             if m.burn_tick_ms:
                 push(m.burn_tick_ms, Ev.STATUS_TICK)
         elif kind == Ev.STATUS_TICK:
@@ -230,7 +246,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         elif kind == Ev.PERIODIC:
             e = items[i].by_trigger["every"][aux]
             apply(e, i, t)
-            push(t + e.period_ms, Ev.PERIODIC, i, aux)
+            push(after(t, e.period_ms), Ev.PERIODIC, i, aux)
         elif kind == Ev.SKILL_CAST:
             it = items[i]
             skill_casts[i] += 1
@@ -243,7 +259,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 for e in it.by_trigger.get("on_skill_hit", ()):
                     apply(e, i, t)
                 burn_proc(i, t)
-            push(t + it.skill_cooldown_ms, Ev.SKILL_CAST, i)  # type: ignore[operator]
+            push(after(t, it.skill_cooldown_ms), Ev.SKILL_CAST, i)  # type: ignore[arg-type]
         elif kind == Ev.BASIC_ATTACK:
             it = items[i]
             for e in it.by_trigger.get("on_attack", ()):
@@ -255,7 +271,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                         strike(c.spells[spell_ptr % len(c.spells)], t)
                         spell_ptr += 1
             strike(i, t)
-            push(t + cooldown(i, it.cooldown_ms), Ev.BASIC_ATTACK, i)  # type: ignore[arg-type]
+            push(after(t, cooldown(i, it.cooldown_ms)), Ev.BASIC_ATTACK, i)  # type: ignore[arg-type]
         if enemy_dies and enemy_hp is not None and enemy_hp <= 0:
             end_ms, ended_by = t, "enemy_dead"
             log(t, "enemy dead")

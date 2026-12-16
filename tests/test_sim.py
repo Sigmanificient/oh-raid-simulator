@@ -93,8 +93,17 @@ class Timing(unittest.TestCase):
         r = simulate(self.one(2.0), 30_000, ALWAYS, enemy_hp=250.0)
         self.assertEqual((r.ended_by, r.end_ms, r.attacks), ("enemy_dead", 6000, [3]))
 
+    def test_haste_curve(self) -> None:
+        def attacks(curve: list) -> int:
+            return simulate(compile_profile(profile([{"ref": "club", **atk()}], haste_curve=curve)), 15_000, ALWAYS).attacks[0]
+        self.assertEqual(attacks([[0, 2.0]]), 14)                       # every 1 s: 1..14
+        # 2 s cooldown: first at 2.0; next has 1 s at x1 then 0.5 s at x2 -> 3.5; then every 1 s up to 14.5
+        self.assertEqual(attacks([[0, 1.0], [3, 2.0]]), 13)
+        with self.assertRaises(ValueError):
+            profile([], haste_curve=[[1, 2.0]])
+
     def test_haste(self) -> None:
-        p = profile([{"ref": "club", **atk(cd=2.2)}, {"ref": "gloves_of_plague", "grade": "epic"}])
+        p = profile([{"ref": "club", "at": [0, 0], **atk(cd=2.2)}, {"ref": "gloves_of_plague", "grade": "epic", "at": [1, 0]}], grid=True)
         c = with_mechanics(compile_profile(p), apply_haste=True)
         self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 7)                       # 2200/1.1 = 2000
         self.assertEqual(simulate(with_mechanics(c, apply_haste=False), 15_000, ALWAYS).attacks[0], 6)
@@ -164,10 +173,22 @@ class Burn(unittest.TestCase):
                  {"ref": "garnet_ring", "grade": "legendary", "at": [2, 0], **atk(cd=3.0)},
                  {"ref": "gloves_of_plague", "grade": "legendary", "at": [2, 1]}]
         c = with_mechanics(compile_profile(profile(items, grid=True)), burn_proc_chance=0.0)
+        self.assertEqual(simulate(c, 15_000, ALWAYS).burn.inflicted[2], 2.0 * 4)         # 4 ring hits; the club is not adjacent
         # club hits before any burn exists do nothing; ring hits at 3,6,9,12 s inflict 4.5 then gloves add 2
-        self.assertEqual(simulate(c, 15_000, ALWAYS).burn.inflicted[2], 2.0 * (4 + 6))   # 4 ring hits + club hits at 4..14 s
-        adj = simulate(with_mechanics(c, weapon_hit_scope="adjacent"), 15_000, ALWAYS)
-        self.assertEqual(adj.burn.inflicted[2], 2.0 * 4)                                 # the club is not adjacent
+        every = simulate(with_mechanics(c, weapon_hit_scope="all"), 15_000, ALWAYS)
+        self.assertEqual(every.burn.inflicted[2], 2.0 * (4 + 6))                         # + club hits at 4..14 s
+        # without placements the scope falls back to every weapon
+        loose = compile_profile(profile([{k: v for k, v in i.items() if k != "at"} for i in items]))
+        self.assertEqual(loose.mech.weapon_hit_scope, "all")
+
+    def test_gloves_infliction_can_proc_burn(self) -> None:
+        p = profile([{"ref": "garnet_ring", "grade": "epic", "at": [0, 0], **atk(cd=3.0)},
+                     {"ref": "gloves_of_plague", "grade": "epic", "at": [0, 1]}], grid=True)
+        c = with_mechanics(compile_profile(p), burn_damage_per_stack=1.0)
+        r = simulate(c, 15_000, ALWAYS)
+        # each ring hit: +4.5, gloves +2 and their own proc on the new total, then the ring's proc
+        self.assertEqual(r.burn.damage[1], sum(6.5 * k for k in range(1, 5)))
+        self.assertEqual(sum(simulate(with_mechanics(c, debuff_infliction_procs_burn=False), 15_000, ALWAYS).burn.damage[1:]), 0.0)
 
     def test_enemy_hp_condition(self) -> None:
         p = profile([{"ref": "garnet_ring", "grade": "legendary", **atk(cd=3.0)}, {"ref": "gloves_of_plague", "grade": "legendary"}])
@@ -218,9 +239,9 @@ class Burn(unittest.TestCase):
         from raid_sim.mechanics import Mechanics
         p = profile([], burn={"base": 7.0, "dmg_increase": 0.38, "inflict_increase": 0.5})
         c = compile_profile(p)
-        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.burn_inflict_multiplier, c.burn_dmg), (7.0, 1.5, 0.38))
-        c = compile_profile(p, Mechanics(burn_damage_per_stack=5.0, burn_inflict_multiplier=1.0))
-        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.burn_inflict_multiplier), (5.0, 1.0))
+        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.debuff_inflict_multiplier, c.burn_dmg), (7.0, 1.5, 0.38))
+        c = compile_profile(p, Mechanics(burn_damage_per_stack=5.0, debuff_inflict_multiplier=1.0))
+        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.debuff_inflict_multiplier), (5.0, 1.0))
 
     def test_formula_reproduces_tooltip_readings(self) -> None:
         """Regression against the game: nine in-fight Burn tooltip values for Sigma's setup."""
