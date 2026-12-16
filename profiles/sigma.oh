@@ -5,9 +5,10 @@ hero = { ref = "darkan", stars = 1 }
 supply = 11                         # hero Supply Ability
 hp = 24.42e6                        # stat sheet
 aura = { ref = "judicators_blade", level = 38 }
-# In-fight Burn tooltip: "When hit, 50% chance to take 31.66M DMG" at 27 stacks.
-# Reference reading from another fight, not the 2026-12-16 raid; HP state at that moment unknown.
-burn = { stacks = 27, damage = 31.66e6 }
+# base: burn damage per stack before bonuses, fitted on nine Burn tooltip readings
+#   (observations/2026-12-16-deep-cavern-burn-tooltips.toml).
+# dmg_increase, inflict_increase: stat sheet.
+burn = { base = 341.92e3, dmg_increase = 0.38, inflict_increase = 0.50 }
 artifact = { ref = "flameheart", stars = 1 }      # equipped
 artifacts = [                                     # owned
   { ref = "flameheart", stars = 1 },

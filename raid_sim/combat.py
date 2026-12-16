@@ -51,7 +51,8 @@ class Result:
 
 
 def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None = None,
-             trace: list[str] | None = None) -> Result:
+             trace: list[str] | None = None, enemy_dies: bool = True) -> Result:
+    """enemy_hp is the enemy's max HP. With enemy_dies=False (raid boss) it only feeds HP conditions."""
     m = c.mech
     items = c.items
     n = len(items)
@@ -63,12 +64,18 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     skill_casts = [0] * n
     haste = [0.0] * n
     burn = status.new_burn(n)
+    burn.dmg_bonus = c.burn_dmg
+    burn_crit = 0.0
+    crit_ramp = sum(e.amount for it in items for e in it.by_trigger.get("passive", ()) if e.action == "burn_crit_rate")
+    if not m.burn_crit_accumulates:
+        burn_crit = crit_ramp
     hp = c.player_hp
-    hp_ref = c.player_hp
+    enemy_max = enemy_hp
     block = 0.0
     spell_ptr = 0
     scripted = c.scripted_player_hp
-    passives = [(e) for it in items for e in it.by_trigger.get("passive", ()) if e.action == "burn_dmg_bonus"]
+    passives = [e for it in items for e in it.by_trigger.get("passive", ()) if e.action == "burn_dmg_bonus"]
+    passives += [e for e in c.passives if e.action == "burn_dmg_bonus"]
     reactors = [(it.idx, e) for it in items for e in it.by_trigger.get("on_item_inflict_burn", ())]
     weapon_hit_fx = [(it.idx, e) for it in items for e in it.by_trigger.get("on_weapon_hit", ())]
 
@@ -100,10 +107,11 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     def cond(e: Effect, t: int) -> bool:
         if not e.condition:
             return True
-        h = cur_hp(t)                               # player_hp_le_50
-        ref = scripted[0][1] if scripted and m.hp_reference == "post_start" else \
-            hp_ref if m.hp_reference == "post_start" else c.player_hp
-        return h is not None and ref is not None and h <= 0.5 * ref
+        if e.condition == "enemy_hp_le_half":
+            return enemy_max is not None and enemy_hp <= 0.5 * enemy_max
+        # player_hp_below_half: strict, exactly half of max HP does not count (tooltip readings).
+        h = cur_hp(t)
+        return h is not None and c.player_hp is not None and h < 0.5 * c.player_hp
 
     def cooldown(i: int, base: int) -> int:
         if not m.apply_haste or haste[i] == 0.0:
@@ -130,13 +138,17 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 do_inflict(j, e.amount, t, reactive=True)
 
     def do_activate(src: int, t: int) -> None:
-        nonlocal enemy_hp
+        nonlocal enemy_hp, burn_crit
         bonus = sum(e.amount for e in passives if cond(e, t))
-        dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes)
+        crit = burn.stacks > 0 and rolls(burn_crit, "burn:crit")
+        dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes,
+                              m.crit_multiplier if crit else 1.0)
+        if m.burn_crit_accumulates:
+            burn_crit = min(1.0, burn_crit + crit_ramp)
         if enemy_hp is not None:
             enemy_hp -= dmg
         who = items[src].uid if src < n else "tick"
-        log(t, f"burn activate by {who}: stacks={burn.stacks:g} "
+        log(t, f"burn {'CRIT' if crit else 'proc'} by {who}: stacks={burn.stacks:g} bonus={bonus + burn.dmg_bonus:.2f} "
                + (f"dmg={dmg:,.0f}" if m.burn_damage_per_stack is not None else "dmg=UNKNOWN"))
 
     def apply(e: Effect, owner: int, t: int) -> None:
@@ -203,7 +215,6 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             for it in items:
                 for e in it.by_trigger.get("battle_start", ()):
                     apply(e, it.idx, t)
-            hp_ref = hp
             for it in items:
                 if it.cooldown_ms is not None and it.damage > 0:
                     push(round(cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
@@ -245,7 +256,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                         spell_ptr += 1
             strike(i, t)
             push(t + cooldown(i, it.cooldown_ms), Ev.BASIC_ATTACK, i)  # type: ignore[arg-type]
-        if enemy_hp is not None and enemy_hp <= 0:
+        if enemy_dies and enemy_hp is not None and enemy_hp <= 0:
             end_ms, ended_by = t, "enemy_dead"
             log(t, "enemy dead")
             break

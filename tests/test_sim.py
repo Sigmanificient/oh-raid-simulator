@@ -5,7 +5,9 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from raid_sim import evaluate
+import tomllib
+
+from raid_sim import evaluate, status
 from raid_sim.combat import simulate
 from raid_sim.compile import compile_profile, validate_bag, with_mechanics
 from raid_sim.damage import ScriptedRolls, SeededRolls, expected_hit
@@ -16,8 +18,9 @@ GAME = load_game()
 GAME = replace(GAME, backpacks={**GAME.backpacks, "grid": ("###", "###")})
 
 
-def profile(items: list[dict], grid: bool = False, supply: int = 99):
-    return parse_profile({"name": "t", "supply": supply, "backpack": "grid" if grid else "wizard_backpack", "bag": items}, GAME)
+def profile(items: list[dict], grid: bool = False, supply: int = 99, **top: object):
+    raw = {"name": "t", "supply": supply, "backpack": "grid" if grid else "wizard_backpack", "bag": items, **top}
+    return parse_profile(raw, GAME)
 
 
 def atk(dmg: float = 100.0, cd: float = 2.0, acc: float = 1.0, crit: float = 0.0) -> dict:
@@ -54,8 +57,8 @@ class Bag(unittest.TestCase):
 
     def test_grade_gates_effects_and_artifact_adds(self) -> None:
         by = {p.uid: {e.id: e for e in p.effects} for p in load_profile(ROOT / "profiles" / "sigma.oh").items}
-        self.assertIn("hp50_burn", by["gloves_of_plague"])                    # legendary+2
-        self.assertNotIn("hp50_burn", by["gloves_of_plague#2"])               # epic+2
+        self.assertIn("enemy_hp50_burn", by["gloves_of_plague"])              # legendary+2
+        self.assertNotIn("enemy_hp50_burn", by["gloves_of_plague#2"])         # epic+2
         self.assertNotIn("burn_crit_double", by["primal_flame"])              # mythic only
         self.assertEqual(by["primal_flame"]["basic_burn"].amount, 4.5)        # 1.5 + Flameheart 3
         with self.assertRaises(ValueError):
@@ -154,21 +157,43 @@ class Burn(unittest.TestCase):
         r = simulate(with_mechanics(compile_profile(p), burn_reaction_includes_self=True, burn_proc_chance=0.0), 15_000, ALWAYS)
         self.assertEqual(sum(r.burn.inflicted), 14 * 1.5 * 3)                            # each hit: own + 2 reactions
 
-    def test_gloves_proc_scope_and_condition(self) -> None:
+    def test_gloves_proc_scope(self) -> None:
         items = [{"ref": "club", "at": [0, 0], **atk()},
                  {"ref": "garnet_ring", "grade": "legendary", "at": [2, 0], **atk(cd=3.0)},
                  {"ref": "gloves_of_plague", "grade": "legendary", "at": [2, 1]}]
-        c = compile_profile(profile(items, grid=True), hp_curve=((0, 100.0), (7000, 50.0)))
-        c = with_mechanics(c, burn_damage_per_stack=1.0, burn_tick_ms=6500, burn_proc_chance=0.0)
-        r = simulate(c, 15_000, ALWAYS)
+        c = with_mechanics(compile_profile(profile(items, grid=True)), burn_proc_chance=0.0)
         # club hits before any burn exists do nothing; ring hits at 3,6,9,12 s inflict 4.5 then gloves add 2
-        self.assertEqual(r.burn.inflicted[2], 2.0 * (4 + 6))                             # 4 ring hits + club hits at 4..14 s
+        self.assertEqual(simulate(c, 15_000, ALWAYS).burn.inflicted[2], 2.0 * (4 + 6))   # 4 ring hits + club hits at 4..14 s
         adj = simulate(with_mechanics(c, weapon_hit_scope="adjacent"), 15_000, ALWAYS)
         self.assertEqual(adj.burn.inflicted[2], 2.0 * 4)                                 # the club is not adjacent
-        # tick at 6.5 s: bonus 0.25 (ring). tick at 13 s: HP <= 50% adds 1.0.
-        s1, s2 = 2 * 4.5 + 2 * (2 + 2), 4 * 4.5 + 2 * (4 + 5)
-        self.assertAlmostEqual(r.burn.damage[-1], s1 * 1.25 + s2 * 2.25)
 
+    def test_enemy_hp_condition(self) -> None:
+        p = profile([{"ref": "garnet_ring", "grade": "legendary", **atk(cd=3.0)}, {"ref": "gloves_of_plague", "grade": "legendary"}])
+        c = with_mechanics(compile_profile(p), burn_damage_per_stack=1.0, burn_tick_ms=6500, burn_proc_chance=0.0)
+        r = simulate(c, 15_000, ALWAYS, enemy_hp=420.0)
+        # 6.5 s: enemy at 220 of 420, above half: 13 stacks x 1.25 (ring's start bonus) -> 203.75 left
+        # 13 s: two more ring hits leave 3.75, at or below half: 26 stacks x 2.25 kills
+        self.assertAlmostEqual(r.burn.damage[-1], 13 * 1.25 + 26 * 2.25)
+        self.assertEqual((r.ended_by, r.end_ms), ("enemy_dead", 13_000))
+        boss = simulate(c, 15_000, ALWAYS, enemy_hp=420.0, enemy_dies=False)
+        self.assertEqual(boss.ended_by, "time")
+        self.assertEqual(simulate(c, 15_000, ALWAYS).burn.damage[-1], (13 + 26) * 1.25)   # no enemy HP: never applies
+
+    def test_player_hp_condition_is_strict(self) -> None:
+        p = profile([{"ref": "garnet_ring", "grade": "epic", **atk(cd=3.0)}], hp=100.0,
+                    blessings=[{"ref": "dmg_when_hp_le_50", "value": 80}], burn={"dmg_increase": 0.5})
+        c = compile_profile(p, hp_curve=((0, 50.0), (7000, 49.0)))
+        c = with_mechanics(c, burn_damage_per_stack=1.0, burn_tick_ms=6500, burn_proc_chance=0.0)
+        # 6.5 s: HP exactly half, blessing off. 13 s: below half, +0.80 adds to the static +0.50.
+        self.assertAlmostEqual(simulate(c, 15_000, ALWAYS).burn.damage[-1], 9 * 1.5 + 18 * 2.3)
+
+    def test_burn_crit_ramp(self) -> None:
+        p = profile([{"ref": "archmages_ring", "grade": "legendary", **atk()}])
+        c = with_mechanics(compile_profile(p), burn_damage_per_stack=1.0)
+        # 7 hits, each +4.5 stacks then a proc. Crit rate 0, 3%, 6%...: with every roll succeeding, all but the first crit.
+        self.assertAlmostEqual(simulate(c, 15_000, ALWAYS).burn.damage[0], 4.5 * (1 + 2 * sum(range(2, 8))))
+        flat = with_mechanics(c, burn_crit_accumulates=False)
+        self.assertAlmostEqual(simulate(flat, 15_000, ALWAYS).burn.damage[0], 4.5 * 2 * sum(range(1, 8)))
 
     def test_proc_on_hit(self) -> None:
         # Burn tooltip: "When hit, 50% chance to take DMG", proportional to stacks.
@@ -187,12 +212,25 @@ class Burn(unittest.TestCase):
         self.assertEqual(len(solo.probs), 7)
 
 
-    def test_burn_factor_from_profile_tooltip(self) -> None:
-        raw = {"name": "t", "supply": 9, "backpack": "wizard_backpack", "bag": [], "burn": {"stacks": 27, "damage": 31.66e6}}
-        c = compile_profile(parse_profile(raw, GAME))
-        self.assertAlmostEqual(c.mech.burn_damage_per_stack, 31.66e6 / 27)
+    def test_profile_supplies_burn_numbers(self) -> None:
         from raid_sim.mechanics import Mechanics
-        self.assertEqual(compile_profile(parse_profile(raw, GAME), Mechanics(burn_damage_per_stack=5.0)).mech.burn_damage_per_stack, 5.0)
+        p = profile([], burn={"base": 7.0, "dmg_increase": 0.38, "inflict_increase": 0.5})
+        c = compile_profile(p)
+        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.burn_inflict_multiplier, c.burn_dmg), (7.0, 1.5, 0.38))
+        c = compile_profile(p, Mechanics(burn_damage_per_stack=5.0, burn_inflict_multiplier=1.0))
+        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.burn_inflict_multiplier), (5.0, 1.0))
+
+    def test_formula_reproduces_tooltip_readings(self) -> None:
+        """Regression against the game: nine in-fight Burn tooltip values for Sigma's setup."""
+        with open(ROOT / "observations" / "2026-12-16-deep-cavern-burn-tooltips.toml", "rb") as f:
+            obs = tomllib.load(f)
+        sigma = load_profile(ROOT / "profiles" / "sigma.oh")
+        fx = {e.id: e.amount for p in sigma.items for e in p.effects}
+        blessing = sigma.passives[0].amount
+        self.assertEqual((fx["start_burn_dmg"], fx["enemy_hp50_burn"], blessing), (0.25, 1.0, 0.8))
+        for _, stacks, shown, player_hp, _, enemy_half in obs["readings"]:
+            bonus = sigma.burn_dmg + fx["start_burn_dmg"] + blessing * (player_hp < sigma.hp / 2) + fx["enemy_hp50_burn"] * enemy_half
+            self.assertAlmostEqual(status.hit_damage(stacks, sigma.burn_base, bonus) / shown, 1.0, delta=1e-3)
 
 
 class Fight(unittest.TestCase):

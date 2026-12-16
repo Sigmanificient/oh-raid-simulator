@@ -29,7 +29,9 @@ class Compiled:
     neighbors: tuple[frozenset[int], ...] | None   # None when placements are unknown
     spells: tuple[int, ...]
     mech: Mechanics
-    player_hp: float | None
+    player_hp: float | None                # max HP
+    burn_dmg: float                         # static Burn DMG Increase
+    passives: tuple[Effect, ...]
     scripted_player_hp: tuple[tuple[int, float], ...]
     warnings: tuple[str, ...]
 
@@ -85,8 +87,10 @@ def _neighbors(profile: Profile) -> tuple[frozenset[int], ...] | None:
 
 def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
                     hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
-    if mech.burn_damage_per_stack is None and profile.burn_per_stack is not None:
-        mech = replace(mech, burn_damage_per_stack=profile.burn_per_stack)
+    if mech.burn_damage_per_stack is None:
+        mech = replace(mech, burn_damage_per_stack=profile.burn_base)
+    if mech.burn_inflict_multiplier is None:
+        mech = replace(mech, burn_inflict_multiplier=1.0 + profile.burn_inflict)
     errors = validate_bag(profile)
     if errors:
         raise ValueError("invalid bag:\n  " + "\n  ".join(errors))
@@ -113,13 +117,12 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if spells and mech.spell_rule == "none":
         warnings.append("spells present but spell_rule=none: spell damage is NOT simulated")
     if mech.burn_damage_per_stack is None:
-        warnings.append("no Burn tooltip reading in the profile: burn damage is NOT computed, totals are direct damage only")
-    elif mech.burn_damage_per_stack == profile.burn_per_stack:
-        warnings.append("burn factor comes from one Burn tooltip reading; whether that reading already contained "
-                        "in-fight burn bonuses is unknown, so burn damage is an estimate")
-    if any(e.condition == "player_hp_le_50" for c in items for es in c.by_trigger.values() for e in es) \
-            and not hp_curve:
-        warnings.append("HP-conditional effects present, but boss attacks are not simulated and no --fight HP curve was given")
+        warnings.append("no burn base in the profile: burn damage is NOT computed, totals are direct damage only")
+    conds = {e.condition for c in items for es in c.by_trigger.values() for e in es} | {e.condition for e in profile.passives}
+    if "player_hp_below_half" in conds and not hp_curve:
+        warnings.append("effects depend on the player's HP, but boss attacks are not simulated and no --fight HP curve was given")
+    if "enemy_hp_le_half" in conds:
+        warnings.append("effects depend on the enemy's HP: they only apply when --enemy-hp is given")
     unsupported = [f"{c.uid}.{e.id}" for c in items for es in c.by_trigger.values() for e in es if e.action == "unsupported"]
     if unsupported:
         warnings.append("active effects that are NOT modelled: " + ", ".join(unsupported))
@@ -127,7 +130,8 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
         warnings.append("supply cost unknown for: " + ", ".join(p.uid for p in profile.items if p.item.supply is None))
     if profile.unapplied:
         warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
-    return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, hp_curve, tuple(warnings))
+    return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, profile.burn_dmg,
+                    profile.passives, hp_curve, tuple(warnings))
 
 
 def with_mechanics(c: Compiled, **overrides: object) -> Compiled:

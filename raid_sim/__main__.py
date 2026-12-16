@@ -39,7 +39,8 @@ def main(argv: list[str] | None = None) -> int:
         if name != "check":
             sp.add_argument("--duration", type=float, default=15.0, help="seconds (default 15)")
             sp.add_argument("--seed", type=int, default=0)
-            sp.add_argument("--enemy-hp", type=float, help="regular-encounter mode: stop on enemy death")
+            sp.add_argument("--enemy-hp", type=float, help="enemy max HP: enables enemy-HP conditions, fight ends on death")
+            sp.add_argument("--boss", action="store_true", help="with --enemy-hp: the enemy does not die (raid boss)")
         if name == "simulate":
             sp.add_argument("--trace", action="store_true", help="print every event")
         if name == "evaluate":
@@ -60,15 +61,15 @@ def main(argv: list[str] | None = None) -> int:
     ms = round(a.duration * 1000)
     if a.cmd == "simulate":
         trace: list[str] | None = [] if a.trace else None
-        r = simulate(c, ms, SeededRolls(a.seed), a.enemy_hp, trace)
+        r = simulate(c, ms, SeededRolls(a.seed), a.enemy_hp, trace, not a.boss)
         if trace:
             print("\n".join(trace) + "\n")
         print(report.breakdown(r))
         print(report.caveats(c))
         return 0
-    lo, hi = evaluate.witnesses(c, ms, a.enemy_hp)
-    print(report.mc(evaluate.monte_carlo(c, ms, a.samples, a.seed, a.enemy_hp)))
-    print(report.exact(evaluate.exact(c, ms, a.exact_budget, a.enemy_hp), a.exact_budget))
+    lo, hi = evaluate.witnesses(c, ms, a.enemy_hp, not a.boss)
+    print(report.mc(evaluate.monte_carlo(c, ms, a.samples, a.seed, a.enemy_hp, not a.boss)))
+    print(report.exact(evaluate.exact(c, ms, a.exact_budget, a.enemy_hp, not a.boss), a.exact_budget))
     print(f"reachable witnesses (not proven extrema): all rolls fail {report.human(lo.total())}, "
           f"all rolls succeed {report.human(hi.total())}")
     print(report.caveats(c))

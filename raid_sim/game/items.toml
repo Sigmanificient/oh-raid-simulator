@@ -42,8 +42,8 @@ supply = 0
 shape = [[0, 0]]
 effects = [
   { id = "hit_burn", grade = "rare", trigger = "on_hit", action = "inflict_burn", amount = 4.5 },
-  # When dealing burn damage: Burn Crit Rate +3%.
-  { id = "burn_crit_rate", grade = "legendary", action = "unsupported" },
+  # "When dealing DMG with Burn: Burn Crit Rate increases by 3%." Flat or accumulating: Mechanics.burn_crit_accumulates.
+  { id = "burn_crit_rate", grade = "legendary", action = "burn_crit_rate", amount = 0.03 },
   # Burn Crit DMG increases by 2 times the Burn Crit Rate.
   { id = "burn_crit_dmg", grade = "mythic", action = "unsupported" },
 ]
@@ -73,9 +73,10 @@ shape = [[0, 0]]
 effects = [
   { id = "start_haste", trigger = "battle_start", action = "weapon_haste", amount = 0.10 },
   { id = "plague", trigger = "on_weapon_hit", action = "inflict_common_debuff", amount = 2, chance = 0.5 },
-  # Also Poison DMG +100% (Poison is not modelled).
-  { id = "hp50_burn", grade = "legendary", action = "burn_dmg_bonus", amount = 1.0, condition = "player_hp_le_50" },
-  # When enemy HP <= 70%: "Effect is activated".
+  # "When HP <= 50%: Burn and Poison DMG to the enemy +100%". The HP is the enemy's (tooltip readings
+  # in observations/). Poison is not modelled.
+  { id = "enemy_hp50_burn", grade = "legendary", action = "burn_dmg_bonus", amount = 1.0, condition = "enemy_hp_le_half" },
+  # Mythic: the effect activates at enemy HP <= 70% instead.
   { id = "enemy_hp70", grade = "mythic", action = "unsupported" },
 ]
 

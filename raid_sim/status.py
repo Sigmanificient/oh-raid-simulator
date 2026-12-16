@@ -34,13 +34,19 @@ def inflict(b: Burn, src: int, amount: float, multiplier: float) -> float:
     return amt
 
 
-def activate(b: Burn, src: int, per_stack: float | None, cond_bonus: float, consumes: bool) -> float:
-    """One activation. Returns damage, or 0.0 when the formula is unknown (counts are still recorded)."""
+def hit_damage(stacks: float, base: float, bonus: float) -> float:
+    """Damage of one burn proc. Bonuses add up: stat-sheet Burn DMG Increase, Garnet Ring,
+    and the conditional ones. Fitted on tooltip readings, see observations/."""
+    return stacks * base * (1.0 + bonus)
+
+
+def activate(b: Burn, src: int, per_stack: float | None, cond_bonus: float, consumes: bool, mult: float = 1.0) -> float:
+    """One activation. Returns damage, or 0.0 when no burn base is known (counts are still recorded)."""
     b.activations[src] += 1
     b.stack_units[src] += b.stacks
     dmg = 0.0
     if per_stack is not None:
-        dmg = b.stacks * per_stack * (1.0 + b.dmg_bonus + cond_bonus)
+        dmg = hit_damage(b.stacks, per_stack, b.dmg_bonus + cond_bonus) * mult
         b.damage[src] += dmg
     if consumes:
         b.stacks = 0.0

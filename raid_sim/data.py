@@ -19,9 +19,9 @@ TRIGGERS = frozenset({
 })
 ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
-    "weapon_haste", "burn_dmg_bonus", "hp_for_block", "unsupported",
+    "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "unsupported",
 })
-CONDITIONS = frozenset({"", "player_hp_le_50"})
+CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
 
 
@@ -65,7 +65,7 @@ class Game:
     heroes: frozenset[str]
     pets: frozenset[str]
     auras: frozenset[str]
-    blessings: frozenset[str]
+    blessings: dict[str, dict[str, str]]                # kind -> {} or {action, condition}
 
 
 @dataclass(frozen=True)
@@ -95,8 +95,11 @@ class Profile:
     mask: tuple[str, ...] | None
     supply: int
     items: tuple[Placed, ...]
-    hp: float | None = None
-    burn_per_stack: float | None = None     # from the Burn tooltip: damage / stacks
+    hp: float | None = None                 # max HP
+    burn_base: float | None = None          # burn damage per stack before bonuses
+    burn_dmg: float = 0.0                   # Burn DMG Increase (stat sheet)
+    burn_inflict: float = 0.0               # Burn Inflict Increase (stat sheet)
+    passives: tuple[Effect, ...] = ()       # effects not tied to a bag item (blessings)
     unapplied: tuple[str, ...] = ()     # referenced elements the engine does not use yet
 
 
@@ -158,7 +161,7 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
         heroes=frozenset(_toml(game_dir / "heroes.toml")),
         pets=frozenset(_toml(game_dir / "pets.toml")),
         auras=frozenset(_toml(game_dir / "auras.toml")),
-        blessings=frozenset(_toml(game_dir / "blessings.toml")["kinds"]),
+        blessings=_toml(game_dir / "blessings.toml"),
     )
 
 
@@ -186,13 +189,16 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         if key in raw:
             unapplied.append(f"{key} {_ref(raw[key], pool, key, where)}")
     unapplied += [f"pet {_ref(p, game.pets, 'pet', where)}" for p in raw.get("pets", ())]
-    unapplied += [f"blessing {_ref(b, game.blessings, 'blessing', where)}" for b in raw.get("blessings", ())]
+    passives = []
+    for b in raw.get("blessings", ()):
+        kind = game.blessings[_ref(b, game.blessings, "blessing", where)]
+        if "action" in kind:
+            passives.append(_effect({"id": b["ref"], "amount": b["value"] / 100, **kind}, f"blessings.toml:{b['ref']}"))
+        else:
+            unapplied.append(f"blessing {b['ref']}")
     unapplied += [f"artifact {_ref(a, game.artifacts, 'artifact', where)} (ownership)" for a in raw.get("artifacts", ())]
-    burn = raw.get("burn")
-    if burn is not None:
-        _check(burn, {"stacks", "damage"}, f"{where}:burn")
-        if burn["stacks"] <= 0:
-            raise ValueError(f"{where}:burn: stacks must be > 0")
+    burn = raw.get("burn", {})
+    _check(burn, {"base", "dmg_increase", "inflict_increase"}, f"{where}:burn")
     artifact = game.artifacts[_ref(raw["artifact"], game.artifacts, "artifact", where)] if "artifact" in raw else None
     mask = game.backpacks[_ref(raw["backpack"], game.backpacks, "backpack", where)]
 
@@ -227,8 +233,8 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         x, y = e.get("at", (None, None))
         placed.append(Placed(uid, d, x, y, int(e.get("rot", 0)), attack,
                              float(sk["damage"]) if sk else None, round(sk["cooldown"] * 1000) if sk else None, effects))
-    return Profile(raw["name"], mask, int(raw["supply"]), tuple(placed), raw.get("hp"),
-                   burn["damage"] / burn["stacks"] if burn else None, tuple(unapplied))
+    return Profile(raw["name"], mask, int(raw["supply"]), tuple(placed), raw.get("hp"), burn.get("base"),
+                   burn.get("dmg_increase", 0.0), burn.get("inflict_increase", 0.0), tuple(passives), tuple(unapplied))
 
 
 def load_profile(path: Path, game: Game | None = None) -> Profile:

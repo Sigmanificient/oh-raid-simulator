@@ -1,5 +1,18 @@
-# Blessing kinds. Rolled values live in the profile.
-kinds = [
-  "crit_dmg", "sword_dmg", "all_dmg", "burn_dmg", "item_haste", "hp", "creature_dmg",
-  "dmg_when_hp_le_50", "forbidden_power",
-]
+# Blessing kinds. Rolled values (in %) live in the profile.
+# A kind with `action` becomes a passive effect of amount value/100; the others are
+# already inside the stat sheet and tooltip values.
+
+[dmg_when_hp_le_50]
+# "DMG +X% when HP is 50% or below". Verified on burn damage only, where it adds to the
+# other burn bonuses. Active below half of max HP, not at exactly half.
+action = "burn_dmg_bonus"
+condition = "player_hp_below_half"
+
+[forbidden_power]
+[crit_dmg]
+[sword_dmg]
+[all_dmg]
+[burn_dmg]
+[item_haste]
+[hp]
+[creature_dmg]
