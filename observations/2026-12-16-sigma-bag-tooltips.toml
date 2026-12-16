@@ -1,0 +1,20 @@
+# Bag-view tooltips of Sigma's setup, read from the raid recording (2026-12-16).
+# [damage, cooldown s, accuracy, crit]. The simulator computes these from the profile; tests compare.
+profile = "sigma.oh"
+
+[tooltips]
+AS = [6.91e6, 2.1, 0.80, 0.40]
+CL = [4.93e6, 2.0, 0.80, 0.40]
+LS = [5.26e6, 1.6, 0.85, 0.40]
+TS = [3.29e6, 1.8, 0.85, 0.40]
+PF = [3.95e6, 1.7, 0.85, 0.40]
+GR = [3.29e6, 4.1, 0.85, 0.40]
+AR = [3.29e6, 4.1, 0.85, 0.40]
+
+[skills]
+PF = [9.87e6, 8.0]      # Flame Surge
+
+# Gear-screen cooldowns (no bag links): Primal Flame 2 s, both rings 4.5 s.
+# From another profile (transcribed): Garnet Ring legendary+3 5.5 s, Archmage's Ring epic+2 4.1 s,
+# Primal Flame 1.7 s; consistent with a 6 s ring base, -1.5 s at the ring's grade effect, and
+# +10% Weapon Haste per linked gloves.
