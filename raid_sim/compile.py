@@ -38,24 +38,13 @@ class Compiled:
 
 
 def cells(p: Placed) -> frozenset[tuple[int, int]] | None:
-    """Occupied grid cells. Rotation is clockwise in 90 degree steps around the origin cell."""
-    if p.x is None or p.y is None or p.item.shape is None:
-        return None
-    out = set()
-    for dx, dy in p.item.shape:
-        for _ in range(p.rot // 90 % 4):
-            dx, dy = -dy, dx
-        out.add((p.x + dx, p.y + dy))
-    return frozenset(out)
+    return p.cells
 
 
 def validate_bag(profile: Profile) -> list[str]:
-    """Return hard errors (overlap, out of grid, supply). Unknown data is reported by compile(), not here."""
+    """Return hard errors (cells outside the backpack, supply). The grid format itself rules out overlaps."""
     errors: list[str] = []
-    occupied: dict[tuple[int, int], str] = {}
     for p in profile.items:
-        if p.rot % 90:
-            errors.append(f"{p.uid}: rotation {p.rot} is not a multiple of 90")
         cs = cells(p)
         if cs is None:
             continue
@@ -65,12 +54,8 @@ def validate_bag(profile: Profile) -> list[str]:
         for x, y in sorted(cs):
             if not (0 <= y < len(profile.mask) and 0 <= x < len(profile.mask[y]) and profile.mask[y][x] == "#"):
                 errors.append(f"{p.uid}: cell ({x},{y}) is outside the bag")
-            elif (x, y) in occupied:
-                errors.append(f"{p.uid}: cell ({x},{y}) overlaps {occupied[(x, y)]}")
-            else:
-                occupied[(x, y)] = p.uid
     known = sum(p.item.supply or 0 for p in profile.items)
-    if known > profile.supply:
+    if profile.supply is not None and known > profile.supply:
         errors.append(f"supply {known} exceeds capacity {profile.supply}")
     return errors
 
@@ -89,8 +74,8 @@ def _neighbors(profile: Profile) -> tuple[frozenset[int], ...] | None:
 def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
                     hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
     hp_curve = hp_curve or profile.hp_curve
-    if mech.burn_damage_per_stack is None:
-        mech = replace(mech, burn_damage_per_stack=profile.burn_base)
+    if mech.burn_damage_per_stack is None and profile.atk is not None:
+        mech = replace(mech, burn_damage_per_stack=mech.burn_base_per_atk * profile.atk)
     if mech.debuff_inflict_multiplier is None:
         mech = replace(mech, debuff_inflict_multiplier=1.0 + profile.burn_inflict)
     errors = validate_bag(profile)
@@ -120,10 +105,10 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if spells and mech.spell_rule == "none":
         warnings.append("spells present but spell_rule=none: spell damage is NOT simulated")
     if mech.burn_damage_per_stack is None:
-        warnings.append("no burn base in the profile: burn damage is NOT computed, totals are direct damage only")
+        warnings.append("no ATK in the profile's stats: burn damage is NOT computed, totals are direct damage only")
     conds = {e.condition for c in items for es in c.by_trigger.values() for e in es} | {e.condition for e in profile.passives}
     if "player_hp_below_half" in conds and not hp_curve:
-        warnings.append("effects depend on the player's HP, but the profile has no hp_curve and no --fight was given")
+        warnings.append("effects depend on the player's HP, but neither the hero nor --fight provides an HP curve")
     if "enemy_hp_le_half" in conds:
         warnings.append("effects depend on the enemy's HP: they only apply when --enemy-hp is given")
     unsupported = [f"{c.uid}.{e.id}" for c in items for es in c.by_trigger.values() for e in es if e.action == "unsupported"]
@@ -134,7 +119,35 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if profile.unapplied:
         warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
     return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, profile.burn_dmg,
-                    profile.passives, profile.haste_curve, hp_curve, tuple(warnings))
+                    profile.passives, _haste_curve(profile, mech, hp_curve), hp_curve, tuple(warnings))
+
+
+def _haste_curve(profile: Profile, mech: Mechanics, hp_curve: tuple[tuple[int, float], ...]) -> tuple[tuple[int, float], ...]:
+    """(t_ms, speed) for every cooldown. Factors multiply: Item Haste, haste blessings, and the
+    measured extra at low HP. HP-conditional factors switch on when the HP curve crosses their threshold."""
+    speed = 1.0 + profile.item_haste
+    hastes = [e for e in profile.passives if e.action == "haste"]
+    for e in hastes:
+        if not e.condition:
+            speed *= 1.0 + e.amount
+    steps: dict[int, float] = {}
+    if profile.hp is not None:
+        below_half = next((t for t, h in hp_curve if h < 0.5 * profile.hp), None)
+        quarter = next((t for t, h in hp_curve if h <= 0.25 * profile.hp * (1 + 1e-9)), None)
+        if below_half is not None:
+            for e in hastes:
+                if e.condition == "player_hp_below_half":
+                    steps[below_half] = steps.get(below_half, 1.0) * (1.0 + e.amount)
+        if quarter is not None and mech.low_hp_extra_haste:
+            steps[quarter] = steps.get(quarter, 1.0) * (1.0 + mech.low_hp_extra_haste)
+    curve = [(0, speed)]
+    for t in sorted(steps):
+        speed *= steps[t]
+        if t == 0:
+            curve[0] = (0, speed)
+        else:
+            curve.append((t, speed))
+    return tuple(curve)
 
 
 def with_mechanics(c: Compiled, **overrides: object) -> Compiled:

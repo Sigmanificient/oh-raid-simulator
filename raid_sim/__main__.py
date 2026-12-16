@@ -55,7 +55,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if a.cmd == "check":
         print(f"{profile.name}: ok, {len(c.items)} items, supply "
-              f"{sum(p.item.supply or 0 for p in profile.items)}/{profile.supply}")
+              f"{sum(p.item.supply or 0 for p in profile.items)}/{profile.supply}, "
+              f"cooldown speed {' -> '.join(f'{v:.2f}x from {t / 1000:g}s' for t, v in c.haste_curve)}")
         print(report.caveats(c))
         return 0
     ms = round(a.duration * 1000)

@@ -11,15 +11,19 @@ from raid_sim import evaluate, status
 from raid_sim.combat import simulate
 from raid_sim.compile import compile_profile, validate_bag, with_mechanics
 from raid_sim.damage import ScriptedRolls, SeededRolls, expected_hit
-from raid_sim.data import load_game, load_hp_curve, load_profile, parse_profile
+from raid_sim.data import Hero, load_game, load_hp_curve, load_profile, parse_profile
 
 ROOT = Path(__file__).parent.parent
 GAME = load_game()
-GAME = replace(GAME, backpacks={**GAME.backpacks, "grid": ("###", "###")})
+GAME = replace(GAME, backpacks={**GAME.backpacks, "grid": ("###", "###")},
+               heroes={**GAME.heroes, "tiny": Hero(((1, 3),), ()), "drain": Hero(((1, 99),), ((0, 0.5), (3000, 0.4)))})
 
 
-def profile(items: list[dict], grid: bool = False, supply: int = 99, **top: object):
-    raw = {"name": "t", "supply": supply, "backpack": "grid" if grid else "wizard_backpack", "bag": items, **top}
+def profile(items: list[dict] | dict[str, dict], bag: str = "", **top: object):
+    """items: a list gets the codes I0, I1, ...; bag: grid drawing on the 3x2 test backpack."""
+    if isinstance(items, list):
+        items = {f"I{k}": e for k, e in enumerate(items)}
+    raw = {"name": "t", "backpack": "grid" if bag else "wizard_backpack", "bag": bag, "items": items, **top}
     return parse_profile(raw, GAME)
 
 
@@ -31,27 +35,33 @@ ALWAYS = ScriptedRolls((), default=True)
 
 
 class Bag(unittest.TestCase):
-    def test_overlap_out_of_grid_and_supply(self) -> None:
-        p = profile([{"ref": "club", "at": [0, 0]}, {"ref": "club", "at": [0, 1]}], grid=True)
-        errs = validate_bag(p)
-        self.assertTrue(any("overlaps club" in e for e in errs))
-        self.assertTrue(any("outside the bag" in e for e in errs))
-        p = profile([{"ref": "club", "at": [0, 0]}, {"ref": "club", "at": [1, 0]}], grid=True, supply=3)
-        self.assertTrue(any("exceeds capacity" in e for e in validate_bag(p)))
+    def test_grid_errors_and_supply(self) -> None:
+        club = {"ref": "club"}
+        outside = profile({"C1": club}, bag=".. .. ..\nC1 .. ..\nC1 .. ..")              # third row is not in the backpack
+        self.assertTrue(any("outside the bag" in e for e in validate_bag(outside)))
+        for bad in ("C1 C1 C1", "C1 .. ..\n.. C1 ..", "C1 X .."):                         # wrong shape, not contiguous, bad token
+            with self.assertRaises(ValueError):
+                profile({"C1": club}, bag=bad)
         with self.assertRaises(ValueError):
-            compile_profile(p)
+            profile({"C1": club}, bag="C1 ZZ ..\nC1 .. ..")                               # code without an [items] entry
+        full = profile({"C1": club, "C2": club}, bag="C1 C2 ..\nC1 C2 ..", hero={"ref": "tiny", "stars": 1})
+        self.assertTrue(any("exceeds capacity 3" in e for e in validate_bag(full)))
+        with self.assertRaises(ValueError):
+            compile_profile(full)
+        with self.assertRaises(ValueError):
+            profile([], hero={"ref": "tiny", "stars": 2})                                 # supply at 2 stars unknown
 
     def test_rotation_and_adjacency(self) -> None:
-        p = profile([{"ref": "club", "at": [1, 0], "rot": 90},                 # occupies (1,0),(0,0)
-                     {"ref": "gloves_of_plague", "grade": "epic", "at": [0, 1]},
-                     {"ref": "garnet_ring", "grade": "epic", "at": [2, 1], **atk()}], grid=True)
+        p = profile({"C1": {"ref": "club"}, "GL": {"ref": "gloves_of_plague", "grade": "epic"},
+                     "RG": {"ref": "garnet_ring", "grade": "epic", **atk()}}, bag="C1 C1 ..\nGL .. RG")   # club lying down
         self.assertEqual(validate_bag(p), [])
         self.assertEqual(compile_profile(p).neighbors[1], frozenset({0}))     # gloves touch the club only
 
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.oh")
         self.assertEqual(validate_bag(s), [])
-        self.assertEqual(sum(p.item.supply or 0 for p in s.items), 11)
+        self.assertEqual((sum(p.item.supply or 0 for p in s.items), s.supply), (11, 11))                # 11 from Darkan at 1 star
+        self.assertEqual({p.uid: len(p.cells) for p in s.items}["AS"], 4)
         self.assertEqual(sum(u.startswith("artifact ") for u in s.unapplied), 7)
         self.assertEqual(s.hp_curve[0], (0, 12.21e6))
         self.assertEqual(compile_profile(s).scripted_player_hp, s.hp_curve)                    # used without --fight
@@ -59,10 +69,10 @@ class Bag(unittest.TestCase):
 
     def test_grade_gates_effects_and_artifact_adds(self) -> None:
         by = {p.uid: {e.id: e for e in p.effects} for p in load_profile(ROOT / "profiles" / "sigma.oh").items}
-        self.assertIn("enemy_hp50_burn", by["gloves_of_plague"])              # legendary+2
-        self.assertNotIn("enemy_hp50_burn", by["gloves_of_plague#2"])         # epic+2
-        self.assertNotIn("burn_crit_double", by["primal_flame"])              # mythic only
-        self.assertEqual(by["primal_flame"]["basic_burn"].amount, 4.5)        # 1.5 + Flameheart 3
+        self.assertIn("enemy_hp50_burn", by["G1"])                            # legendary+2
+        self.assertNotIn("enemy_hp50_burn", by["G2"])                         # epic+2
+        self.assertNotIn("burn_crit_double", by["PF"])                        # mythic only
+        self.assertEqual(by["PF"]["basic_burn"].amount, 4.5)                  # 1.5 + Flameheart 3
         with self.assertRaises(ValueError):
             profile([{"ref": "garnet_ring"}])                                 # gear needs a grade
 
@@ -70,8 +80,9 @@ class Bag(unittest.TestCase):
         for bad in ([{"ref": "nope"}], [{"ref": "club", "dmg": 1}]):
             with self.assertRaises(ValueError):
                 profile(bad)
-        with self.assertRaises(ValueError):
-            parse_profile({"name": "t", "supply": 1, "backpack": "grid", "bag": [], "pets": [{"ref": "dodo"}]}, GAME)
+        for top in ({"pets": [{"ref": "dodo"}]}, {"blessings": {"luck": 1}}, {"stats": {"mana": 1}}, {"supply": 9}):
+            with self.assertRaises(ValueError):
+                profile([], **top)
 
 
 class Timing(unittest.TestCase):
@@ -93,17 +104,23 @@ class Timing(unittest.TestCase):
         r = simulate(self.one(2.0), 30_000, ALWAYS, enemy_hp=250.0)
         self.assertEqual((r.ended_by, r.end_ms, r.attacks), ("enemy_dead", 6000, [3]))
 
-    def test_haste_curve(self) -> None:
-        def attacks(curve: list) -> int:
-            return simulate(compile_profile(profile([{"ref": "club", **atk()}], haste_curve=curve)), 15_000, ALWAYS).attacks[0]
-        self.assertEqual(attacks([[0, 2.0]]), 14)                       # every 1 s: 1..14
+    def test_haste_from_stats_and_blessing(self) -> None:
+        club = [{"ref": "club", **atk()}]
+        fast = compile_profile(profile(club, stats={"item_haste": 1.0}))
+        self.assertEqual(simulate(fast, 15_000, ALWAYS).attacks[0], 14)                   # every 1 s: 1..14
+        # Hero drains to 40% HP at 3 s; the blessing doubles speed from there.
+        p = profile(club, hero={"ref": "drain", "stars": 1}, stats={"hp": 100.0}, blessings={"forbidden_power": 100})
+        c = compile_profile(p)
+        self.assertEqual(c.haste_curve, ((0, 1.0), (3000, 2.0)))
         # 2 s cooldown: first at 2.0; next has 1 s at x1 then 0.5 s at x2 -> 3.5; then every 1 s up to 14.5
-        self.assertEqual(attacks([[0, 1.0], [3, 2.0]]), 13)
-        with self.assertRaises(ValueError):
-            profile([], haste_curve=[[1, 2.0]])
+        self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 13)
+        sigma = compile_profile(load_profile(ROOT / "profiles" / "sigma.oh")).haste_curve
+        self.assertEqual([t for t, _ in sigma], [0, 1500, 5150])                          # below half, then a quarter
+        for (_, got), want in zip(sigma, (1.13, 1.58, 1.74)):                             # measured from fire times
+            self.assertAlmostEqual(got, want, delta=0.005)
 
     def test_haste(self) -> None:
-        p = profile([{"ref": "club", "at": [0, 0], **atk(cd=2.2)}, {"ref": "gloves_of_plague", "grade": "epic", "at": [1, 0]}], grid=True)
+        p = profile({"C1": {"ref": "club", **atk(cd=2.2)}, "GL": {"ref": "gloves_of_plague", "grade": "epic"}}, bag="C1 GL ..\nC1 .. ..")
         c = with_mechanics(compile_profile(p), apply_haste=True)
         self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 7)                       # 2200/1.1 = 2000
         self.assertEqual(simulate(with_mechanics(c, apply_haste=False), 15_000, ALWAYS).attacks[0], 6)
@@ -169,21 +186,20 @@ class Burn(unittest.TestCase):
         self.assertEqual(sum(r.burn.inflicted), 14 * 1.5 * 3)                            # each hit: own + 2 reactions
 
     def test_gloves_proc_scope(self) -> None:
-        items = [{"ref": "club", "at": [0, 0], **atk()},
-                 {"ref": "garnet_ring", "grade": "legendary", "at": [2, 0], **atk(cd=3.0)},
-                 {"ref": "gloves_of_plague", "grade": "legendary", "at": [2, 1]}]
-        c = with_mechanics(compile_profile(profile(items, grid=True)), burn_proc_chance=0.0)
+        items = {"C1": {"ref": "club", **atk()}, "RG": {"ref": "garnet_ring", "grade": "legendary", **atk(cd=3.0)},
+                 "GL": {"ref": "gloves_of_plague", "grade": "legendary"}}
+        c = with_mechanics(compile_profile(profile(items, bag="C1 .. RG\nC1 .. GL")), burn_proc_chance=0.0)
         self.assertEqual(simulate(c, 15_000, ALWAYS).burn.inflicted[2], 2.0 * 4)         # 4 ring hits; the club is not adjacent
         # club hits before any burn exists do nothing; ring hits at 3,6,9,12 s inflict 4.5 then gloves add 2
         every = simulate(with_mechanics(c, weapon_hit_scope="all"), 15_000, ALWAYS)
         self.assertEqual(every.burn.inflicted[2], 2.0 * (4 + 6))                         # + club hits at 4..14 s
         # without placements the scope falls back to every weapon
-        loose = compile_profile(profile([{k: v for k, v in i.items() if k != "at"} for i in items]))
+        loose = compile_profile(profile(items))
         self.assertEqual(loose.mech.weapon_hit_scope, "all")
 
     def test_gloves_infliction_can_proc_burn(self) -> None:
-        p = profile([{"ref": "garnet_ring", "grade": "epic", "at": [0, 0], **atk(cd=3.0)},
-                     {"ref": "gloves_of_plague", "grade": "epic", "at": [0, 1]}], grid=True)
+        p = profile({"RG": {"ref": "garnet_ring", "grade": "epic", **atk(cd=3.0)},
+                     "GL": {"ref": "gloves_of_plague", "grade": "epic"}}, bag="RG .. ..\nGL .. ..")
         c = with_mechanics(compile_profile(p), burn_damage_per_stack=1.0)
         r = simulate(c, 15_000, ALWAYS)
         # each ring hit: +4.5, gloves +2 and their own proc on the new total, then the ring's proc
@@ -203,8 +219,8 @@ class Burn(unittest.TestCase):
         self.assertEqual(simulate(c, 15_000, ALWAYS).burn.damage[-1], (13 + 26) * 1.25)   # no enemy HP: never applies
 
     def test_player_hp_condition_is_strict(self) -> None:
-        p = profile([{"ref": "garnet_ring", "grade": "epic", **atk(cd=3.0)}], hp=100.0,
-                    blessings=[{"ref": "dmg_when_hp_le_50", "value": 80}], burn={"dmg_increase": 0.5})
+        p = profile([{"ref": "garnet_ring", "grade": "epic", **atk(cd=3.0)}],
+                    blessings={"dmg_when_hp_le_50": 80}, stats={"hp": 100.0, "burn_dmg_increase": 0.5})
         c = compile_profile(p, hp_curve=((0, 50.0), (7000, 49.0)))
         c = with_mechanics(c, burn_damage_per_stack=1.0, burn_tick_ms=6500, burn_proc_chance=0.0)
         # 6.5 s: HP exactly half, blessing off. 13 s: below half, +0.80 adds to the static +0.50.
@@ -235,25 +251,28 @@ class Burn(unittest.TestCase):
         self.assertEqual(len(solo.probs), 7)
 
 
-    def test_profile_supplies_burn_numbers(self) -> None:
+    def test_profile_stats_feed_burn(self) -> None:
         from raid_sim.mechanics import Mechanics
-        p = profile([], burn={"base": 7.0, "dmg_increase": 0.38, "inflict_increase": 0.5})
+        p = profile([], stats={"atk": 100.0, "burn_dmg_increase": 0.38, "burn_inflict_increase": 0.5})
         c = compile_profile(p)
-        self.assertEqual((c.mech.burn_damage_per_stack, c.mech.debuff_inflict_multiplier, c.burn_dmg), (7.0, 1.5, 0.38))
+        self.assertAlmostEqual(c.mech.burn_damage_per_stack, 10.72)                       # 10.72% of ATK
+        self.assertEqual((c.mech.debuff_inflict_multiplier, c.burn_dmg), (1.5, 0.38))
         c = compile_profile(p, Mechanics(burn_damage_per_stack=5.0, debuff_inflict_multiplier=1.0))
         self.assertEqual((c.mech.burn_damage_per_stack, c.mech.debuff_inflict_multiplier), (5.0, 1.0))
+        self.assertIsNone(compile_profile(profile([])).mech.burn_damage_per_stack)       # no ATK: burn not computed
 
     def test_formula_reproduces_tooltip_readings(self) -> None:
-        """Regression against the game: nine in-fight Burn tooltip values for Sigma's setup."""
+        """Regression against the game: in-fight Burn tooltip values for Sigma's setup."""
         with open(ROOT / "observations" / "2026-12-16-deep-cavern-burn-tooltips.toml", "rb") as f:
             obs = tomllib.load(f)
         sigma = load_profile(ROOT / "profiles" / "sigma.oh")
+        base = compile_profile(sigma).mech.burn_damage_per_stack
         fx = {e.id: e.amount for p in sigma.items for e in p.effects}
-        blessing = sigma.passives[0].amount
+        blessing = {e.id: e.amount for e in sigma.passives}["dmg_when_hp_le_50"]
         self.assertEqual((fx["start_burn_dmg"], fx["enemy_hp50_burn"], blessing), (0.25, 1.0, 0.8))
         for _, stacks, shown, player_hp, _, enemy_half in obs["readings"]:
             bonus = sigma.burn_dmg + fx["start_burn_dmg"] + blessing * (player_hp < sigma.hp / 2) + fx["enemy_hp50_burn"] * enemy_half
-            self.assertAlmostEqual(status.hit_damage(stacks, sigma.burn_base, bonus) / shown, 1.0, delta=1e-3)
+            self.assertAlmostEqual(status.hit_damage(stacks, base, bonus) / shown, 1.0, delta=1e-3)
 
 
 class Fight(unittest.TestCase):

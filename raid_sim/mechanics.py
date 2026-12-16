@@ -20,7 +20,9 @@ class Mechanics:
     spell_rule: str = "none"                # "none" | "all" | "round_robin"
     debuff_inflict_multiplier: float | None = None  # on "inflict N debuffs" effects. None: 1 + the profile's Burn Inflict Increase
     debuff_infliction_procs_burn: bool = True       # such an infliction counts as a hit for the burn proc
-    burn_damage_per_stack: float | None = None      # None: the profile's burn base
+    burn_damage_per_stack: float | None = None      # None: burn_base_per_atk x the profile's ATK
+    burn_base_per_atk: float = 0.1072               # burn damage per stack before bonuses, as a share of ATK
+    low_hp_extra_haste: float = 0.10                # extra speed once HP is at or below a quarter of max
     burn_crit_accumulates: bool = True              # "+3% Burn Crit Rate when dealing burn DMG" adds up per proc
     burn_tick_ms: int | None = None
     burn_activation_consumes: bool = False
@@ -46,6 +48,8 @@ STATUS: dict[str, str] = {
     "debuff_inflict_multiplier": "inferred (gloves float +3 = 2 x 1.5; rings and Primal Flame float their unmultiplied 4.5 and 1.5 as +4/+5 and +1/+2)",
     "debuff_infliction_procs_burn": "inferred (gloves have damage rows of 47-52M per activation, close to a weapon's 60-76M per hit; with it rounds 2-4 kill times fit within 0.5 stdev)",
     "burn_damage_per_stack": "observed (nine Burn tooltip readings fit stacks x base x (1 + additive bonuses) within 0.04%)",
+    "burn_base_per_atk": "inferred from one profile (base 341.92K fitted on nine tooltip readings, ATK 3.19M)",
+    "low_hp_extra_haste": "measured, cause unknown (cooldowns run a further x1.10 from about 5 s, when HP reaches a quarter)",
     "burn_crit_accumulates": "inferred, low confidence (raid burn floats roughly double late in the fight; flat 3% gives half the observed total)",
     "burn_tick_ms": "unknown",
     "activate_burn_rolls": "unknown (a Deep Cavern cast landed about 9 procs at once, raid casts show about 2 to 5)",

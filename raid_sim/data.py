@@ -19,7 +19,7 @@ TRIGGERS = frozenset({
 })
 ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
-    "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "unsupported",
+    "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "unsupported",
 })
 CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
@@ -58,11 +58,17 @@ class Artifact:
 
 
 @dataclass(frozen=True)
+class Hero:
+    supply: tuple[tuple[int, int], ...]         # (stars, bag supply capacity)
+    hp_curve: tuple[tuple[int, float], ...]     # (t_ms, fraction of max HP), () = no self-drain
+
+
+@dataclass(frozen=True)
 class Game:
     items: dict[str, ItemDef]
     backpacks: dict[str, tuple[str, ...] | None]        # grid mask, None = not seen yet
     artifacts: dict[str, Artifact]
-    heroes: frozenset[str]
+    heroes: dict[str, Hero]
     pets: frozenset[str]
     auras: frozenset[str]
     blessings: dict[str, dict[str, str]]                # kind -> {} or {action, condition}
@@ -78,11 +84,9 @@ class Attack:
 
 @dataclass(frozen=True)
 class Placed:
-    uid: str
+    uid: str                                    # the profile's two-letter code
     item: ItemDef
-    x: int | None
-    y: int | None
-    rot: int
+    cells: frozenset[tuple[int, int]] | None    # None: not drawn on the bag grid
     attack: Attack | None
     skill_damage: float | None
     skill_cooldown_ms: int | None
@@ -93,16 +97,16 @@ class Placed:
 class Profile:
     name: str
     mask: tuple[str, ...] | None
-    supply: int
+    supply: int | None                      # from the hero's stars; None = no hero given
     items: tuple[Placed, ...]
     hp: float | None = None                 # max HP
-    burn_base: float | None = None          # burn damage per stack before bonuses
-    burn_dmg: float = 0.0                   # Burn DMG Increase (stat sheet)
-    burn_inflict: float = 0.0               # Burn Inflict Increase (stat sheet)
+    atk: float | None = None
+    item_haste: float = 0.0
+    burn_dmg: float = 0.0                   # Burn DMG Increase
+    burn_inflict: float = 0.0               # Burn Inflict Increase
     passives: tuple[Effect, ...] = ()       # effects not tied to a bag item (blessings)
-    hp_curve: tuple[tuple[int, float], ...] = ()    # (t_ms, hp) the setup inflicts on itself
-    haste_curve: tuple[tuple[int, float], ...] = () # (t_ms, speed) applied to every cooldown; () = 1.0
-    unapplied: tuple[str, ...] = ()     # referenced elements the engine does not use yet
+    hp_curve: tuple[tuple[int, float], ...] = ()    # (t_ms, hp), from the hero's self-drain
+    unapplied: tuple[str, ...] = ()         # referenced elements the engine does not use yet
 
 
 def _check(raw: dict[str, Any], allowed: set[str], where: str) -> None:
@@ -160,7 +164,9 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
         items=items,
         backpacks={k: tuple(v["mask"]) if "mask" in v else None for k, v in _toml(game_dir / "backpacks.toml").items()},
         artifacts=artifacts,
-        heroes=frozenset(_toml(game_dir / "heroes.toml")),
+        heroes={k: Hero(tuple((int(st), int(n)) for st, n in v.get("supply", {}).items()),
+                        tuple((round(t * 1000), float(f)) for t, f in v.get("hp_curve", ())))
+                for k, v in _toml(game_dir / "heroes.toml").items()},
         pets=frozenset(_toml(game_dir / "pets.toml")),
         auras=frozenset(_toml(game_dir / "auras.toml")),
         blessings=_toml(game_dir / "blessings.toml"),
@@ -180,38 +186,76 @@ def _prob(v: float, where: str) -> float:
     return float(v)
 
 
-_ENTRY = {"ref", "grade", "level", "at", "rot", "damage", "cooldown", "accuracy", "crit", "skill"}
-_TOP = {"name", "hero", "supply", "hp", "hp_curve", "haste_curve", "burn", "aura", "artifact", "artifacts", "pets", "blessings", "backpack", "bag"}
+_ENTRY = {"ref", "grade", "level", "damage", "cooldown", "accuracy", "crit", "skill"}
+_TOP = {"name", "hero", "aura", "artifact", "artifacts", "pets", "blessings", "stats", "backpack", "bag", "items"}
+_STATS = {"hp", "atk", "item_haste", "burn_dmg_increase", "burn_inflict_increase"}
+
+
+def parse_grid(text: str, where: str) -> dict[str, frozenset[tuple[int, int]]]:
+    """Bag drawing -> cells per code. One two-character token per cell, '..' for empty."""
+    out: dict[str, set[tuple[int, int]]] = {}
+    for y, line in enumerate(l for l in text.splitlines() if l.strip()):
+        for x, tok in enumerate(line.split()):
+            if len(tok) != 2:
+                raise ValueError(f"{where}: bag row {y + 1}: {tok!r} is not a two-character code")
+            if tok != "..":
+                out.setdefault(tok, set()).add((x, y))
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+def _fits(cells: frozenset[tuple[int, int]], shape: tuple[tuple[int, int], ...]) -> bool:
+    """True if the drawn cells are the item's shape in one of its four rotations."""
+    def norm(cs: Any) -> frozenset[tuple[int, int]]:
+        mx, my = min(x for x, _ in cs), min(y for _, y in cs)
+        return frozenset((x - mx, y - my) for x, y in cs)
+    rot = list(shape)
+    for _ in range(4):
+        if norm(rot) == norm(cells):
+            return True
+        rot = [(-y, x) for x, y in rot]
+    return False
 
 
 def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Profile:
     _check(raw, _TOP, where)
+    stats = raw.get("stats", {})
+    _check(stats, _STATS, f"{where}:stats")
     unapplied = []
-    for key, pool in (("hero", game.heroes), ("aura", game.auras)):
-        if key in raw:
-            unapplied.append(f"{key} {_ref(raw[key], pool, key, where)}")
+    supply = None
+    hp_curve: tuple[tuple[int, float], ...] = ()
+    if "hero" in raw:
+        hero = game.heroes[_ref(raw["hero"], game.heroes, "hero", where)]
+        stars = raw["hero"]["stars"]
+        if stars not in dict(hero.supply):
+            raise ValueError(f"{where}: supply of {raw['hero']['ref']} at {stars} star(s) is not in heroes.toml")
+        supply = dict(hero.supply)[stars]
+        if "hp" in stats:
+            hp_curve = tuple((t, f * stats["hp"]) for t, f in hero.hp_curve)
+    if "aura" in raw:
+        unapplied.append(f"aura {_ref(raw['aura'], game.auras, 'aura', where)}")
     unapplied += [f"pet {_ref(p, game.pets, 'pet', where)}" for p in raw.get("pets", ())]
+    unapplied += [f"artifact {_ref(a, game.artifacts, 'artifact', where)} (ownership)" for a in raw.get("artifacts", {})]
     passives = []
-    for b in raw.get("blessings", ()):
-        kind = game.blessings[_ref(b, game.blessings, "blessing", where)]
-        if "action" in kind:
-            passives.append(_effect({"id": b["ref"], "amount": b["value"] / 100, **kind}, f"blessings.toml:{b['ref']}"))
+    for kind, value in raw.get("blessings", {}).items():
+        d = game.blessings[_ref(kind, game.blessings, "blessing", where)]
+        if "action" in d:
+            passives.append(_effect({"id": kind, "amount": value / 100, **d}, f"blessings.toml:{kind}"))
         else:
-            unapplied.append(f"blessing {b['ref']}")
-    unapplied += [f"artifact {_ref(a, game.artifacts, 'artifact', where)} (ownership)" for a in raw.get("artifacts", ())]
-    burn = raw.get("burn", {})
-    _check(burn, {"base", "dmg_increase", "inflict_increase"}, f"{where}:burn")
+            unapplied.append(f"blessing {kind}")
     artifact = game.artifacts[_ref(raw["artifact"], game.artifacts, "artifact", where)] if "artifact" in raw else None
     mask = game.backpacks[_ref(raw["backpack"], game.backpacks, "backpack", where)]
+    grid = parse_grid(raw.get("bag", ""), where)
+    if set(grid) - set(raw["items"]):
+        raise ValueError(f"{where}: bag uses code(s) {sorted(set(grid) - set(raw['items']))} missing from [items]")
 
     placed: list[Placed] = []
-    count: dict[str, int] = {}
-    for e in raw["bag"]:
-        d = game.items[_ref(e, game.items, "item", where)]
-        count[d.id] = count.get(d.id, 0) + 1
-        uid = d.id if count[d.id] == 1 else f"{d.id}#{count[d.id]}"
-        w = f"{where}:{uid}"
+    for code, e in raw["items"].items():
+        w = f"{where}:{code}"
+        d = game.items[_ref(e, game.items, "item", w)]
         _check(e, _ENTRY, w)
+        cells = grid.get(code)
+        if cells is not None and d.shape is not None and not _fits(cells, d.shape):
+            raise ValueError(f"{w}: the cells drawn for {d.id} do not match its shape ({len(d.shape)} cells)")
         rank = -1
         if "grade" in e:
             base = e["grade"].split("+")[0]
@@ -232,20 +276,11 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
             attack = Attack(float(e["damage"]), None if cd is None else round(cd * 1000),
                             _prob(e["accuracy"], w), _prob(e["crit"], w))
         sk = e.get("skill")
-        x, y = e.get("at", (None, None))
-        placed.append(Placed(uid, d, x, y, int(e.get("rot", 0)), attack,
-                             float(sk["damage"]) if sk else None, round(sk["cooldown"] * 1000) if sk else None, effects))
-    return Profile(raw["name"], mask, int(raw["supply"]), tuple(placed), raw.get("hp"), burn.get("base"),
-                   burn.get("dmg_increase", 0.0), burn.get("inflict_increase", 0.0), tuple(passives),
-                   tuple((round(t * 1000), float(h)) for t, h in raw.get("hp_curve", ())),
-                   _haste(raw.get("haste_curve", ()), where), tuple(unapplied))
-
-
-def _haste(raw: Any, where: str) -> tuple[tuple[int, float], ...]:
-    curve = tuple((round(t * 1000), float(m)) for t, m in raw)
-    if curve and (curve[0][0] != 0 or any(m <= 0 for _, m in curve) or list(curve) != sorted(curve)):
-        raise ValueError(f"{where}:haste_curve must start at t=0, be sorted, and have positive speeds")
-    return curve
+        placed.append(Placed(code, d, cells, attack, float(sk["damage"]) if sk else None,
+                             round(sk["cooldown"] * 1000) if sk else None, effects))
+    return Profile(raw["name"], mask, supply, tuple(placed), stats.get("hp"), stats.get("atk"),
+                   stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0),
+                   stats.get("burn_inflict_increase", 0.0), tuple(passives), hp_curve, tuple(unapplied))
 
 
 def load_profile(path: Path, game: Game | None = None) -> Profile:

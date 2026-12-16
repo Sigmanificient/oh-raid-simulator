@@ -1,58 +1,61 @@
-# Sigma's Clan Raid setup, 2026-12-16. TOML. Every `ref` points into raid_sim/game/*.toml.
+# Sigma's Clan Raid setup, 2026-12-16. TOML. Names refer to raid_sim/game/*.toml.
 
 name = "Sigma"
 hero = { ref = "darkan", stars = 1 }
-supply = 11                         # hero Supply Ability
-hp = 24.42e6                        # stat sheet
-# [t_s, HP]. This setup drains its own HP (Infernal Shield at start, then 1.22M steps counted
-# under Darkan on the result screen). Same curve within ~0.3 s in six recorded fights.
-hp_curve = [[0, 12.21e6], [1.5, 10.99e6], [2.8, 9.77e6], [3.4, 8.55e6], [4.0, 7.33e6],
-            [5.15, 6.10e6], [6.2, 3.66e6], [7.3, 2.44e6], [8.3, 1.22e6]]
-aura = { ref = "judicators_blade", level = 38 }# [t_s, speed]: how fast every cooldown runs compared with its tooltip value, measured from the
-# items' cooldown animation in five recorded fights (docs/UNKNOWNS.md). 1.13 = Item Haste 13%;
-# x1.40 once HP is below half (Forbidden Power blessing, inferred); the last x1.10 is unexplained.
-haste_curve = [[0, 1.13], [1.5, 1.58], [5.15, 1.74]]
+aura = { ref = "judicators_blade", level = 38 }
+artifact = "flameheart"                 # equipped
+backpack = "warrior_backpack"
 
-# base: burn damage per stack before bonuses, fitted on nine Burn tooltip readings
-#   (observations/2026-12-16-deep-cavern-burn-tooltips.toml).
-# dmg_increase, inflict_increase: stat sheet.
-burn = { base = 341.92e3, dmg_increase = 0.38, inflict_increase = 0.50 }
-artifact = { ref = "flameheart", stars = 1 }      # equipped
-artifacts = [                                     # owned
-  { ref = "flameheart", stars = 1 },
-  { ref = "thunderfist", stars = 2 },
-  { ref = "spiny_chestplate", stars = 3 },
-  { ref = "ember_crown", stars = 2 },
-  { ref = "tainted_goblet", stars = 3 },
-  { ref = "sword_of_decision", stars = 2 },
-  { ref = "silverplume", stars = 3 },
-]
+# The bag as it looks in game: one two-letter code per cell, ".." for empty.
+# Codes are free, each one is described under [items].
+bag = """
+.. .. .. .. .. .. .. ..
+.. .. .. CL TS .. .. ..
+.. .. AS CL TS .. .. ..
+.. .. AS LS G1 PF GR ..
+IS .. AS LS G2 PF AR ..
+IS .. AS LS .. PF .. ..
+"""
+
 pets = [
   { ref = "red_dragon", level = 56, stars = 2 },
   { ref = "tiger", level = 56, stars = 2 },
   { ref = "phoenix", level = 55, stars = 2 },
 ]
-blessings = [
-  { ref = "dmg_when_hp_le_50", value = 80 },
-  { ref = "hp", value = 12 },
-  { ref = "creature_dmg", value = 4.8 },
-  { ref = "forbidden_power", value = 40 },
-  { ref = "item_haste", value = 13.63 },
-]
 
-backpack = "warrior_backpack"
-# at = [x, y] of the item's top-left cell. damage / cooldown (s) / accuracy / crit are
-# the bag-view tooltip values for this setup.
-bag = [
-  { ref = "infernal_shield", grade = "epic+2", level = 42, at = [0, 4] },
-  { ref = "assault_spear", at = [2, 2], damage = 6.91e6, cooldown = 2.1, accuracy = 0.80, crit = 0.40 },
-  { ref = "club", at = [3, 1], damage = 4.93e6, cooldown = 2.0, accuracy = 0.80, crit = 0.40 },
-  { ref = "longsword", at = [3, 3], damage = 5.26e6, cooldown = 1.6, accuracy = 0.85, crit = 0.40 },
-  { ref = "training_sword", at = [4, 1], damage = 3.29e6, cooldown = 1.8, accuracy = 0.85, crit = 0.40 },
-  # Which of the two gloves sits in which cell is not visible on the grid.
-  { ref = "gloves_of_plague", grade = "legendary+2", level = 42, at = [4, 3] },
-  { ref = "gloves_of_plague", grade = "epic+2", level = 42, at = [4, 4] },
-  { ref = "primal_flame", grade = "legendary+3", level = 90, at = [5, 3], damage = 3.95e6, cooldown = 1.7, accuracy = 0.85, crit = 0.40, skill = { damage = 9.87e6, cooldown = 8.0 } },
-  { ref = "garnet_ring", grade = "mythic", level = 44, at = [6, 3], damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 },
-  { ref = "archmages_ring", grade = "legendary+2", level = 44, at = [6, 4], damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 },
-]
+[artifacts]                             # owned: stars
+flameheart = 1
+thunderfist = 2
+spiny_chestplate = 3
+ember_crown = 2
+tainted_goblet = 3
+sword_of_decision = 2
+silverplume = 3
+
+[blessings]                             # rolled value in %
+dmg_when_hp_le_50 = 80
+hp = 12
+creature_dmg = 4.8
+forbidden_power = 40
+item_haste = 13.63
+
+[stats]                                 # copied from the Stat Details screen
+hp = 24.42e6
+atk = 3.19e6
+item_haste = 0.13
+burn_dmg_increase = 0.38
+burn_inflict_increase = 0.50
+
+# damage / cooldown (s) / accuracy / crit: the item's tooltip in the bag view.
+# Which of G1 / G2 is the legendary one is inferred from the result screens.
+[items]
+IS = { ref = "infernal_shield", grade = "epic+2", level = 42 }
+AS = { ref = "assault_spear", damage = 6.91e6, cooldown = 2.1, accuracy = 0.80, crit = 0.40 }
+CL = { ref = "club", damage = 4.93e6, cooldown = 2.0, accuracy = 0.80, crit = 0.40 }
+LS = { ref = "longsword", damage = 5.26e6, cooldown = 1.6, accuracy = 0.85, crit = 0.40 }
+TS = { ref = "training_sword", damage = 3.29e6, cooldown = 1.8, accuracy = 0.85, crit = 0.40 }
+G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 42 }
+G2 = { ref = "gloves_of_plague", grade = "epic+2", level = 42 }
+PF = { ref = "primal_flame", grade = "legendary+3", level = 90, damage = 3.95e6, cooldown = 1.7, accuracy = 0.85, crit = 0.40, skill = { damage = 9.87e6, cooldown = 8.0 } }
+GR = { ref = "garnet_ring", grade = "mythic", level = 44, damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 44, damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 }
