@@ -11,16 +11,19 @@ There is no optimizer.
 ## Simulate a fight from a profile
 
 ```sh
-nix run . -- simulate profiles/sigma.toml                    # one 15 s fight -> sigma-seed0.png
-nix run . -- simulate profiles/sigma.toml --seed 42 -o f.png # another roll sequence, chosen path
-nix run . -- simulate profiles/sigma.toml --table --trace    # also the per-item table and every event
+nix run . -- simulate profiles/sigma.toml                    # 50 runs of a 15 s fight -> sigma-seed0.png
+nix run . -- simulate profiles/sigma.toml --runs 200 -o f.png # more runs, chosen path
+nix run . -- simulate profiles/sigma.toml --table --trace    # also the table and events of the average run
 nix run . -- evaluate profiles/sigma.toml --samples 10000    # damage distribution
 nix run . -- check profiles/sigma.toml                       # validate, list what is not modelled
 ```
 
-`simulate` writes a figure with three panels sharing the time axis: cumulative damage (total, burn,
-direct, with skill casts marked), burn stacks, and one lane per item showing each hit, crit, miss,
-burn infliction and burn proc. Dashed lines mark when a condition switches on (player HP below 50%
+`simulate` runs the fight `--runs` times (seeds `--seed` onwards) and writes a figure with three
+panels sharing the time axis: cumulative damage on a log scale (average, min-max band of the runs,
+and the two luck bounds: every roll succeeds / every roll fails), burn stacks (average and band),
+and, for the run closest to the average, one lane per item showing each hit, crit, miss, burn
+infliction and burn proc. The luck bounds are reachable outcomes; "every roll fails" is a true
+minimum, "every roll succeeds" is not proven to be the maximum. Dashed lines mark when a condition switches on (player HP below 50%
 and 25%, the cooldown speed-ups that follow, enemy HP at 50% or death with `--enemy-hp`).
 
 Without Nix: `pip install -e .` provides the same `oh-raid` command, or use `python -m raid_sim`.

@@ -51,85 +51,101 @@ def _end_label(ax, x: float, y: float, text: str, bold: bool = False) -> None:  
                 annotation_clip=False)
 
 
-def fight(r: Result, out: Path, subtitle: str = "") -> None:
+def _curve(r: Result, grid: list[int], field: str) -> list[float]:
+    """Sample a recorded run on a time grid: cumulative damage ("total") or burn stacks ("stacks")."""
+    assert r.events is not None
+    out, acc, k, ev = [], 0.0, 0, r.events
+    for g in grid:
+        while k < len(ev) and ev[k][0] <= g:
+            acc = acc + ev[k][3] if field == "total" else ev[k][4]
+            k += 1
+        out.append(acc)
+    return out
+
+
+def fight(runs: list[Result], worst: Result, best: Result, out: Path, seed: int = 0) -> int:
+    """Plot many runs of one fight as a band, with the two luck bounds and one run's item lanes.
+
+    Returns the index in `runs` of the run drawn in the lanes (the one whose total is closest to the average).
+    """
     # Imported here so the engine, evaluate and the tests do not need matplotlib.
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
 
-    if r.events is None:
-        raise ValueError("the fight was simulated without record=True")
+    every = [*runs, worst, best]
+    if any(r.events is None for r in every):
+        raise ValueError("every fight must be simulated with record=True")
     _style(plt)
-    end = r.end_ms / 1000
-    ev = r.events
-
-    # Cumulative series, one point per damage instance.
-    t, direct, burn = [0.0], [0.0], [0.0]
-    st_t, st = [0.0], [0.0]
-    for ms, _, kind, dmg, stacks in ev:
-        s = ms / 1000
-        if dmg:
-            is_burn = kind.startswith("burn")
-            t.append(s)
-            direct.append(direct[-1] + (0.0 if is_burn else dmg))
-            burn.append(burn[-1] + (dmg if is_burn else 0.0))
-        if stacks != st[-1]:
-            st_t.append(s)
-            st.append(stacks)
-    t.append(end); direct.append(direct[-1]); burn.append(burn[-1])
-    st_t.append(end); st.append(st[-1])
-    total = [d + b for d, b in zip(direct, burn)]
+    end_ms = max(r.end_ms for r in every)
+    end = end_ms / 1000
+    grid = list(range(0, end_ms + 1, 10))
+    x = [g / 1000 for g in grid]
+    totals = [_curve(r, grid, "total") for r in runs]
+    stacks = [_curve(r, grid, "stacks") for r in runs]
+    lo = [min(col) for col in zip(*totals)]
+    hi = [max(col) for col in zip(*totals)]
+    avg = [sum(col) / len(col) for col in zip(*totals)]
+    best_c, worst_c = _curve(best, grid, "total"), _curve(worst, grid, "total")
+    mean_total = avg[-1]
+    rep = min(range(len(runs)), key=lambda i: abs(runs[i].total() - mean_total))
+    r = runs[rep]
 
     lanes = list(r.uids)
     height = 10.5 + 0.18 * len(lanes)
     fig, axs = plt.subplots(3, 1, figsize=(13, height), sharex=True,
                             gridspec_kw={"height_ratios": [3, 1.2, 0.3 * len(lanes) + 0.4], "hspace": 0.3,
-                                         "top": 1 - 1.05 / height, "left": 0.07, "right": 0.9, "bottom": 0.05})
+                                         "top": 1 - 1.05 / height, "left": 0.07, "right": 0.88, "bottom": 0.05})
     _header(fig, f"{r.name} | simulated fight",
-            subtitle or f"{end:g} s, ended by {r.ended_by.replace('_', ' ')}. One roll sequence: rerun with "
-                        "another --seed, or use evaluate for the distribution. Not validated against the raid.")
+            f"{len(runs)} runs of {end:g} s (seeds {seed} to {seed + len(runs) - 1}). Luck bounds: every roll "
+            "succeeds / fails (reachable outcomes; the best one is not proven to be the maximum). "
+            "Not validated against the raid.")
 
     # ---------------------------------------------------------------- damage
     ax = axs[0]
-    ax.step(t, burn, where="post", color=ORANGE, lw=2)
-    ax.step(t, direct, where="post", color=AQUA, lw=2)
-    ax.step(t, total, where="post", color=BLUE, lw=2.4, zorder=3)
-    lab = [(total[-1], f"total  {fmt(total[-1])}", True), (burn[-1], f"burn  {fmt(burn[-1])}", False),
-           (direct[-1], f"direct  {fmt(direct[-1])}", False)]
-    # Keep end labels apart when total and burn finish close together.
-    top = max(total) or 1.0
+    ax.set_yscale("log")
+    floor = max(min(v for v in avg if v > 0) if any(avg) else 1.0, 1e6)
+    ax.fill_between(x, lo, hi, color=BLUE, alpha=0.22, lw=0, step="post")
+    ax.step(x, hi, where="post", color=BLUE, lw=0.8, alpha=0.7)
+    ax.step(x, lo, where="post", color=BLUE, lw=0.8, alpha=0.7)
+    ax.step(x, avg, where="post", color=BLUE, lw=2.4, zorder=3)
+    ax.step(x, best_c, where="post", color=ORANGE, lw=1.6, ls=(0, (5, 3)))
+    labels = [(best_c[-1], f"best luck  {fmt(best_c[-1])}", False), (hi[-1], f"max  {fmt(hi[-1])}", False),
+              (avg[-1], f"average  {fmt(avg[-1])}", True), (lo[-1], f"min  {fmt(lo[-1])}", False)]
+    # On a log axis, keep end labels at least a fifth of a decade apart.
     placed: list[float] = []
-    for v, text, bold in sorted(lab, reverse=True):
-        y = v
+    for v, text, bold in sorted(labels, reverse=True):
+        y = max(v, floor)
         for p in placed:
-            if abs(p - y) < 0.06 * top:
-                y = p - 0.06 * top
+            if y > p / 10 ** 0.2:
+                y = p / 10 ** 0.2
         placed.append(y)
         _end_label(ax, end, y, text, bold)
+    w = worst.total()
+    ax.text(0.99, 0.04, f"worst luck: {fmt(w)}" + (" (every attack misses, no burn is ever inflicted)" if w == 0 else ""),
+            transform=ax.transAxes, fontsize=9, color=TEXT2, ha="right")
+    if w > 0:
+        ax.step(x, worst_c, where="post", color=MUTED, lw=1.6, ls=(0, (5, 3)))
     if not r.burn_known:
-        ax.text(0.5, 0.5, "burn damage unknown: the total is direct damage only", transform=ax.transAxes,
+        ax.text(0.5, 0.5, "burn damage unknown: totals are direct damage only", transform=ax.transAxes,
                 ha="center", color=CRIT, fontsize=11)
-    for ms, uid, kind, _, _ in ev:
-        if kind.startswith("skill"):
-            x = ms / 1000
-            y = max((v for tt, v in zip(t, total) if tt < x), default=0.0)
-            miss = kind == "skill_miss"
-            ax.plot([x], [y], marker="o", ms=6.5, color=MUTED if miss else BLUE, mec=SURF, mew=1.2, zorder=4)
-            ax.annotate(f"{uid} skill{' (miss)' if miss else ''}", (x, y), xytext=(-6, 7), textcoords="offset points",
-                        ha="right", fontsize=9, color=TEXT2 if miss else TEXT, bbox=dict(fc=SURF, ec="none", pad=1))
-    ax.set_ylim(0, top * 1.12)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: fmt(v) if v else "0"))
-    ax.set_title("Cumulative damage")
+    ax.set_ylim(floor, max(best_c[-1], hi[-1]) * 1.6)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: fmt(v)))
+    ax.set_title("Cumulative damage (log scale): average, and the min-max band of the runs")
 
     # ---------------------------------------------------------------- burn stacks
     ax = axs[1]
-    ax.step(st_t, st, where="post", color=YELLOW, lw=2)
-    _end_label(ax, end, st[-1], f"{st[-1]:g}")
-    ax.set_ylim(0, max(st) * 1.2 or 1)
+    s_lo = [min(col) for col in zip(*stacks)]
+    s_hi = [max(col) for col in zip(*stacks)]
+    s_avg = [sum(col) / len(col) for col in zip(*stacks)]
+    ax.fill_between(x, s_lo, s_hi, color=YELLOW, alpha=0.22, lw=0, step="post")
+    ax.step(x, s_avg, where="post", color=YELLOW, lw=2)
+    _end_label(ax, end, s_avg[-1], f"average  {s_avg[-1]:.0f}")
+    ax.set_ylim(0, max(s_hi) * 1.2 or 1)
     ax.set_title("Burn stacks on the enemy")
 
-    # ---------------------------------------------------------------- item lanes
+    # ---------------------------------------------------------------- item lanes (one run)
     ax = axs[2]
     style = {  # kind: (label, marker, colour, size, lane offset)
         "hit": ("hit", "o", BLUE, 22, 0.0), "crit": ("crit", "o", ORANGE, 46, 0.0),
@@ -140,7 +156,7 @@ def fight(r: Result, out: Path, subtitle: str = "") -> None:
         "burn": ("burn proc", "o", YELLOW, 12, 0.27), "burn_crit": ("burn crit", "o", CRIT, 26, 0.27),
     }
     pts: dict[str, list[tuple[float, float]]] = defaultdict(list)
-    for ms, uid, kind, _, _ in ev:
+    for ms, uid, kind, _, _ in r.events or ():
         if uid in lanes:
             pts[kind].append((ms / 1000, lanes.index(uid) + style[kind][4]))
     for kind, (label, marker, colour, size, _) in style.items():
@@ -152,18 +168,19 @@ def fight(r: Result, out: Path, subtitle: str = "") -> None:
     ax.set_ylim(len(lanes) - 0.5, -0.5)
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="y", visible=False)
-    ax.set_title("What each item did")
-    ax.legend(loc="lower left", bbox_to_anchor=(0.18, 0.99), ncols=len(style), frameon=False, fontsize=8.5,
+    ax.set_title(f"What each item did, in the run closest to the average (seed {seed + rep}, {fmt(r.total())})")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.07), ncols=len(style), frameon=False, fontsize=8.5,
               handletextpad=0.2, columnspacing=1.0)
 
-    # ---------------------------------------------------------------- condition marks
+    # ---------------------------------------------------------------- condition marks (that run)
     merged: dict[int, list[str]] = defaultdict(list)
     for ms, label in r.marks:
         merged[ms].append(label)
-    for ms, labels in sorted(merged.items()):
+    for ms, labels_ in sorted(merged.items()):
         for a in axs:
             a.axvline(ms / 1000, color=TEXT2, lw=1, ls=(0, (4, 3)), zorder=1)
-        axs[0].text(ms / 1000 + 0.08, top * 1.1, "\n".join(labels), fontsize=8.5, color=TEXT2, va="top")
+        axs[0].annotate("\n".join(labels_), (ms / 1000, 1.0), xycoords=("data", "axes fraction"), xytext=(4, -3),
+                        textcoords="offset points", fontsize=8.5, color=TEXT2, va="top")
 
     for a in axs:
         a.set_xlim(0, end)
@@ -171,3 +188,4 @@ def fight(r: Result, out: Path, subtitle: str = "") -> None:
         a.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}s"))
     fig.savefig(out, dpi=160)
     plt.close(fig)
+    return rep

@@ -9,7 +9,7 @@ from pathlib import Path
 from . import evaluate, plot, report
 from .combat import simulate
 from .compile import bag_view_cooldowns, compile_profile
-from .damage import SeededRolls
+from .damage import ScriptedRolls, SeededRolls
 from .data import load_hp_curve, load_profile
 from .mechanics import Mechanics
 
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="oh-raid", description="Clan Raid combat simulator")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("check", "validate a profile and list what is not modelled"),
-                       ("simulate", "run one fight and plot its damage over time"),
+                       ("simulate", "plot many runs of a fight: band, average, luck bounds"),
                        ("evaluate", "damage distribution over many fights")):
         sp = sub.add_parser(name, help=text)
         sp.add_argument("profile", type=Path, help="profile file, e.g. profiles/sigma.toml")
@@ -42,7 +42,8 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("--enemy-hp", type=float, help="enemy max HP: enables enemy-HP conditions, fight ends on death")
             sp.add_argument("--boss", action="store_true", help="with --enemy-hp: the enemy does not die (raid boss)")
         if name == "simulate":
-            sp.add_argument("--trace", action="store_true", help="print every event")
+            sp.add_argument("--runs", type=int, default=50, help="fights to draw the band from (default 50)")
+            sp.add_argument("--trace", action="store_true", help="print every event of the run closest to the average")
             sp.add_argument("--table", action="store_true", help="also print the per-item table and the mechanics in effect")
             sp.add_argument("-o", "--out", type=Path, help="figure path (default: <profile>-seed<N>.png)")
         if name == "evaluate":
@@ -69,18 +70,28 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     ms = round(a.duration * 1000)
     if a.cmd == "simulate":
-        trace: list[str] | None = [] if a.trace else None
-        r = simulate(c, ms, SeededRolls(a.seed), a.enemy_hp, trace, not a.boss, record=True)
-        if trace:
-            print("\n".join(trace) + "\n")
+        def run_one(rolls: object) -> object:
+            return simulate(c, ms, rolls, a.enemy_hp, None, not a.boss, record=True)  # type: ignore[arg-type]
+        runs = [run_one(SeededRolls(a.seed + k)) for k in range(a.runs)]
+        worst, best = (run_one(ScriptedRolls((), default=v)) for v in (False, True))
         out = a.out or Path(f"{a.profile.stem}-seed{a.seed}.png")
-        plot.fight(r, out)
-        print(report.summary(r))
+        rep = plot.fight(runs, worst, best, out, a.seed)  # type: ignore[arg-type]
+        totals = sorted(r.total() for r in runs)  # type: ignore[attr-defined]
+        h = report.human
+        print(f"{profile.name}: {a.runs} runs of {a.duration:g}s: min {h(totals[0])}, average "
+              f"{h(sum(totals) / len(totals))}, max {h(totals[-1])}")
+        print(f"  luck bounds: worst {h(worst.total())}, best {h(best.total())}")  # type: ignore[attr-defined]
         print(f"figure: {out}")
-        if a.table:
-            print(report.breakdown(r))
-            print(report.caveats(c))
-        else:
+        if a.trace or a.table:
+            trace: list[str] = []
+            r = simulate(c, ms, SeededRolls(a.seed + rep), a.enemy_hp, trace, not a.boss)
+            print(f"\nrun closest to the average: seed {a.seed + rep}")
+            if a.trace:
+                print("\n".join(trace) + "\n")
+            if a.table:
+                print(report.breakdown(r))
+                print(report.caveats(c))
+        if not a.table:
             print("\n".join(f"warning: {w}" for w in c.warnings))
         return 0
     lo, hi = evaluate.witnesses(c, ms, a.enemy_hp, not a.boss)

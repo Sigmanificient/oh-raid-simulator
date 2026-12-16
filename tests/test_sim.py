@@ -375,10 +375,13 @@ class Tooltips(unittest.TestCase):
         import tempfile
         from raid_sim import plot
         c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"), Mechanics(), ())
-        r = simulate(c, 15_000, SeededRolls(3), record=True)
+        runs = [simulate(c, 15_000, SeededRolls(k), record=True) for k in range(5)]
+        worst, best = (simulate(c, 15_000, ScriptedRolls((), default=v), record=True) for v in (False, True))
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "f.png"
-            plot.fight(r, out)
+            rep = plot.fight(runs, worst, best, out)
+            mean = sum(r.total() for r in runs) / len(runs)
+            self.assertEqual(rep, min(range(5), key=lambda i: abs(runs[i].total() - mean)))
             self.assertEqual(out.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
     def test_overrides_and_missing_atk(self) -> None:
