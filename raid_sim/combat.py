@@ -1,0 +1,248 @@
+"""Discrete-event combat loop.
+
+Time is integer milliseconds. Events are ordered by (time, phase, insertion
+sequence), so a run is fully determined by the compiled build and the roll
+source. Effects triggered by an event are resolved immediately, depth-first,
+inside that event (assumption). Reactions to burn infliction are never
+themselves reacted to, which bounds the recursion.
+"""
+from __future__ import annotations
+
+import heapq
+from dataclasses import dataclass
+from enum import IntEnum
+
+from . import status
+from .compile import Compiled
+from .damage import Rolls, resolve_hit
+from .data import Effect
+
+
+class Ev(IntEnum):
+    BATTLE_START = 0
+    STATUS_TICK = 1
+    PERIODIC = 2
+    SKILL_CAST = 3
+    BASIC_ATTACK = 4
+    BATTLE_END = 5
+
+
+@dataclass
+class Result:
+    name: str
+    duration_ms: int
+    end_ms: int
+    ended_by: str                   # "time" | "enemy_dead"
+    uids: tuple[str, ...]
+    direct: list[float]
+    attacks: list[int]
+    hits: list[int]
+    crits: list[int]
+    skill_casts: list[int]
+    burn: status.Burn
+    burn_known: bool
+    enemy_hp_left: float | None
+    player_hp: float | None
+    block: float
+
+    def total(self) -> float:
+        """Direct damage, plus burn damage only when a burn formula was supplied."""
+        return sum(self.direct) + (sum(self.burn.damage) if self.burn_known else 0.0)
+
+
+def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None = None,
+             trace: list[str] | None = None) -> Result:
+    m = c.mech
+    items = c.items
+    n = len(items)
+    tick_src = n                                    # burn slot for the periodic tick
+    direct = [0.0] * n
+    attacks = [0] * n
+    hits = [0] * n
+    crits = [0] * n
+    skill_casts = [0] * n
+    haste = [0.0] * n
+    burn = status.new_burn(n)
+    hp = c.player_hp
+    hp_ref = c.player_hp
+    block = 0.0
+    spell_ptr = 0
+    scripted = c.scripted_player_hp
+    passives = [(e) for it in items for e in it.by_trigger.get("passive", ()) if e.action == "burn_dmg_bonus"]
+    reactors = [(it.idx, e) for it in items for e in it.by_trigger.get("on_item_inflict_burn", ())]
+    weapon_hit_fx = [(it.idx, e) for it in items for e in it.by_trigger.get("on_weapon_hit", ())]
+
+    heap: list[tuple[int, int, int, int, int, int]] = []
+    seq = 0
+
+    def push(t: int, kind: Ev, idx: int = -1, aux: int = 0) -> None:
+        nonlocal seq
+        # BATTLE_START always first. BATTLE_END sorts before or after same-time events
+        # depending on whether an action landing exactly at the limit counts.
+        phase = -2 if kind is Ev.BATTLE_START else (99 if m.end_inclusive else -1) if kind is Ev.BATTLE_END else int(kind)
+        heapq.heappush(heap, (t, phase, seq, int(kind), idx, aux))
+        seq += 1
+
+    def log(t: int, msg: str) -> None:
+        if trace is not None:
+            trace.append(f"{t:>6} ms  {msg}")
+
+    def cur_hp(t: int) -> float | None:
+        if not scripted:
+            return hp
+        v = scripted[0][1]
+        for ts, h in scripted:
+            if ts > t:
+                break
+            v = h
+        return v
+
+    def cond(e: Effect, t: int) -> bool:
+        if not e.condition:
+            return True
+        h = cur_hp(t)                               # player_hp_le_50
+        ref = scripted[0][1] if scripted and m.hp_reference == "post_start" else \
+            hp_ref if m.hp_reference == "post_start" else c.player_hp
+        return h is not None and ref is not None and h <= 0.5 * ref
+
+    def cooldown(i: int, base: int) -> int:
+        if not m.apply_haste or haste[i] == 0.0:
+            return base
+        v = base / (1.0 + haste[i]) if m.haste_model == "divide" else base * (1.0 - haste[i])
+        return max(1, round(v))
+
+    def in_scope(owner: int, other: int) -> bool:
+        return m.weapon_hit_scope == "all" or other in c.neighbors[owner]  # type: ignore[index]
+
+    def hurt(src: int, dmg: float) -> None:
+        nonlocal enemy_hp
+        direct[src] += dmg
+        if enemy_hp is not None:
+            enemy_hp -= dmg
+
+    def do_inflict(src: int, amount: float, t: int, reactive: bool = False) -> None:
+        amt = status.inflict(burn, src, amount, m.burn_inflict_multiplier)
+        log(t, f"burn +{amt:g} by {items[src].uid}{' (reaction)' if reactive else ''} -> {burn.stacks:g}")
+        if reactive:
+            return
+        for j, e in reactors:
+            if j != src or m.burn_reaction_includes_self:
+                do_inflict(j, e.amount, t, reactive=True)
+
+    def do_activate(src: int, t: int) -> None:
+        nonlocal enemy_hp
+        bonus = sum(e.amount for e in passives if cond(e, t))
+        dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes)
+        if enemy_hp is not None:
+            enemy_hp -= dmg
+        who = items[src].uid if src < n else "tick"
+        log(t, f"burn activate by {who}: stacks={burn.stacks:g} "
+               + (f"dmg={dmg:,.0f}" if m.burn_damage_per_stack is not None else "dmg=UNKNOWN"))
+
+    def apply(e: Effect, owner: int, t: int) -> None:
+        nonlocal hp, block
+        if not cond(e, t):
+            return
+        if e.action == "inflict_burn":
+            do_inflict(owner, e.amount, t)
+        elif e.action == "activate_burn":
+            for _ in range(e.times):
+                do_activate(owner, t)
+        elif e.action == "inflict_common_debuff":
+            # Only Burn is modelled, so "most common debuff" is Burn whenever any is present.
+            if rolls(e.chance, f"{items[owner].uid}:{e.id}") and (burn.stacks > 0 or not m.common_debuff_requires_existing):
+                do_inflict(owner, e.amount, t)
+        elif e.action == "weapon_haste":
+            for it in items:
+                if it.is_weapon and in_scope(owner, it.idx):
+                    haste[it.idx] += e.amount
+        elif e.action == "burn_dmg_bonus":
+            burn.dmg_bonus += e.amount
+        elif e.action == "hp_for_block":
+            if hp is not None:
+                hp -= e.hp_cost
+            block += e.amount
+            log(t, f"{items[owner].uid}: -{e.hp_cost:,.0f} HP, +{e.amount:,.0f} block")
+
+    def weapon_hit(i: int, t: int) -> None:
+        for j, e in weapon_hit_fx:
+            if in_scope(j, i):
+                apply(e, j, t)
+        if m.burn_activate_on_weapon_hit:
+            do_activate(i, t)
+
+    def strike(i: int, t: int) -> None:
+        it = items[i]
+        attacks[i] += 1
+        hit, crit, dmg = resolve_hit(it.damage, it.accuracy, it.crit_chance, m.crit_multiplier,
+                                     m.direct_multiplier, rolls, it.uid)
+        log(t, f"{it.uid} attack: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
+        if not hit:
+            return
+        hits[i] += 1
+        crits[i] += crit
+        hurt(i, dmg)
+        for e in it.by_trigger.get("on_hit", ()):
+            apply(e, i, t)
+        if it.is_weapon or (it.is_spell and m.spells_count_as_weapon_hits):
+            weapon_hit(i, t)
+
+    push(0, Ev.BATTLE_START)
+    push(duration_ms, Ev.BATTLE_END)
+    end_ms = duration_ms
+    ended_by = "time"
+    while heap:
+        t, _, _, kind, i, aux = heapq.heappop(heap)
+        if kind == Ev.BATTLE_END:
+            break
+        if kind == Ev.BATTLE_START:
+            for it in items:
+                for e in it.by_trigger.get("battle_start", ()):
+                    apply(e, it.idx, t)
+            hp_ref = hp
+            for it in items:
+                if it.cooldown_ms is not None and it.damage > 0:
+                    push(round(cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
+                if it.skill_cooldown_ms is not None:
+                    push(round(it.skill_cooldown_ms * m.first_skill_fraction), Ev.SKILL_CAST, it.idx)
+                for k, e in enumerate(it.by_trigger.get("every", ())):
+                    push(e.period_ms, Ev.PERIODIC, it.idx, k)
+            if m.burn_tick_ms:
+                push(m.burn_tick_ms, Ev.STATUS_TICK)
+        elif kind == Ev.STATUS_TICK:
+            do_activate(tick_src, t)
+            push(t + m.burn_tick_ms, Ev.STATUS_TICK)  # type: ignore[operator]
+        elif kind == Ev.PERIODIC:
+            e = items[i].by_trigger["every"][aux]
+            apply(e, i, t)
+            push(t + e.period_ms, Ev.PERIODIC, i, aux)
+        elif kind == Ev.SKILL_CAST:
+            it = items[i]
+            skill_casts[i] += 1
+            hit, crit, dmg = resolve_hit(it.skill_damage or 0.0, it.accuracy if m.skill_uses_accuracy else 1.0,
+                                         it.crit_chance, m.crit_multiplier, m.direct_multiplier, rolls,
+                                         it.uid + ":skill", m.skill_can_crit)
+            log(t, f"{it.uid} skill: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
+            if hit:
+                hurt(i, dmg)
+                for e in it.by_trigger.get("on_skill_hit", ()):
+                    apply(e, i, t)
+            push(t + it.skill_cooldown_ms, Ev.SKILL_CAST, i)  # type: ignore[operator]
+        elif kind == Ev.BASIC_ATTACK:
+            it = items[i]
+            for e in it.by_trigger.get("on_attack", ()):
+                if e.action == "activate_spell" and c.spells and m.spell_rule != "none":
+                    if m.spell_rule == "all":
+                        for s in c.spells:
+                            strike(s, t)
+                    else:                           # round_robin
+                        strike(c.spells[spell_ptr % len(c.spells)], t)
+                        spell_ptr += 1
+            strike(i, t)
+            push(t + cooldown(i, it.cooldown_ms), Ev.BASIC_ATTACK, i)  # type: ignore[arg-type]
+        if enemy_hp is not None and enemy_hp <= 0:
+            end_ms, ended_by = t, "enemy_dead"
+            log(t, "enemy dead")
+            break
+    return Result(c.name, duration_ms, end_ms, ended_by, tuple(it.uid for it in items), direct, attacks, hits,
+                  crits, skill_casts, burn, m.burn_damage_per_stack is not None, enemy_hp, hp, block)
