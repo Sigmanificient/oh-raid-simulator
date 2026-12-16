@@ -13,9 +13,7 @@ class Mechanics:
     end_inclusive: bool = False
     skill_uses_accuracy: bool = True
     skill_can_crit: bool = True
-    apply_haste: bool = False
-    haste_model: str = "divide"             # "divide": cd/(1+h), "reduce": cd*(1-h)
-    weapon_hit_scope: str = "adjacent"      # "all" | "adjacent": which weapons an "On Weapon Hit" item reacts to
+    weapon_hit_scope: str = "linked"        # "all" | "linked": which weapons an item's weapon effects act on
     spells_count_as_weapon_hits: bool = False
     spell_rule: str = "none"                # "none" | "all" | "round_robin"
     debuff_inflict_multiplier: float | None = None  # on "inflict N debuffs" effects. None: 1 + the profile's Burn Inflict Increase
@@ -40,9 +38,7 @@ STATUS: dict[str, str] = {
     "end_inclusive": "unknown",
     "skill_uses_accuracy": "unknown",
     "skill_can_crit": "unknown",
-    "apply_haste": "inferred (bag tooltips include the gloves' weapon haste: 2 s on the gear screen, 1.7-1.8 s in the bag). Other haste comes from the profile's haste_curve",
-    "haste_model": "unknown",
-    "weapon_hit_scope": "inferred adjacent (gloves activate 1.0-1.5 times/s, matching their 2-3 neighbours, not all 7 weapons; the gloves with one more neighbour activate more in all four rounds)",
+    "weapon_hit_scope": "inferred linked (the item's slots: rings two cells from the gloves show their +10% haste in the bag tooltip, the sword above them does not; gloves activate 1.0-1.5 times/s, not 2.3)",
     "spells_count_as_weapon_hits": "unknown",
     "spell_rule": "unknown (spells are not cast until a rule is chosen)",
     "debuff_inflict_multiplier": "inferred (gloves float +3 = 2 x 1.5; rings and Primal Flame float their unmultiplied 4.5 and 1.5 as +4/+5 and +1/+2)",

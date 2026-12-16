@@ -26,7 +26,7 @@ class CItem:
 class Compiled:
     name: str
     items: tuple[CItem, ...]
-    neighbors: tuple[frozenset[int], ...] | None   # None when placements are unknown
+    neighbors: tuple[frozenset[int], ...] | None   # per item: items in its slots, or touching it if it has none. None: no placements
     spells: tuple[int, ...]
     mech: Mechanics
     player_hp: float | None                # max HP
@@ -66,9 +66,23 @@ def _neighbors(profile: Profile) -> tuple[frozenset[int], ...] | None:
         return None
     out = []
     for i, a in enumerate(cs):
-        ring = {(x + dx, y + dy) for x, y in a for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}  # 4-adjacency
-        out.append(frozenset(j for j, b in enumerate(cs) if j != i and ring & b))
+        reach = profile.items[i].slots
+        if reach is None:       # no slots of its own: the four cells around each of its cells
+            reach = {(x + dx, y + dy) for x, y in a for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+        out.append(frozenset(j for j, b in enumerate(cs) if j != i and reach & b))
     return tuple(out)
+
+
+def bag_view_cooldowns(c: "Compiled") -> list[int | None]:
+    """Cooldown each item's tooltip shows in the bag: base / (1 + Weapon Haste from the items linked to it)."""
+    haste = [0.0] * len(c.items)
+    for it in c.items:
+        for e in it.by_trigger.get("battle_start", ()):
+            if e.action == "weapon_haste":
+                for other in c.items:
+                    if other.is_weapon and (c.neighbors is None or c.mech.weapon_hit_scope == "all" or other.idx in c.neighbors[it.idx]):
+                        haste[other.idx] += e.amount
+    return [None if it.cooldown_ms is None else round(it.cooldown_ms / (1.0 + haste[it.idx])) for it in c.items]
 
 
 def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
@@ -85,8 +99,8 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     warnings: list[str] = []
     if neighbors is None:
         warnings.append("bag placements unknown: positional effects cannot be evaluated")
-        if mech.weapon_hit_scope == "adjacent":
-            warnings.append("no placements, so 'On Weapon Hit' items react to every weapon instead of adjacent ones")
+        if mech.weapon_hit_scope == "linked":
+            warnings.append("no bag drawing, so items with weapon effects act on every weapon instead of the linked ones")
             mech = replace(mech, weapon_hit_scope="all")
     items: list[CItem] = []
     for i, p in enumerate(profile.items):

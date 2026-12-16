@@ -13,12 +13,16 @@ all_dmg = 14.89
 burn_dmg = 14.55
 item_haste = 9.91
 
+[stats]
+atk = 1.73e6            # not from a stat sheet: read back from the Garnet Ring tooltip (1.73M = 1.0 x ATK)
+crit_rate = 0.35
+
 [items]
-PF = { ref = "primal_flame", grade = "legendary+2", damage = 2.08e6, cooldown = 1.7, accuracy = 0.85, crit = 0.35, skill = { damage = 5.20e6, cooldown = 8.0 } }
-ST = { ref = "training_staff", damage = 868.2e3, cooldown = 3.3, accuracy = 0.85, crit = 0.35 }
-FB = { ref = "fireball", damage = 6.59e6, accuracy = 0.75, crit = 0.35 }
-BO = { ref = "fire_bolt", damage = 3.82e6, accuracy = 0.80, crit = 0.35 }
+PF = { ref = "primal_flame", grade = "legendary+2" }
+ST = "training_staff"
+FB = "fireball"
+BO = "fire_bolt"
 G1 = { ref = "gloves_of_plague", grade = "legendary+2" }
 G2 = { ref = "gloves_of_plague", grade = "legendary+2" }    # known only from a result-screen icon, grade assumed
-GR = { ref = "garnet_ring", grade = "legendary+3", damage = 1.73e6, cooldown = 5.5, accuracy = 0.85, crit = 0.35 }
-AR = { ref = "archmages_ring", grade = "epic+2", damage = 1.73e6, cooldown = 4.1, accuracy = 0.85, crit = 0.35 }
+GR = { ref = "garnet_ring", grade = "legendary+3" }
+AR = { ref = "archmages_ring", grade = "epic+2" }

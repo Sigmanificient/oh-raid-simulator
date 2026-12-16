@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import evaluate, report
 from .combat import simulate
-from .compile import compile_profile
+from .compile import bag_view_cooldowns, compile_profile
 from .damage import SeededRolls
 from .data import load_hp_curve, load_profile
 from .mechanics import Mechanics
@@ -57,6 +57,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{profile.name}: ok, {len(c.items)} items, supply "
               f"{sum(p.item.supply or 0 for p in profile.items)}/{profile.supply}, "
               f"cooldown speed {' -> '.join(f'{v:.2f}x from {t / 1000:g}s' for t, v in c.haste_curve)}")
+        print("computed bag tooltips, compare with the game:")
+        for it, cd in zip(c.items, bag_view_cooldowns(c)):
+            if it.damage:
+                print(f"  {it.uid}  {report.human(it.damage):>8}  {'-' if cd is None else f'{cd / 1000:.1f}s':>5}  "
+                      f"{it.accuracy:.0%}  {it.crit_chance:.0%}"
+                      + (f"   skill {report.human(it.skill_damage)} / {it.skill_cooldown_ms / 1000:g}s" if it.skill_damage else ""))
         print(report.caveats(c))
         return 0
     ms = round(a.duration * 1000)

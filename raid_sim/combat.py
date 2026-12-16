@@ -114,10 +114,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         return h is not None and c.player_hp is not None and h < 0.5 * c.player_hp
 
     def cooldown(i: int, base: int) -> int:
-        if not m.apply_haste or haste[i] == 0.0:
-            return base
-        v = base / (1.0 + haste[i]) if m.haste_model == "divide" else base * (1.0 - haste[i])
-        return max(1, round(v))
+        # Weapon Haste divides the cooldown, as the bag tooltips show (2 s -> 1.7 s with two gloves).
+        return base if haste[i] == 0.0 else max(1, round(base / (1.0 + haste[i])))
 
     segs = c.haste_curve or ((0, 1.0),)
 

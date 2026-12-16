@@ -9,7 +9,7 @@ import tomllib
 
 from raid_sim import evaluate, status
 from raid_sim.combat import simulate
-from raid_sim.compile import compile_profile, validate_bag, with_mechanics
+from raid_sim.compile import bag_view_cooldowns, compile_profile, validate_bag, with_mechanics
 from raid_sim.damage import ScriptedRolls, SeededRolls, expected_hit
 from raid_sim.data import Hero, load_game, load_hp_curve, load_profile, parse_profile
 
@@ -36,7 +36,7 @@ ALWAYS = ScriptedRolls((), default=True)
 
 class Bag(unittest.TestCase):
     def test_grid_errors_and_supply(self) -> None:
-        club = {"ref": "club"}
+        club = {"ref": "club", **atk()}
         outside = profile({"C1": club}, bag=".. .. ..\nC1 .. ..\nC1 .. ..")              # third row is not in the backpack
         self.assertTrue(any("outside the bag" in e for e in validate_bag(outside)))
         for bad in ("C1 C1 C1", "C1 .. ..\n.. C1 ..", "C1 X .."):                         # wrong shape, not contiguous, bad token
@@ -52,10 +52,12 @@ class Bag(unittest.TestCase):
             profile([], hero={"ref": "tiny", "stars": 2})                                 # supply at 2 stars unknown
 
     def test_rotation_and_adjacency(self) -> None:
-        p = profile({"C1": {"ref": "club"}, "GL": {"ref": "gloves_of_plague", "grade": "epic"},
+        p = profile({"C1": {"ref": "club", **atk()}, "GL": {"ref": "gloves_of_plague", "grade": "epic"},
                      "RG": {"ref": "garnet_ring", "grade": "epic", **atk()}}, bag="C1 C1 ..\nGL .. RG")   # club lying down
         self.assertEqual(validate_bag(p), [])
-        self.assertEqual(compile_profile(p).neighbors[1], frozenset({0}))     # gloves touch the club only
+        links = compile_profile(p).neighbors
+        self.assertEqual(links[1], frozenset({2}))      # epic gloves reach two cells sideways: the ring, not the club above
+        self.assertEqual(links[0], frozenset({1}))      # an item without slots is linked to what touches it
 
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.oh")
@@ -121,9 +123,9 @@ class Timing(unittest.TestCase):
 
     def test_haste(self) -> None:
         p = profile({"C1": {"ref": "club", **atk(cd=2.2)}, "GL": {"ref": "gloves_of_plague", "grade": "epic"}}, bag="C1 GL ..\nC1 .. ..")
-        c = with_mechanics(compile_profile(p), apply_haste=True)
-        self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 7)                       # 2200/1.1 = 2000
-        self.assertEqual(simulate(with_mechanics(c, apply_haste=False), 15_000, ALWAYS).attacks[0], 6)
+        c = compile_profile(p)
+        self.assertEqual(bag_view_cooldowns(c)[0], 2000)                                  # 2200 / 1.1, as the tooltip shows
+        self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 7)
 
 
 class Rolls(unittest.TestCase):
@@ -181,29 +183,31 @@ class Burn(unittest.TestCase):
         self.assertEqual(r.burn.activations[-1], 2)                                      # 5 s and 10 s
 
     def test_reactions_do_not_recurse(self) -> None:
-        p = profile([{"ref": "primal_flame", "grade": "legendary", **atk()}, {"ref": "primal_flame", "grade": "legendary", **atk()}])
+        pf = {"ref": "primal_flame", "grade": "legendary", **atk(), "skill": {"damage": 0, "cooldown": 99.0}}
+        p = profile([pf, pf])
         r = simulate(with_mechanics(compile_profile(p), burn_reaction_includes_self=True, burn_proc_chance=0.0), 15_000, ALWAYS)
         self.assertEqual(sum(r.burn.inflicted), 14 * 1.5 * 3)                            # each hit: own + 2 reactions
 
     def test_gloves_proc_scope(self) -> None:
         items = {"C1": {"ref": "club", **atk()}, "RG": {"ref": "garnet_ring", "grade": "legendary", **atk(cd=3.0)},
-                 "GL": {"ref": "gloves_of_plague", "grade": "legendary"}}
-        c = with_mechanics(compile_profile(profile(items, bag="C1 .. RG\nC1 .. GL")), burn_proc_chance=0.0)
-        self.assertEqual(simulate(c, 15_000, ALWAYS).burn.inflicted[2], 2.0 * 4)         # 4 ring hits; the club is not adjacent
-        # club hits before any burn exists do nothing; ring hits at 3,6,9,12 s inflict 4.5 then gloves add 2
+                 "GL": {"ref": "gloves_of_plague", "grade": "rare"}}
+        c = with_mechanics(compile_profile(profile(items, bag="C1 RG GL\nC1 .. ..")), burn_proc_chance=0.0)
+        # the linked ring runs 10% faster (3 s -> 2.73 s): 5 hits, each +4.5 then the gloves add 2. Rare gloves do not reach the club.
+        self.assertEqual(simulate(c, 15_000, ALWAYS).burn.inflicted[2], 2.0 * 5)
+        # with every weapon in scope the club is hasted too (1.82 s): 7 of its 8 hits land after the first burn
         every = simulate(with_mechanics(c, weapon_hit_scope="all"), 15_000, ALWAYS)
-        self.assertEqual(every.burn.inflicted[2], 2.0 * (4 + 6))                         # + club hits at 4..14 s
+        self.assertEqual(every.burn.inflicted[2], 2.0 * (5 + 7))
         # without placements the scope falls back to every weapon
         loose = compile_profile(profile(items))
         self.assertEqual(loose.mech.weapon_hit_scope, "all")
 
     def test_gloves_infliction_can_proc_burn(self) -> None:
         p = profile({"RG": {"ref": "garnet_ring", "grade": "epic", **atk(cd=3.0)},
-                     "GL": {"ref": "gloves_of_plague", "grade": "epic"}}, bag="RG .. ..\nGL .. ..")
+                     "GL": {"ref": "gloves_of_plague", "grade": "epic"}}, bag="RG GL ..\n.. .. ..")
         c = with_mechanics(compile_profile(p), burn_damage_per_stack=1.0)
         r = simulate(c, 15_000, ALWAYS)
-        # each ring hit: +4.5, gloves +2 and their own proc on the new total, then the ring's proc
-        self.assertEqual(r.burn.damage[1], sum(6.5 * k for k in range(1, 5)))
+        # each of the 5 ring hits (2.73 s apart): +4.5, gloves +2 and their own proc on the new total, then the ring's proc
+        self.assertEqual(r.burn.damage[1], sum(6.5 * k for k in range(1, 6)))
         self.assertEqual(sum(simulate(with_mechanics(c, debuff_infliction_procs_burn=False), 15_000, ALWAYS).burn.damage[1:]), 0.0)
 
     def test_enemy_hp_condition(self) -> None:
@@ -273,6 +277,32 @@ class Burn(unittest.TestCase):
         for _, stacks, shown, player_hp, _, enemy_half in obs["readings"]:
             bonus = sigma.burn_dmg + fx["start_burn_dmg"] + blessing * (player_hp < sigma.hp / 2) + fx["enemy_hp50_burn"] * enemy_half
             self.assertAlmostEqual(status.hit_damage(stacks, base, bonus) / shown, 1.0, delta=1e-3)
+
+
+class Tooltips(unittest.TestCase):
+    def test_computed_tooltips_match_the_game(self) -> None:
+        """Regression against the game: damage, cooldown, accuracy and crit of every item in Sigma's bag."""
+        with open(ROOT / "observations" / "2026-12-16-sigma-bag-tooltips.toml", "rb") as f:
+            obs = tomllib.load(f)
+        c = compile_profile(load_profile(ROOT / "profiles" / "sigma.oh"))
+        shown = dict(zip((it.uid for it in c.items), bag_view_cooldowns(c)))
+        by = {it.uid: it for it in c.items}
+        for code, (dmg, cd, acc, crit) in obs["tooltips"].items():
+            self.assertAlmostEqual(by[code].damage / dmg, 1.0, delta=3e-3, msg=code)     # ATK is known to 3 digits
+            self.assertEqual(round(shown[code] / 1000, 1), cd, msg=code)
+            self.assertEqual((by[code].accuracy, by[code].crit_chance), (acc, crit), msg=code)
+        for code, (dmg, cd) in obs["skills"].items():
+            self.assertAlmostEqual(by[code].skill_damage / dmg, 1.0, delta=3e-3)
+            self.assertEqual(by[code].skill_cooldown_ms, cd * 1000)
+
+    def test_overrides_and_missing_atk(self) -> None:
+        c = compile_profile(profile([{"ref": "club", "damage": 7.0, "cooldown": 1.0}], stats={"crit_rate": 0.2}))
+        self.assertEqual((c.items[0].damage, c.items[0].cooldown_ms, c.items[0].accuracy, c.items[0].crit_chance), (7.0, 1000, 0.80, 0.2))
+        with self.assertRaises(ValueError):
+            profile(["club"])                                                             # no ATK to compute from
+        ring = compile_profile(profile([{"ref": "garnet_ring", "grade": "mythic"}, {"ref": "garnet_ring", "grade": "legendary"}],
+                                       stats={"atk": 100.0, "attack_dmg_increase": 0.5}))
+        self.assertEqual([(i.damage, i.cooldown_ms) for i in ring.items], [(150.0, 4500), (150.0, 6000)])   # mythic: -1.5 s
 
 
 class Fight(unittest.TestCase):

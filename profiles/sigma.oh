@@ -42,20 +42,22 @@ item_haste = 13.63
 [stats]                                 # copied from the Stat Details screen
 hp = 24.42e6
 atk = 3.19e6
+crit_rate = 0.40
+attack_dmg_increase = 0.03
 item_haste = 0.13
 burn_dmg_increase = 0.38
 burn_inflict_increase = 0.50
 
-# damage / cooldown (s) / accuracy / crit: the item's tooltip in the bag view.
-# Which of G1 / G2 is the legendary one is inferred from the result screens.
+# What each code in the bag is. Gear needs its grade; which of G1 / G2 is the legendary one
+# is inferred from the result screens.
 [items]
 IS = { ref = "infernal_shield", grade = "epic+2", level = 42 }
-AS = { ref = "assault_spear", damage = 6.91e6, cooldown = 2.1, accuracy = 0.80, crit = 0.40 }
-CL = { ref = "club", damage = 4.93e6, cooldown = 2.0, accuracy = 0.80, crit = 0.40 }
-LS = { ref = "longsword", damage = 5.26e6, cooldown = 1.6, accuracy = 0.85, crit = 0.40 }
-TS = { ref = "training_sword", damage = 3.29e6, cooldown = 1.8, accuracy = 0.85, crit = 0.40 }
+AS = "assault_spear"
+CL = "club"
+LS = "longsword"
+TS = "training_sword"
 G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 42 }
 G2 = { ref = "gloves_of_plague", grade = "epic+2", level = 42 }
-PF = { ref = "primal_flame", grade = "legendary+3", level = 90, damage = 3.95e6, cooldown = 1.7, accuracy = 0.85, crit = 0.40, skill = { damage = 9.87e6, cooldown = 8.0 } }
-GR = { ref = "garnet_ring", grade = "mythic", level = 44, damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 }
-AR = { ref = "archmages_ring", grade = "legendary+2", level = 44, damage = 3.29e6, cooldown = 4.1, accuracy = 0.85, crit = 0.40 }
+PF = { ref = "primal_flame", grade = "legendary+3", level = 90 }
+GR = { ref = "garnet_ring", grade = "mythic", level = 44 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 44 }

@@ -19,7 +19,7 @@ TRIGGERS = frozenset({
 })
 ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
-    "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "unsupported",
+    "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "cooldown_add", "unsupported",
 })
 CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
@@ -48,7 +48,11 @@ class ItemDef:
     supply: int | None = None                           # None = not seen yet
     shape: tuple[tuple[int, int], ...] | None = None    # None = not seen yet
     effects: tuple[Effect, ...] = ()
-    skill: str = ""
+    damage: float | None = None                         # multiple of ATK
+    cooldown: float | None = None                       # seconds before haste; None = no own cooldown
+    accuracy: float | None = None
+    skill: tuple[str, float, float] | None = None       # (name, damage as a multiple of ATK, cooldown s)
+    slots: tuple[tuple[str, tuple[tuple[int, int], ...]], ...] = ()   # (min grade or "", linked cells)
 
 
 @dataclass(frozen=True)
@@ -87,6 +91,7 @@ class Placed:
     uid: str                                    # the profile's two-letter code
     item: ItemDef
     cells: frozenset[tuple[int, int]] | None    # None: not drawn on the bag grid
+    slots: frozenset[tuple[int, int]] | None    # absolute linked cells; None: the item has no slots
     attack: Attack | None
     skill_damage: float | None
     skill_cooldown_ms: int | None
@@ -101,6 +106,7 @@ class Profile:
     items: tuple[Placed, ...]
     hp: float | None = None                 # max HP
     atk: float | None = None
+    crit_rate: float = 0.0
     item_haste: float = 0.0
     burn_dmg: float = 0.0                   # Burn DMG Increase
     burn_inflict: float = 0.0               # Burn Inflict Increase
@@ -145,7 +151,9 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
         _check(raw, {f.name for f in fields(ItemDef)} - {"id"}, where)
         d = ItemDef(
             id=iid, name=raw["name"], category=raw["category"], tags=tuple(raw.get("tags", ())),
-            supply=raw.get("supply"), skill=raw.get("skill", ""),
+            supply=raw.get("supply"), damage=raw.get("damage"), cooldown=raw.get("cooldown"), accuracy=raw.get("accuracy"),
+            skill=(raw["skill"]["name"], raw["skill"]["damage"], raw["skill"]["cooldown"]) if "skill" in raw else None,
+            slots=tuple((sl.get("grade", ""), tuple((int(a), int(b)) for a, b in sl["cells"])) for sl in raw.get("slots", ())),
             shape=tuple((int(a), int(b)) for a, b in raw["shape"]) if "shape" in raw else None,
             effects=tuple(_effect(e, f"{where}:{e.get('id')}") for e in raw.get("effects", ())),
         )
@@ -188,7 +196,7 @@ def _prob(v: float, where: str) -> float:
 
 _ENTRY = {"ref", "grade", "level", "damage", "cooldown", "accuracy", "crit", "skill"}
 _TOP = {"name", "hero", "aura", "artifact", "artifacts", "pets", "blessings", "stats", "backpack", "bag", "items"}
-_STATS = {"hp", "atk", "item_haste", "burn_dmg_increase", "burn_inflict_increase"}
+_STATS = {"hp", "atk", "crit_rate", "attack_dmg_increase", "item_haste", "burn_dmg_increase", "burn_inflict_increase"}
 
 
 def parse_grid(text: str, where: str) -> dict[str, frozenset[tuple[int, int]]]:
@@ -249,8 +257,11 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         raise ValueError(f"{where}: bag uses code(s) {sorted(set(grid) - set(raw['items']))} missing from [items]")
 
     placed: list[Placed] = []
+    scale = stats["atk"] * (1.0 + stats.get("attack_dmg_increase", 0.0)) if "atk" in stats else None
     for code, e in raw["items"].items():
         w = f"{where}:{code}"
+        if isinstance(e, str):
+            e = {"ref": e}
         d = game.items[_ref(e, game.items, "item", w)]
         _check(e, _ENTRY, w)
         cells = grid.get(code)
@@ -268,18 +279,34 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         if artifact and artifact.target == d.id:
             add = dict(artifact.add)
             effects = tuple(replace(x, amount=x.amount + add.get(x.id, 0.0)) for x in effects)
+
+        def dmg(mult: float) -> float:
+            if scale is None:
+                raise ValueError(f"{w}: computing {d.id}'s damage needs stats.atk (or give the entry a damage)")
+            return mult * scale
+
+        # Tooltip values are computed from the game data; an entry may override any of them.
         attack = None
-        if "damage" in e:
-            cd = e.get("cooldown")
+        if "damage" in e or d.damage is not None:
+            cd = e.get("cooldown", d.cooldown)
+            if cd is not None and "cooldown" not in e:
+                cd += sum(x.amount for x in effects if x.action == "cooldown_add")
             if cd is not None and cd <= 0:
                 raise ValueError(f"{w}: cooldown must be > 0")
-            attack = Attack(float(e["damage"]), None if cd is None else round(cd * 1000),
-                            _prob(e["accuracy"], w), _prob(e["crit"], w))
-        sk = e.get("skill")
-        placed.append(Placed(code, d, cells, attack, float(sk["damage"]) if sk else None,
+            acc = e.get("accuracy", d.accuracy)
+            if acc is None:
+                raise ValueError(f"{w}: {d.id} has no accuracy in the game data, give the entry one")
+            attack = Attack(float(e["damage"]) if "damage" in e else dmg(d.damage), None if cd is None else round(cd * 1000),
+                            _prob(acc, w), _prob(e.get("crit", stats.get("crit_rate", 0.0)), w))
+        sk = e.get("skill") or ({"damage": dmg(d.skill[1]), "cooldown": d.skill[2]} if d.skill else None)
+        slots = None
+        if d.slots and cells is not None:
+            (ox, oy), = cells if len(cells) == 1 else (min(cells),)
+            slots = frozenset((ox + dx, oy + dy) for g, cs in d.slots if not g or GRADES.index(g) <= rank for dx, dy in cs)
+        placed.append(Placed(code, d, cells, slots, attack, float(sk["damage"]) if sk else None,
                              round(sk["cooldown"] * 1000) if sk else None, effects))
     return Profile(raw["name"], mask, supply, tuple(placed), stats.get("hp"), stats.get("atk"),
-                   stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0),
+                   stats.get("crit_rate", 0.0), stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0),
                    stats.get("burn_inflict_increase", 0.0), tuple(passives), hp_curve, tuple(unapplied))
 
 
