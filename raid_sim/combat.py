@@ -146,7 +146,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         if reactive:
             return
         for j, e in reactors:
-            if j != src or m.burn_reaction_includes_self:
+            # "On <> Item Inflicting Burn": only the items in the reactor's slots count.
+            if (j != src or m.burn_reaction_includes_self) and (j == src or in_scope(j, src)):
                 do_inflict(j, e.amount, t, reactive=True)
 
     def do_activate(src: int, t: int) -> None:

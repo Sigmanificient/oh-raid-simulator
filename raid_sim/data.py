@@ -194,7 +194,7 @@ def _prob(v: float, where: str) -> float:
     return float(v)
 
 
-_ENTRY = {"ref", "grade", "level", "damage", "cooldown", "accuracy", "crit", "skill"}
+_ENTRY = {"ref", "grade", "level", "rot", "damage", "cooldown", "accuracy", "crit", "skill"}
 _TOP = {"name", "hero", "aura", "artifact", "artifacts", "pets", "blessings", "stats", "backpack", "bag", "items"}
 _STATS = {"hp", "atk", "crit_rate", "attack_dmg_increase", "item_haste", "burn_dmg_increase", "burn_inflict_increase"}
 
@@ -211,17 +211,28 @@ def parse_grid(text: str, where: str) -> dict[str, frozenset[tuple[int, int]]]:
     return {k: frozenset(v) for k, v in out.items()}
 
 
-def _fits(cells: frozenset[tuple[int, int]], shape: tuple[tuple[int, int], ...]) -> bool:
-    """True if the drawn cells are the item's shape in one of its four rotations."""
-    def norm(cs: Any) -> frozenset[tuple[int, int]]:
-        mx, my = min(x for x, _ in cs), min(y for _, y in cs)
-        return frozenset((x - mx, y - my) for x, y in cs)
-    rot = list(shape)
-    for _ in range(4):
-        if norm(rot) == norm(cells):
-            return True
-        rot = [(-y, x) for x, y in rot]
-    return False
+def _turn(cells: Any, rot: int) -> list[tuple[int, int]]:
+    """Rotate cells clockwise as seen on screen (y grows downwards) by rot degrees."""
+    out = list(cells)
+    for _ in range(rot // 90 % 4):
+        out = [(-y, x) for x, y in out]
+    return out
+
+
+def _orient(drawn: frozenset[tuple[int, int]], shape: tuple[tuple[int, int], ...], slots: list[tuple[int, int]],
+            rots: tuple[int, ...]) -> frozenset[tuple[int, int]] | None:
+    """Absolute slot cells for the first rotation under which the shape covers exactly the drawn cells.
+
+    The drawing fixes where an item is, not which way it faces: a straight item fits at 0 and 180,
+    a single cell at every rotation. The first fitting rotation of `rots` wins.
+    """
+    cx, cy = min(x for x, _ in drawn), min(y for _, y in drawn)
+    for rot in rots:
+        turned = _turn(shape, rot)
+        ox, oy = cx - min(x for x, _ in turned), cy - min(y for _, y in turned)
+        if frozenset((x + ox, y + oy) for x, y in turned) == drawn:
+            return frozenset((x + ox, y + oy) for x, y in _turn(slots, rot))
+    return None
 
 
 def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Profile:
@@ -265,8 +276,6 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         d = game.items[_ref(e, game.items, "item", w)]
         _check(e, _ENTRY, w)
         cells = grid.get(code)
-        if cells is not None and d.shape is not None and not _fits(cells, d.shape):
-            raise ValueError(f"{w}: the cells drawn for {d.id} do not match its shape ({len(d.shape)} cells)")
         rank = -1
         if "grade" in e:
             base = e["grade"].split("+")[0]
@@ -300,9 +309,15 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
                             _prob(acc, w), _prob(e.get("crit", stats.get("crit_rate", 0.0)), w))
         sk = e.get("skill") or ({"damage": dmg(d.skill[1]), "cooldown": d.skill[2]} if d.skill else None)
         slots = None
-        if d.slots and cells is not None:
-            (ox, oy), = cells if len(cells) == 1 else (min(cells),)
-            slots = frozenset((ox + dx, oy + dy) for g, cs in d.slots if not g or GRADES.index(g) <= rank for dx, dy in cs)
+        if cells is not None and d.shape is not None:
+            if e.get("rot", 0) % 90:
+                raise ValueError(f"{w}: rot must be a multiple of 90")
+            rel = [c for g, cs in d.slots if not g or GRADES.index(g) <= rank for c in cs]
+            found = _orient(cells, d.shape, rel, (e["rot"],) if "rot" in e else (0, 90, 180, 270))
+            if found is None:
+                raise ValueError(f"{w}: the cells drawn for {d.id} do not match its shape"
+                                 + (f" turned by {e['rot']}" if "rot" in e else f" ({len(d.shape)} cells)"))
+            slots = found if d.slots else None
         placed.append(Placed(code, d, cells, slots, attack, float(sk["damage"]) if sk else None,
                              round(sk["cooldown"] * 1000) if sk else None, effects))
     return Profile(raw["name"], mask, supply, tuple(placed), stats.get("hp"), stats.get("atk"),

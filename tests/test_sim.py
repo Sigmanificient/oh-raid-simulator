@@ -59,11 +59,34 @@ class Bag(unittest.TestCase):
         self.assertEqual(links[1], frozenset({2}))      # epic gloves reach two cells sideways: the ring, not the club above
         self.assertEqual(links[0], frozenset({1}))      # an item without slots is linked to what touches it
 
+    def test_items_are_directional(self) -> None:
+        def links(**gloves: object) -> frozenset[int]:
+            items = {"RG": {"ref": "garnet_ring", "grade": "epic", **atk()}, "GL": {"ref": "gloves_of_plague", "grade": "rare", **gloves},
+                     "AR": {"ref": "archmages_ring", "grade": "rare", **atk()}}
+            return compile_profile(profile(items, bag="RG .. ..\nGL AR ..")).neighbors[1]
+        self.assertEqual(links(), frozenset({2}))               # upright: slots left and right -> the ring beside
+        self.assertEqual(links(rot=90), frozenset({0}))         # turned: slots above and below -> the ring above
+        # a straight item fits the same cells at 0 and 180; its slots flip with it
+        flame = {"ref": "primal_flame", "grade": "legendary", **atk(), "skill": {"damage": 0, "cooldown": 9.0}}
+        def tip(**pf: object) -> frozenset[tuple[int, int]]:
+            g = replace(GAME, backpacks={**GAME.backpacks, "grid": ("###", "###", "###", "###", "###")})
+            raw = {"name": "t", "backpack": "grid", "bag": ".. .. ..\n.. PF ..\n.. PF ..\n.. PF ..\n.. .. ..", "items": {"PF": {**flame, **pf}}}
+            return parse_profile(raw, g).items[0].slots
+        self.assertIn((1, 0), tip())                            # slot above the tip
+        self.assertIn((1, 4), tip(rot=180))                     # upside down: below
+        self.assertNotIn((1, 0), tip(rot=180))
+        with self.assertRaises(ValueError):
+            tip(rot=90)                                         # drawn upright, cannot be lying down
+
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.oh")
         self.assertEqual(validate_bag(s), [])
         self.assertEqual((sum(p.item.supply or 0 for p in s.items), s.supply), (11, 11))                # 11 from Darkan at 1 star
         self.assertEqual({p.uid: len(p.cells) for p in s.items}["AS"], 4)
+        c = compile_profile(s)
+        linked = lambda code: {c.items[j].uid for j in c.neighbors[[i.uid for i in c.items].index(code)]}
+        self.assertEqual(linked("G1"), {"AS", "LS", "PF", "GR"})                              # as highlighted in game
+        self.assertEqual(linked("PF"), {"G1", "G2", "GR", "AR"})
         self.assertEqual(sum(u.startswith("artifact ") for u in s.unapplied), 7)
         self.assertEqual(s.hp_curve[0], (0, 12.21e6))
         self.assertEqual(compile_profile(s).scripted_player_hp, s.hp_curve)                    # used without --fight
@@ -71,8 +94,8 @@ class Bag(unittest.TestCase):
 
     def test_grade_gates_effects_and_artifact_adds(self) -> None:
         by = {p.uid: {e.id: e for e in p.effects} for p in load_profile(ROOT / "profiles" / "sigma.oh").items}
-        self.assertIn("enemy_hp50_burn", by["G1"])                            # legendary+2
-        self.assertNotIn("enemy_hp50_burn", by["G2"])                         # epic+2
+        self.assertNotIn("enemy_hp50_burn", by["G1"])                         # epic+2
+        self.assertIn("enemy_hp50_burn", by["G2"])                            # legendary+2
         self.assertNotIn("burn_crit_double", by["PF"])                        # mythic only
         self.assertEqual(by["PF"]["basic_burn"].amount, 4.5)                  # 1.5 + Flameheart 3
         with self.assertRaises(ValueError):

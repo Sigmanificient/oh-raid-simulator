@@ -7,7 +7,8 @@ artifact = "flameheart"                 # equipped
 backpack = "warrior_backpack"
 
 # The bag as it looks in game: one two-letter code per cell, ".." for empty.
-# Codes are free, each one is described under [items].
+# Codes are free, each one is described under [items]. The drawing gives position; an item
+# that is turned in game gets `rot` in its entry (degrees clockwise: 90, 180 or 270).
 bag = """
 .. .. .. .. .. .. .. ..
 .. .. .. CL TS .. .. ..
@@ -48,16 +49,15 @@ item_haste = 0.13
 burn_dmg_increase = 0.38
 burn_inflict_increase = 0.50
 
-# What each code in the bag is. Gear needs its grade; which of G1 / G2 is the legendary one
-# is inferred from the result screens.
+# What each code in the bag is. Gear needs its grade.
 [items]
 IS = { ref = "infernal_shield", grade = "epic+2", level = 42 }
 AS = "assault_spear"
 CL = "club"
 LS = "longsword"
 TS = "training_sword"
-G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 42 }
-G2 = { ref = "gloves_of_plague", grade = "epic+2", level = 42 }
+G1 = { ref = "gloves_of_plague", grade = "epic+2", level = 42 }
+G2 = { ref = "gloves_of_plague", grade = "legendary+2", level = 42 }
 PF = { ref = "primal_flame", grade = "legendary+3", level = 90 }
 GR = { ref = "garnet_ring", grade = "mythic", level = 44 }
 AR = { ref = "archmages_ring", grade = "legendary+2", level = 44 }

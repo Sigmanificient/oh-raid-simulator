@@ -2,8 +2,9 @@
 # damage: multiple of ATK (the tooltip shows ATK x (1 + Attack DMG Increase) x this).
 # cooldown: seconds, before any haste. accuracy: as shown. Crit comes from the player's Crit Rate.
 # shape: occupied cells at rot 0, [dx, dy] from the top-left cell. Omitted = not seen yet.
-# slots: cells this item is linked to (the diamonds on its icon), [dx, dy] from the item; `grade`
-#   adds slots from that gear grade on. "On Weapon Hit" and Weapon Haste act on the linked weapons.
+# slots: cells this item is linked to (the diamonds shown when it is selected), [dx, dy] from its
+#   top-left cell at rot 0; `grade` adds slots from that gear grade on. They turn with the item.
+#   Effects worded "On <> Weapon/Item ..." act on the linked items only.
 # supply: omitted = not seen yet.
 # effects: `grade` is the lowest gear grade at which the effect is active (omitted = always).
 #   Stat-only grade effects (ATK +10% and the like) are left out: they are already in the stat sheet.
@@ -19,6 +20,8 @@ damage = 1.2
 cooldown = 2.0
 accuracy = 0.85
 skill = { name = "Flame Surge", damage = 3.0, cooldown = 8.0 }
+# As selected at legendary+3: two cells on each side of the blade and one above the tip.
+slots = [{ cells = [[-1, 0], [-1, 1], [1, 0], [1, 1], [0, -1]] }]
 effects = [
   { id = "basic_burn", trigger = "on_hit", action = "inflict_burn", amount = 1.5 },
   { id = "skill_burn", trigger = "on_skill_hit", action = "activate_burn", times = 9 },
@@ -83,8 +86,8 @@ category = "armor"
 tags = ["gloves"]
 supply = 0
 shape = [[0, 0]]
-# One cell left and right; "+2 Slots" at epic. Horizontal: rings two cells away get the haste,
-# the sword directly above does not.
+# Two cells to each side at epic (as selected in game); one cell each side below epic is assumed
+# from the "+2 Slots" epic effect.
 slots = [{ cells = [[-1, 0], [1, 0]] }, { grade = "epic", cells = [[-2, 0], [2, 0]] }]
 effects = [
   { id = "start_haste", trigger = "battle_start", action = "weapon_haste", amount = 0.10 },
