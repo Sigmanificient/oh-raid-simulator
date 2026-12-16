@@ -1,6 +1,9 @@
 [judicators_blade]
 name = "Judicator's Blade"
+# Mythic. Ownership (wiki): [All] PvP final DMG 10%, then 12% to 30% by star: no effect in the raid.
 
 [stars_blessing]
 name = "Star's Blessing"
 # Legendary. HP +65%, ATK +65% (inside the stat sheet). Aura skill: Overflowing Wealth (shop coins).
+# Ownership (wiki): [All] Final DMG dealt to Bosses 6%, then 7/8/10/12/14/17/20% by star; it counts
+# whether or not the aura is equipped. Inside the stat sheet's "Final DMG dealt to Bosses" line.
