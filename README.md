@@ -2,9 +2,9 @@
 
 Event-driven combat simulator for Overgeared Hero Clan Raid builds. Stdlib-only Python 3.11+.
 
-Status: foundation. Timing, hit/crit rolls, burn infliction and source accounting are implemented and tested.
-Burn damage, damage-bonus stacking and several triggers are **not established**, so the simulator does not
-output a total-damage prediction yet. Read `docs/UNKNOWNS.md` first. There is no optimizer.
+Status: not validated. Timing, hit/crit rolls, burn infliction and the on-hit burn proc are implemented and
+tested. The total is an estimate: it matches the one recorded raid on average (6.47B simulated mean, 6.50B
+observed) but not on burn stacks or the per-item split. Read `docs/UNKNOWNS.md` first. There is no optimizer.
 
 ## Simulate a fight from a profile
 

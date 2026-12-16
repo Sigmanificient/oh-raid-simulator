@@ -3,9 +3,17 @@
 Status labels: **observed** (read directly off the game), **inferred** (deduced from observations, can be wrong),
 **assumption** (chosen so the code runs), **unknown** (parameterised or unsupported).
 
-The simulator does not predict total damage yet. In the one full 15 s raid recording, the simulated direct damage
-(tooltip damage x accuracy x crit, ~250M mean) is about 4% of the observed 6.50B. Whatever produces the other 96%
-(burn, damage multipliers, or both) is not established.
+The simulator's total is an estimate, not a validated prediction. With the on-hit burn proc from the in-game
+Burn tooltip, the default model gives 6.47B mean (stdev 1.55B, p5 3.94B, p95 9.06B) for Sigma's setup against
+6.50B observed in the one recorded raid. That agreement is weak evidence:
+
+- one fight cannot discriminate between variants when a single fight varies by +-1.55B;
+- the same run ends at ~188 burn stacks against 293 observed. With `burn_inflict_multiplier=1.5` the stacks match
+  (281) but the total becomes 9.57B;
+- the per-item split does not match: gloves get 0% simulated against 8.7% and 7.8% observed, Training Sword
+  13.7% against 1.3%, Primal Flame 38% against 29.7%.
+
+Direct (non-burn) damage is about 4% of the total, so burn rules dominate everything.
 
 ## 1. Observed
 
@@ -19,7 +27,9 @@ The simulator does not predict total damage yet. In the one full 15 s raid recor
 | Infernal Shield at battle start: HP 24.42M -> 12.21M, Block 8.45M -> 32.88M | HUD, stat sheet |
 | Bag tooltip damage and cooldown differ between setups and from the gear screen | Primal Flame 2 s (gear) vs 1.8 s / 1.7 s (bag) |
 | Result screen lists damage per item; no "burn" row | raid result tabs |
-| "Burn inflicted increases by 3" on Primal Flame basic hits comes from the Flameheart artifact | artifact screenshot |
+| "Burn inflicted increases by 3" on Primal Flame basic hits is Flameheart's equip effect (no star needed) | artifact screenshot |
+| Burn: "When hit, 50% chance to take 31.66M DMG. DMG increases in proportion to Burn stacks", read at 27 stacks | in-fight Burn tooltip. Which fight and which moment is not recorded |
+| Stat sheet percentages are sums of ownership and grade effects: Burn DMG 38% = Primal Flame 35% + Ember Crown 3%; Poison 4%, Spike 4%, Weapon Crit DMG 4%, DMG vs Stunned 3%, Attack DMG 3% each match one artifact | artifact screenshots vs stat sheet |
 
 ## 2. Inferred
 
@@ -53,9 +63,13 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 | Parameter | Candidates | What would settle it |
 |---|---|---|
-| `burn_damage_per_stack` | constant, fraction of ATK, scaled by Burn DMG Increase (38%) | several (stacks, burn float) pairs from full-resolution frames; fit against ATK 3.19M |
-| When burn deals damage | on a timer (`burn_tick_ms`), on every weapon hit (`burn_activate_on_weapon_hit`), only on explicit "Activate Burn" | group burn-coloured floats by frame and correlate with item fire times |
-| How burn damage is attributed in the result screen | to the activating item, to the inflicting item, split | Club has no burn effect yet shows 835.5M, while Training Sword shows 84.94M; attribution must explain both |
+| Burn factor (`burn_damage_per_stack`) | taken as 31.66M / 27 = 1.17M per stack from the profile's tooltip reading. Unknown: whether that reading already contained Garnet Ring's +25% or the gloves' +100%, and how it derives from ATK (3.19M) and Burn DMG Increase | the same tooltip at two known moments of one fight (before and after HP <= 50%), with the stack count |
+| Which hits can proc burn | all landed hits including skills (current), weapon hits only, per-item rules | burn-coloured floats per frame against item fire times |
+| "Activate Burn N times" | N guaranteed procs (current), N rolls at 50% | Flame Surge frame at timer 7.00 |
+| Order of the proc relative to the hit's own inflictions | after (current), before | same frames |
+| Whether burn damage can crit | not modelled; Archmage's Ring and the locked Primal Flame effect say it can | yellow vs red burn floats |
+| How burn damage is attributed in the result screen | to the hitting item (current). Does not explain the two gloves rows (551.6M, 494.7M) nor Training Sword at 84.94M | activation counts on the result screen; a fight with one gloves removed |
+| `burn_tick_ms` | off by default: the tooltip describes on-hit damage only | |
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
 | `weapon_hit_scope` for gloves | all weapons, adjacent weapons, marked slots | move one gloves away from all weapons, compare its debuff row |
 | `spell_rule` for Training Staff | all spells, round robin, random, adjacent | Dark Hallway report: staff 3 activations vs fireball icon 2 |
@@ -86,6 +100,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 ## 7. Next step
 
-The 2026-12-16 recording already contains what is needed for sections 3 and 4: item fire times in the bag panel,
-"+N" burn floats per item, and coloured damage floats per frame. Extracting those per frame is the next piece of
-work, before any formula is added to the engine.
+1. More fights. Each recorded raid gives one total, one final burn count and one per-item split; about ten
+   would separate the variants above.
+2. The 2026-12-16 recording still contains unused data: item fire times in the bag panel, "+N" burn floats per
+   item, and coloured damage floats per frame.
