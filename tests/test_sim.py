@@ -91,6 +91,24 @@ class Bag(unittest.TestCase):
             dog(".. DG DG DG\n.. .. .. ..\n.. .. .. ..")                                          # three in a row is not the dog
         self.assertFalse([k for k, v in GAME.items.items() if v.shape is None and v.category != "spell" and k != "training_staff"])
 
+    def test_crit_dmg_stat_sets_weapon_crit_multiplier(self) -> None:
+        club = [{"ref": "club", **atk(crit=1.0)}]
+        base = simulate(compile_profile(profile(club)), 3_000, ALWAYS).direct[0]               # one hit, at 2 s
+        self.assertEqual(base, 200.0)                                                          # Crit DMG 100% -> x2
+        big = simulate(compile_profile(profile(club, stats={"crit_dmg": 1.2895})), 3_000, ALWAYS).direct[0]
+        self.assertAlmostEqual(big, 228.95)
+        fixed = compile_profile(profile(club, stats={"crit_dmg": 1.2895}), Mechanics(crit_multiplier=2.0))
+        self.assertEqual(simulate(fixed, 3_000, ALWAYS).direct[0], 200.0)                    # an explicit mechanic wins
+
+    def test_jblazer_profile(self) -> None:
+        j = load_profile(ROOT / "profiles" / "jblazer.toml")
+        self.assertEqual(validate_bag(j), [])
+        self.assertEqual((sum(p.item.supply or 0 for p in j.items), j.supply), (11, 11))
+        self.assertEqual(len(j.mask) * len(j.mask[0]), 48)
+        c = compile_profile(j)
+        linked = {c.items[k].uid for k in c.neighbors[[i.uid for i in c.items].index("G1")]}
+        self.assertEqual(linked, {"TS", "LS", "PF", "GL"})                                  # two cells each side, same row
+
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.toml")
         self.assertEqual(validate_bag(s), [])
@@ -364,7 +382,7 @@ class Tooltips(unittest.TestCase):
             dmg, cd, acc, crit = obs[it.uid]
             self.assertAlmostEqual(it.damage / dmg, 1.0, delta=3e-3, msg=it.uid)
             self.assertEqual((it.cooldown_ms, it.accuracy, it.crit_chance), (cd * 1000, acc, crit), msg=it.uid)
-        self.assertEqual(len(GAME.items), 65)
+        self.assertEqual(len(GAME.items), 67)
 
     def test_every_shape_is_connected_and_clear_of_its_slots(self) -> None:
         for it in GAME.items.values():

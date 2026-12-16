@@ -1,0 +1,64 @@
+# Clan Raid vs Sealed Manticore, JBlazer, fight 1 of 2 on 2026-12-16 (Screen_Recording_20261216_135413), x2 speed.
+# HUD read by OCR (fight time from the timer: video 17.54-36.33 s).
+profile = "jblazer.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 8.410e+09
+final_burn_counter = 207
+evasion_count = 4
+
+# [t_s, hp]. Darkan + Infernal Shield drain in 0.985M steps (5% of 19.70M), Hp Potion heals 1.97M,
+# boss hits. Feeds HP-conditional effects, since boss attacks are not simulated.
+player_hp_curve = [
+  [0.00, 9.85e+06],
+  [1.30, 8.86e+06],
+  [2.68, 7.88e+06],
+  [3.30, 6.89e+06],
+  [3.79, 8.86e+06],
+  [4.03, 7.88e+06],
+  [5.30, 6.89e+06],
+  [6.65, 4.92e+06],
+  [7.15, 6.89e+06],
+  [7.78, 5.91e+06],
+  [9.01, 4.92e+06],
+  [9.63, 3.94e+06],
+  [10.27, 3e+06],
+  [10.29, 2.95e+06],
+  [10.45, 4.92e+06],
+  [11.41, 3.94e+06],
+  [12.47, 1.97e+06],
+  [13.77, 2.95e+06],
+  [14.77, 1.97e+06],
+]
+
+# Result screen, weapon tab: [row, damage, share %]. Sums to 8.27B of 8.41B.
+attack_rows = [
+  ["primal_flame", 2.78e+09, 33.5],
+  ["gloves_of_plague", 1.43e+09, 17.2],
+  ["longsword", 1.09e+09, 13.2],
+  ["archmages_ring", 7.691e+08, 9.2],
+  ["training_sword", 7.508e+08, 9.0],
+  ["gladius", 7.406e+08, 8.9],
+  ["unknown_blue_ring", 7.113e+08, 8.5],
+]
+defense_rows = [["infernal_shield", 2.877e+07, 56.3], ["darkan", 1.438e+07, 28.1], ["hp_potion", 7.88e+06, 15.4]]
+
+# [timer_s, cumulative damage, burn counter] from the HUD (OCR; late damage reads of fight 2 are unreliable)
+timeline = [
+  [15, 0, 0],
+  [14, 3.161e+07, 45],
+  [13, 1.377e+08, 45],
+  [12, 3.285e+08, 45],
+  [11, 6.948e+08, 63],
+  [10, 9.133e+08, 97],
+  [9, 1.36e+09, 97],
+  [8, 2.17e+09, 104],
+  [7, 2.72e+09, 113],
+  [6, 3.04e+09, 124],
+  [5, 4.86e+09, 136],
+  [4, 5.2e+09, 148],
+  [3, 6.65e+09, 169],
+  [2, 7.43e+09, 179],
+  [1, 7.89e+09, 193],
+  [0, 8.41e+09, 207],
+]
