@@ -13,6 +13,8 @@ condition = "player_hp_below_half"
 # 25% + 40% = 65% at zero HP. Fitted on measured fire times (docs/UNKNOWNS.md).
 action = "forbidden_power_cap"
 
+[attack_dmg]
+# "Attack DMG +X%": already inside the stat sheet's Attack DMG Increase.
 [crit_dmg]
 [sword_dmg]
 [all_dmg]
