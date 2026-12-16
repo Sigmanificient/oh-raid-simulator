@@ -11,19 +11,20 @@ Sigma's setup, same bag in every fight, 600 simulated fights each:
 
 | Fight | Observed | Simulated | Burn stacks at the end, observed / simulated |
 |---|---|---|---|
-| Deep Cavern R1, 1.25B, evasive enemy | killed in 9.34 s | 5.9 s +- 0.7 | 96 / 71 |
-| R2, 2.26B | 7.84 s | 7.3 s +- 1.2 | 114 / 102 |
-| R3, 4.70B | 9.58 s | 9.7 s +- 0.8 | 182 / 142 |
-| R4, 8.03B | 11.38 s | 11.3 s +- 1.3 | 223 / 173 |
-| R5, 18.15B final boss, player died at 14.86 s | 7.67B dealt | 17.0B +- 3.8B | 241 / 236 |
-| Clan Raid, 15 s | 6.50B dealt | 15.1B +- 2.8B | 293 / 246 |
+| Deep Cavern R1, 1.25B, evasive enemy | killed in 9.34 s | 5.7 s +- 0.6 | 96 / 78 |
+| R2, 2.26B | 7.84 s | 6.6 s +- 1.1 | 114 / 103 |
+| R3, 4.70B | 9.58 s | 9.0 s +- 1.0 | 182 / 155 |
+| R4, 8.03B | 11.38 s | 10.5 s +- 1.0 | 223 / 183 |
+| R5, 18.15B final boss, player died at 14.86 s | 7.67B dealt | 21.3B +- 5.0B | 241 / 269 |
+| Clan Raid, 15 s | 6.50B dealt | 18.4B +- 3.6B | 293 / 283 |
 
 What closed the earlier gap (the simulator used to be 25% to 40% short):
 
 - Items fire faster than their tooltip cooldown. Measured from the cooldown animation of five items in six
   fights (`observations/2026-12-16-item-fire-times.toml`): 1.13x for the first cycle (Item Haste 13%), about
   1.58x once HP is below half at 1.5 s, about 1.74x after 5 s. Identical in the raid and in Deep Cavern.
-- Gloves of Plague react to adjacent weapons only, and their activation can itself proc burn.
+- Gloves of Plague act on the weapons in their linked slots (two cells to each side at epic), and their
+  activation can itself proc burn.
 - The +50% Burn Inflict Increase applies to the gloves' infliction (2 becomes 3), not to rings or Primal Flame.
 
 What is still wrong:
@@ -35,7 +36,7 @@ What is still wrong:
   what nine 50% rolls without crit give, not nine guaranteed procs. In Deep Cavern R4 one surge was worth 2.8B
   (about 19 times the non-crit value, with crit-marked floats on screen).
   With `--set debuff_infliction_procs_burn=false --set activate_burn_rolls=true` the raid simulates at
-  9.0B +- 2.0B and R5 at 8.9B +- 2.2B, but R2 to R4 then die 1.3 to 3 s late. No single rule set fits both modes yet.
+  10.4B +- 2.2B and R5 at 10.5B +- 2.7B, but R2 to R4 then die 0.8 to 2.1 s late. No single rule set fits both modes yet.
 - The boss's listed traits do not explain it: it cannot die and is immune to HP-based damage, with no evasion
   or burn resistance shown (`observations/sealed-manticore.toml`).
 - Stacks at kill time are about 20% low in R3 and R4.
@@ -55,6 +56,7 @@ What is still wrong:
 | Result screen lists damage per item; no "burn" row | raid result tabs |
 | "Burn inflicted increases by 3" on Primal Flame basic hits is Flameheart's equip effect (no star needed) | artifact screenshot |
 | The setup drains its own HP on a fixed schedule: 12.21M after the start trade, then 1.22M steps (5% of max) down to 1.22M at ~8.3 s. Same curve in six fights against different enemies. The result screen counts these under Darkan (7 activations, 8.54M block) | raid and Deep Cavern recordings |
+| Bag tooltips are computed values: damage = ATK x (1 + Attack DMG Increase) x item multiple (1.0 Training Sword and rings, 1.2 Primal Flame, 1.5 Club, 1.6 Longsword, 2.1 Assault Spear, 3.0 Flame Surge); cooldown = base / (1 + 10% per linked Gloves of Plague); crit = Crit Rate. All seven items of Sigma's bag match (`tests`) | bag tooltips, stat sheet, gear screen |
 | The ATTACK tab lists all damage: rows sum to the enemy's max HP plus overkill in four rounds | Deep Cavern result screens |
 | A burn crit is exactly x2 the non-crit value at the same stack count | round 4 floats: 151.2M and 302.4M at 182 stacks |
 | The same bag did 8.03B in 11.4 s (Deep Cavern R4) and 6.50B in 15 s (raid) | recordings |
@@ -91,7 +93,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | "Most common debuff" does nothing when the enemy has no debuff | unknown | watch the first gloves proc before any burn exists |
 | Hero, aura, artifact, pets, blessings are already inside tooltip values | the bag tooltip clearly includes some bonuses (values differ from the gear screen), but not necessarily all (e.g. "DMG +80% when HP <= 50%", "Final DMG to Bosses 7%") | unequip one source at a time and re-read the tooltips; compare white floats to tooltip damage |
 | Player HP is not simulated; it follows the hero's measured drain curve, or an observation's `player_hp_curve` with `--fight` | boss attacks, block absorption and evasion are not modelled | needs boss attack pattern; out of scope until damage is validated |
-| 4-neighbour adjacency for positional scope | diagonal or explicit slot markers may be the rule | gloves icon shows marked cells: screenshot the highlighted slots for each gloves position |
+| Gloves' slots are one cell left and right, two at epic ("+2 Slots") | derived from which tooltips show the +10% haste (rings two cells away yes, sword directly above no), not read off the icon. With symmetric slots both gloves should activate equally, yet the legendary one activates about 30% more in all four rounds | select each gloves in the bag and screenshot the highlighted cells |
 
 ## 4. Unknown, parameterised
 

@@ -4,7 +4,7 @@ Event-driven combat simulator for Overgeared Hero Clan Raid builds. Stdlib-only 
 
 Status: partly validated. The burn damage formula reproduces the game's numbers, and attack rates are
 measured from recordings. Kill times of the 8 to 11 s Deep Cavern fights are reproduced within one standard
-deviation. The 15 s boss fights, **including the Clan Raid, are overshot by about 2.3x** (15.1B simulated
+deviation or so. The 15 s boss fights, **including the Clan Raid, are overshot by about 2.8x** (18.4B simulated
 against 6.50B observed), so raid totals from this tool are not usable yet. Read `docs/UNKNOWNS.md` first.
 There is no optimizer.
 
@@ -65,21 +65,24 @@ IS .. AS LS .. PF .. ..
 [stats]                                  # copied from the Stat Details screen
 hp = 24.42e6
 atk = 3.19e6
+crit_rate = 0.40
+attack_dmg_increase = 0.03
 item_haste = 0.13
 burn_dmg_increase = 0.38
 burn_inflict_increase = 0.50
 
 [items]
 G1 = { ref = "gloves_of_plague", grade = "legendary+2" }
-LS = { ref = "longsword", damage = 5.26e6, cooldown = 1.6, accuracy = 0.85, crit = 0.40 }
+LS = "longsword"
 ```
 
 - `bag` is the bag as it looks in game: one two-character code per cell, `..` for empty. Codes are free;
   each is described once under `[items]`. Position and rotation are read from the drawing, and it is
   checked against the item's shape and the backpack's grid.
-- An item entry names the game item, its `grade` for gear (which switches its grade effects on), and the
-  damage / cooldown / accuracy / crit shown by its tooltip **in the bag view**. Those numbers have to be
-  copied because the formulas producing them are not known.
+- An item entry is the game item's name, plus its `grade` for gear (which switches its grade effects on).
+  Damage, cooldown, accuracy and crit are computed from `[stats]` and the game data; an entry can still
+  override one (`damage = ...`) when a tooltip disagrees.
 - `[stats]`, `[blessings]`, `[artifacts]` and `pets` are copied from the game's screens. The engine derives
-  the rest: cooldown speed from Item Haste, the haste blessing and the hero's HP drain; burn damage from ATK.
-- `oh-raid check FILE` validates a profile and prints what the engine derived and what it ignores.
+  the rest: item damage from ATK, cooldown speed from Item Haste, the haste blessing and the hero's HP drain.
+- `oh-raid check FILE` validates a profile and prints the tooltip values it computed for every item, to
+  compare with the game, plus what the engine ignores.
