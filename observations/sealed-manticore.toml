@@ -1,0 +1,65 @@
+# Clan Raid boss "Sealed Manticore", from the pre-fight screen (screenshots 5349-5359, 2026-12-16).
+# The engine does not simulate enemy items; this records what the boss can and cannot do.
+
+traits = [
+  "This enemy cannot die. Ignores Execute effects and is immune to DMG based on HP.",
+  "Battle Time limit is short, and it does not go berserk.",
+]
+# The Clan Raid header read 20.04B after both fights of the day: 13.53B + 6.50B, the player's damage total.
+
+# All items Epic. Links are the yellow markers shown when an item is selected.
+[[item]]
+name = "Rampaging Claw"
+kind = "weapon"
+damage = 0
+cooldown_s = 1.0
+accuracy = 0.85
+crit = 0.0
+text = "All attacks deal DMG based on the target's Max HP. Powerful Attack: deal stronger DMG 4 times."
+
+[[item]]
+name = "Chilling Claw"
+kind = "weapon"
+damage = 0
+cooldown_s = 1.0
+accuracy = 0.85
+crit = 0.0
+text = "All attacks deal DMG based on the target's Max HP. Powerful Attack: deal stronger DMG 2 times."
+
+[[item]]
+name = "Fiend's Heart"
+kind = "weapon"
+damage = 0
+accuracy = 1.0
+crit = 0.0
+text = "All attacks deal DMG based on the target's max HP. Powerful Attack: attack 7 times. No cooldown of its own."
+
+[[item]]
+name = "Fiend's Left Wing"
+kind = "tool"
+text = "When the linked weapon (Rampaging Claw) attacks 3 times: trigger its Powerful Attack."
+
+[[item]]
+name = "Fiend's Right Wing"
+kind = "tool"
+text = "When the linked weapon (Chilling Claw) attacks 5 times: trigger its Powerful Attack."
+
+[[item]]
+name = "Fiend Shackles (right)"
+kind = "tool"
+text = "12s after start of battle: seal the linked items (both claws)."
+
+[[item]]
+name = "Fiend Shackles (left)"
+kind = "tool"
+text = "12s after start of battle: the linked item (Fiend's Heart) attacks."
+
+[[item]]
+name = "Blue Torch (lower)"
+kind = "tool"
+text = "Start of battle: refunds 50% of the linked item's cooldown (Chilling Claw)."
+
+[[item]]
+name = "Blue Torch (upper)"
+kind = "tool"
+text = "Start of battle: refunds 25% of the linked item's cooldown (Rampaging Claw)."
