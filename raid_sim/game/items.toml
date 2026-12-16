@@ -544,3 +544,114 @@ supply = 4
 shape = [[0, 0]]
 # "Looks like it would easily fetch 4 Coin at the Shop." No battle effect.
 effects = []
+
+# Supply-6 bag items read from the stash (screenshots 1797422074160-1797422101030), none used in a
+# recorded fight. The stash grid is 7 cells wide; coordinates below are read from its highlights.
+
+[dragon]
+name = "Dragon"
+category = "weapon"
+tags = ["creature"]
+supply = 6
+shape = [[0, 0], [1, 0], [0, 1], [1, 1]]
+damage = 2.0
+cooldown = 3.0
+accuracy = 0.85
+# On Hit: inflict 3 Burn. Whether Burn Inflict Increase applies to it is not known (it does not
+# apply to rings), so the profile multiplier is not applied here either.
+# Its Burn line reads 441.0K in the stash; see observations/2026-12-16-sigma-stash-tooltips.toml.
+effects = [{ id = "dragon_burn", trigger = "on_hit", action = "inflict_burn", amount = 3.0 }]
+
+[spiked_whip]
+name = "Spiked Whip"
+category = "weapon"
+supply = 6
+# S-shaped: head, then a bend down the right side, then the handle to the right.
+#  W W .
+#  . W .
+#  . W W
+shape = [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2]]
+damage = 1.3
+cooldown = 2.2
+accuracy = 0.85
+# Locked for Sigma: obtainable when [Rose] reaches 3 stars.
+# Spike Crit Rate +0.5% per Spike stack. Start of Battle: gain 5 Spike.
+effects = [{ id = "barbs", trigger = "battle_start", action = "unsupported" }]
+
+[greatsword]
+name = "Greatsword"
+category = "weapon"
+tags = ["sword"]
+supply = 6
+shape = [[0, 0], [0, 1], [0, 2], [0, 3]]
+damage = 2.3
+cooldown = 1.9
+accuracy = 0.90
+# Only the third cell has links, one on each side (the rest of the sides show no diamond).
+slots = [{ cells = [[-1, 2], [1, 2]] }]
+# Locked for Sigma: obtainable when [Rebecca] reaches 5 stars.
+# Start of Battle: for each linked Armor, DMG dealt increases by 18%.
+effects = [{ id = "heavy", trigger = "battle_start", action = "unsupported" }]
+
+[heros_longsword]
+name = "Hero's Longsword"
+category = "weapon"
+tags = ["sword"]
+supply = 6
+shape = [[0, 0], [0, 1], [0, 2]]
+damage = 1.8
+cooldown = 1.6
+accuracy = 0.90
+# All three cells on each side, and one above and one below.
+slots = [{ cells = [[-1, 0], [-1, 1], [-1, 2], [1, 0], [1, 1], [1, 2], [0, -1], [0, 3]] }]
+# Locked for Sigma: obtainable when [Kai] reaches 5 stars.
+# Start of Battle: linked Weapons deal an additional 2.63M DMG (0.8 ATK).
+effects = [{ id = "heroic", trigger = "battle_start", action = "unsupported" }]
+
+[spiked_gloves]
+name = "Spiked Gloves"
+category = "armor"
+supply = 6
+shape = [[0, 0]]
+slots = [{ cells = [[-1, 0], [1, 0]] }]
+# Locked for Sigma: obtainable when [Rose] reaches 5 stars.
+# Start of Battle: linked Weapons deal 20% increased DMG and are slowed by 10%.
+# On linked Weapon Hit: gain 1 Spike.
+effects = [{ id = "barbed_grip", trigger = "on_weapon_hit", action = "unsupported" }]
+
+[reroll_sale_card]
+name = "Reroll Sale Card"
+category = "tool"
+supply = 6
+shape = [[0, 0]]
+# Locked for Sigma: obtainable when [Mage] reaches 7 stars.
+# When entering Shop: gain 2 free rerolls. No battle effect.
+effects = []
+
+[red_rose]
+name = "Red Rose"
+category = "tool"
+supply = 6
+shape = [[0, 0], [0, 1]]
+# Locked for Sigma: obtainable when [Rose] reaches 1 star.
+# Start of Battle: gain 2 Spike. Every 3.3s: activate Spike 1 time.
+effects = [{ id = "bloom", action = "unsupported" }]
+
+[absorbing_necklace]
+name = "Absorbing Necklace"
+category = "tool"
+supply = 6
+shape = [[0, 0], [0, 1]]
+# Locked for Sigma: obtainable when [Trixie] reaches 3 stars.
+# Every 3.5s: remove 2 random buffs from the enemy and heal 1.30M HP (0.6 u).
+effects = [{ id = "drain", action = "unsupported" }]
+
+[blood_stone]
+name = "Blood Stone"
+category = "tool"
+supply = 6
+shape = [[0, 0]]
+# Not the Blood Demon Stone (supply 3).
+# Start of Battle: lose 3.27M HP (1.5 u), gain 6.54M Block (3 u) and 2 Vamp.
+# Vamp: on hit, 50% chance to heal 109.0K HP (0.05 u).
+effects = [{ id = "bloodletting", trigger = "battle_start", action = "unsupported" }]

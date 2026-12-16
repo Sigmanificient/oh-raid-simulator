@@ -1,4 +1,4 @@
-# Stash tooltips of weapons Sigma owns but does not carry (screenshots 5383-5418).
+# Stash tooltips of weapons Sigma owns but does not carry (screenshots 5383-5418 and 1797422074160-1797422101030).
 # [damage, cooldown s, accuracy, crit]. No bag links apply in the stash.
 profile = "sigma.toml"
 
@@ -14,3 +14,7 @@ spiked_club = [5.26e6, 2.0, 0.80, 0.40]
 gladius = [3.62e6, 1.8, 0.85, 0.40]
 torch = [3.62e6, 2.5, 0.85, 0.40]
 whip = [3.29e6, 2.4, 0.85, 0.40]
+dragon = [6.58e6, 3.0, 0.85, 0.40]
+spiked_whip = [4.27e6, 2.2, 0.85, 0.40]
+greatsword = [7.57e6, 1.9, 0.90, 0.40]
+heros_longsword = [5.92e6, 1.6, 0.90, 0.40]
