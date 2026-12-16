@@ -7,7 +7,8 @@ Burn damage, damage-bonus stacking and several triggers are **not established**,
 output a total-damage prediction yet. Read `docs/UNKNOWNS.md` first. There is no optimizer.
 
 ```sh
-nix develop            # python3 + pytest (nixpkgs#python3, python3Packages.pytest); flake not yet evaluated on a real machine
+nix develop            # python3 + pytest (nixpkgs#python3, python3Packages.pytest)
+nix develop -c python -m pytest -q
 python -m unittest discover -s tests
 python -m raid_sim validate --build raid_sim/game_data/darkan_raid.json
 python -m raid_sim simulate --build raid_sim/game_data/darkan_raid.json --duration 15 --seed 42 --trace
