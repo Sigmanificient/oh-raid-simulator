@@ -57,6 +57,8 @@ What is still wrong:
 | "Burn inflicted increases by 3" on Primal Flame basic hits is Flameheart's equip effect (no star needed) | artifact screenshot |
 | The setup drains its own HP on a fixed schedule: 12.21M after the start trade, then 1.22M steps (5% of max) down to 1.22M at ~8.3 s. Same curve in six fights against different enemies. The result screen counts these under Darkan (7 activations, 8.54M block) | raid and Deep Cavern recordings |
 | Bag tooltips are computed values: damage = ATK x (1 + Attack DMG Increase) x item multiple (1.0 Training Sword and rings, 1.2 Primal Flame, 1.5 Club, 1.6 Longsword, 2.1 Assault Spear, 3.0 Flame Surge); cooldown = base / (1 + 10% per linked Gloves of Plague); crit = Crit Rate. All seven items of Sigma's bag match (`tests`) | bag tooltips, stat sheet, gear screen |
+| Items are directional: selecting one highlights its linked cells, which turn with the item. Epic Gloves of Plague: two cells to each side. Primal Flame: two cells on each side of the blade and one above the tip. "On <> Weapon/Item" effects act on the linked items | bag screenshots with an item selected |
+| The gloves' locked legendary line reads "When enemy HP is below or equal to 50%" on the epic piece | bag tooltip |
 | The ATTACK tab lists all damage: rows sum to the enemy's max HP plus overkill in four rounds | Deep Cavern result screens |
 | A burn crit is exactly x2 the non-crit value at the same stack count | round 4 floats: 151.2M and 302.4M at 182 stacks |
 | The same bag did 8.03B in 11.4 s (Deep Cavern R4) and 6.50B in 15 s (raid) | recordings |
@@ -93,7 +95,9 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | "Most common debuff" does nothing when the enemy has no debuff | unknown | watch the first gloves proc before any burn exists |
 | Hero, aura, artifact, pets, blessings are already inside tooltip values | the bag tooltip clearly includes some bonuses (values differ from the gear screen), but not necessarily all (e.g. "DMG +80% when HP <= 50%", "Final DMG to Bosses 7%") | unequip one source at a time and re-read the tooltips; compare white floats to tooltip damage |
 | Player HP is not simulated; it follows the hero's measured drain curve, or an observation's `player_hp_curve` with `--fight` | boss attacks, block absorption and evasion are not modelled | needs boss attack pattern; out of scope until damage is validated |
-| Gloves' slots are one cell left and right, two at epic ("+2 Slots") | derived from which tooltips show the +10% haste (rings two cells away yes, sword directly above no), not read off the icon. With symmetric slots both gloves should activate equally, yet the legendary one activates about 30% more in all four rounds | select each gloves in the bag and screenshot the highlighted cells |
+| Gloves below epic have one slot on each side | assumed from the epic effect "+2 Slots"; the epic gloves' four slots (two cells each side) are read off the game | a rare gloves selected in the bag |
+| Primal Flame's five slots do not depend on its grade | seen at legendary+3 only | the same item at another grade |
+| The two gloves activate equally | they link to the same kind of items (spear, longsword, Primal Flame, one ring), yet the legendary one activates about 30% more in all four recorded rounds | unknown |
 
 ## 4. Unknown, parameterised
 

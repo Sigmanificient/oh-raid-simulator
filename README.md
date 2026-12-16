@@ -77,8 +77,11 @@ LS = "longsword"
 ```
 
 - `bag` is the bag as it looks in game: one two-character code per cell, `..` for empty. Codes are free;
-  each is described once under `[items]`. Position and rotation are read from the drawing, and it is
-  checked against the item's shape and the backpack's grid.
+  each is described once under `[items]`. The drawing gives position and is checked against the item's
+  shape and the backpack's grid.
+- Items are directional: their linked cells turn with them, and a drawing cannot show which way a
+  straight or single-cell item faces. An item that is turned in game gets `rot = 90`, `180` or `270`
+  (degrees clockwise) in its entry; without it the item is taken as upright.
 - An item entry is the game item's name, plus its `grade` for gear (which switches its grade effects on).
   Damage, cooldown, accuracy and crit are computed from `[stats]` and the game data; an entry can still
   override one (`damage = ...`) when a tooltip disagrees.
