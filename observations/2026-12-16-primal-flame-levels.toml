@@ -10,11 +10,14 @@ levels = [
   [50, 60, 10.8e3, 3.29e6, 8.24e6],
 ]
 # Findings:
-# - Flame Surge / basic damage is 2.50 at every level: the item's multiples do not change with level.
+# Scope: one item (Primal Flame, Legendary+3, Flame Surge at Tier 5), levels 1 to 50. Other items can
+# scale differently with level, and an item's tier changes its stats too (player, 2026-12-17).
+# - Flame Surge / basic damage is 2.50 at every level here: Primal Flame's multiples did not change
+#   between levels 1 and 50 at Tier 5.
 # - Gear-screen damage = total ATK x (1 + Attack DMG Increase 3%), and total ATK = 3.114M + 7.63 x the
-#   item's flat ATK (least squares, every point within rounding). So a level only adds flat ATK, which
-#   the hero's ATK % bonuses multiply by about 7.6 before it reaches total ATK: +2.5% on every damage
-#   number from level 1 to 50, burn included (burn base is a fixed fraction of ATK).
+#   item's flat ATK (least squares, every point within rounding). For this item, levelling only added
+#   flat ATK, which the hero's ATK % bonuses multiply by about 7.6 before it reaches total ATK: +2.5% on
+#   every damage number from level 1 to 50, burn included (burn base is a fixed fraction of ATK).
 # - Ranking up (raising the cap) adds flat ATK at the same level (208 -> 272 at level 10).
 # - The gear screen shows the base multiple (1.0); the bag shows 1.2 x that for Primal Flame.
 # - Combat power: 37.05M at level 1, 37.55M at 50/60.
