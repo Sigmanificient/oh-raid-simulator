@@ -318,6 +318,17 @@ class Tooltips(unittest.TestCase):
             self.assertAlmostEqual(by[code].skill_damage / dmg, 1.0, delta=3e-3)
             self.assertEqual(by[code].skill_cooldown_ms, cd * 1000)
 
+    def test_stash_weapons_match_the_game(self) -> None:
+        with open(ROOT / "observations" / "2026-12-16-sigma-stash-tooltips.toml", "rb") as f:
+            obs = tomllib.load(f)["tooltips"]
+        stats = {"atk": 3.19e6, "attack_dmg_increase": 0.03, "crit_rate": 0.40}                     # Sigma's stat sheet
+        c = compile_profile(parse_profile({"name": "t", "backpack": "wizard_backpack", "items": {k: k for k in obs}, "stats": stats}, GAME))
+        for it in c.items:
+            dmg, cd, acc, crit = obs[it.uid]
+            self.assertAlmostEqual(it.damage / dmg, 1.0, delta=3e-3, msg=it.uid)
+            self.assertEqual((it.cooldown_ms, it.accuracy, it.crit_chance), (cd * 1000, acc, crit), msg=it.uid)
+        self.assertEqual(len(GAME.items), 31)
+
     def test_overrides_and_missing_atk(self) -> None:
         c = compile_profile(profile([{"ref": "club", "damage": 7.0, "cooldown": 1.0}], stats={"crit_rate": 0.2}))
         self.assertEqual((c.items[0].damage, c.items[0].cooldown_ms, c.items[0].accuracy, c.items[0].crit_chance), (7.0, 1000, 0.80, 0.2))

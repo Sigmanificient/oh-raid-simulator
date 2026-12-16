@@ -43,7 +43,7 @@ class Effect:
 class ItemDef:
     id: str
     name: str
-    category: str                                       # "weapon" | "armor" | "spell"
+    category: str                                       # "weapon" | "armor" | "tool" | "spell"
     tags: tuple[str, ...] = ()
     supply: int | None = None                           # None = not seen yet
     shape: tuple[tuple[int, int], ...] | None = None    # None = not seen yet
@@ -157,7 +157,7 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
             shape=tuple((int(a), int(b)) for a, b in raw["shape"]) if "shape" in raw else None,
             effects=tuple(_effect(e, f"{where}:{e.get('id')}") for e in raw.get("effects", ())),
         )
-        if d.category not in ("weapon", "armor", "spell"):
+        if d.category not in ("weapon", "armor", "tool", "spell"):
             raise ValueError(f"{where}: bad category {d.category!r}")
         items[iid] = d
     artifacts = {}

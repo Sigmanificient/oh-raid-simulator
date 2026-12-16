@@ -168,3 +168,184 @@ tags = ["flame"]
 supply = 2
 damage = 2.2
 accuracy = 0.80
+
+# ---------------------------------------------------------------------------------------------
+# Bag items read from the stash (screenshots 5383-5401), not yet used in a recorded fight.
+# Their effects are recorded as "unsupported": the engine warns when one is in a simulated bag.
+# Amounts in comments are Sigma's tooltip values. They scale with the player: "u" below is
+# 2.18M = 10% of HP before the +12% HP blessing; ATK-based ones are multiples of 3.29M.
+# Shapes are given only where the stash icon is unambiguous.
+
+[buckler]
+name = "Buckler"
+category = "armor"
+supply = 2
+shape = [[0, 0]]
+# When Hit: 30% chance to reduce DMG taken by 20%.
+effects = [{ id = "guard", action = "unsupported" }]
+
+[wooden_shield]
+name = "Wooden Shield"
+category = "armor"
+supply = 3
+shape = [[0, 0], [0, 1]]
+# When Hit: 50% chance to reduce DMG taken by 20%.
+effects = [{ id = "guard", action = "unsupported" }]
+
+[leather_helmet]
+name = "Leather Helmet"
+category = "armor"
+supply = 2
+shape = [[0, 0]]
+# Start of Battle: gain 4.36M Block (2 u).
+effects = [{ id = "block", trigger = "battle_start", action = "unsupported" }]
+
+[leather_armor]
+name = "Leather Armor"
+category = "armor"
+supply = 3
+# Start of Battle: gain 7.63M Block (3.5 u).
+effects = [{ id = "block", trigger = "battle_start", action = "unsupported" }]
+
+[fighters_helmet]
+name = "Fighter's Helmet"
+category = "armor"
+supply = 3
+shape = [[0, 0], [1, 0]]
+# Start of Battle: gain 4.36M Block (2 u) and 6 Spike.
+effects = [{ id = "block_and_spike", trigger = "battle_start", action = "unsupported" }]
+
+[hp_potion]
+name = "HP Potion"
+category = "tool"
+tags = ["potion"]
+supply = 2
+shape = [[0, 0]]
+# Every 5.5s: heal 2.18M HP (1 u).
+effects = [{ id = "heal", action = "unsupported" }]
+
+[smithing_stone]
+name = "Smithing Stone"
+category = "tool"
+supply = 2
+shape = [[0, 0]]
+slots = [{ cells = [[-1, 0], [1, 0]] }]
+# On linked Weapon Hit: 50% chance to increase ATK DMG by 329.1K (0.1 x 3.29M), stacks up to 6 times.
+effects = [{ id = "sharpen", trigger = "on_weapon_hit", action = "unsupported" }]
+
+[whetstone]
+name = "Whetstone"
+category = "tool"
+supply = 3
+shape = [[0, 0]]
+slots = [{ cells = [[-1, 0], [1, 0]] }]
+# Start of Battle: linked Weapons deal an additional 987.5K DMG (0.3 x 3.29M).
+effects = [{ id = "edge", trigger = "battle_start", action = "unsupported" }]
+
+[golden_pig]
+name = "Golden Pig"
+category = "tool"
+supply = 2
+shape = [[0, 0]]
+slots = [{ cells = [[0, -1], [0, 1]] }]
+# Locked for Sigma: obtainable when [Fighter] reaches 7 stars.
+# When entering Shop: gain 1 Coin. Start of Battle: Max HP +654.1K (0.3 u) for every linked Tool.
+effects = [{ id = "hoard", trigger = "battle_start", action = "unsupported" }]
+
+[big_spike]
+name = "Big Spike"
+category = "tool"
+supply = 3
+# Start of Battle: gain 3 Spike. Spike: when hit, 50% chance to deal 332.3K DMG to the opponent.
+effects = [{ id = "spike", trigger = "battle_start", action = "unsupported" }]
+
+[red_dust]
+name = "Red Dust"
+category = "tool"
+supply = 3
+shape = [[0, 0]]
+# Start of Battle: gain 2.18M Max HP (1 u) and 1 Vamp. Vamp: on hit, 50% chance to heal 109.0K HP.
+effects = [{ id = "vamp", trigger = "battle_start", action = "unsupported" }]
+
+[anvil]
+name = "Anvil"
+category = "tool"
+supply = 3
+shape = [[0, 0], [1, 0]]
+slots = [{ cells = [[0, -1], [1, -1]] }]
+# Start of Battle: gain 872.2K Block (0.4 u) for every linked Armor.
+effects = [{ id = "forge", trigger = "battle_start", action = "unsupported" }]
+
+[lithinum]
+name = "Lithinum"
+category = "tool"
+supply = 3
+shape = [[0, 0], [0, 1]]
+slots = [{ cells = [[0, -1]] }]
+# When losing HP from the linked Item: gain 872.2K Max HP (0.4 u).
+effects = [{ id = "harden", action = "unsupported" }]
+
+[blood_demon_stone]
+name = "Blood Demon Stone"
+category = "tool"
+supply = 3
+shape = [[0, 0], [0, 1]]
+# Start of Battle: lose 6.54M HP (3 u) to gain 3.27M Max HP (1.5 u).
+effects = [{ id = "pact", trigger = "battle_start", action = "unsupported" }]
+
+[dagger]
+name = "Dagger"
+category = "weapon"
+tags = ["sword"]
+supply = 3
+shape = [[0, 0], [0, 1]]
+damage = 0.8
+cooldown = 7.0
+accuracy = 0.85
+slots = [{ cells = [[-1, 0], [-1, 1], [1, 0], [1, 1]] }]
+# On linked Weapon Hit: refunds 30% of its cooldown.
+effects = [{ id = "refund", trigger = "on_weapon_hit", action = "unsupported" }]
+
+[friendly_dog]
+name = "Friendly Dog"
+category = "weapon"
+tags = ["creature"]
+supply = 3
+damage = 1.1
+cooldown = 3.7
+accuracy = 0.85
+# On linked Weapon Hit: 50% chance to attack. One linked cell to its left; the offset needs its shape.
+effects = [{ id = "pounce", trigger = "on_weapon_hit", action = "unsupported" }]
+
+[combat_hammer]
+name = "Combat Hammer"
+category = "weapon"
+tags = ["blunted"]
+supply = 3
+shape = [[0, 0], [0, 1]]
+damage = 1.8
+cooldown = 2.4
+accuracy = 0.75
+# On Hit: 45% chance to Stun the enemy for 0.6s.
+effects = [{ id = "stun", trigger = "on_hit", action = "unsupported" }]
+
+[spear]
+name = "Spear"
+category = "weapon"
+tags = ["spear"]
+supply = 3
+shape = [[0, 0], [0, 1], [0, 2]]
+damage = 1.5
+cooldown = 2.6
+accuracy = 0.80
+# On Hit: removes 3.95M Block and gains 6% Haste.
+effects = [{ id = "block_for_haste", trigger = "on_hit", action = "unsupported" }]
+
+[throwing_axe]
+name = "Throwing Axe"
+category = "weapon"
+tags = ["blunted"]
+supply = 3
+damage = 2.0
+cooldown = 2.6
+accuracy = 0.80
