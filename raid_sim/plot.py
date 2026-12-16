@@ -1,15 +1,58 @@
-"""One fight as a figure: cumulative damage, burn stacks, and when each item acted."""
+"""One fight as a figure: cumulative damage, burn stacks, and when each item acted.
+
+Styled after github:Sigmanificient/raid-tracker (scripts/charts.py): same dark palette, rcParams,
+header and end-of-line labels, so the two sets of charts sit together.
+"""
 from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
 
 from .combat import Result
-from .report import human
+
+# Dark-mode steps of raid-tracker's validated palette (surface #191919).
+SURF, GRID = "#191919", "#333333"
+TEXT, TEXT2 = "#efefef", "#9c9c9c"
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"
+CRIT, MUTED = "#dc3c3d", "#5a5a5a"
+FONTS = ["Noto Sans CJK JP", "DejaVu Sans"]     # raid-tracker's font, else matplotlib's default
+
+UNIT = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
 
 
-def fight(r: Result, out: Path, title: str = "") -> None:
-    # Imported here so the engine and the tests do not need matplotlib.
+def fmt(v: float, digits: int = 3) -> str:
+    for u in "TBMK":
+        if abs(v) >= UNIT[u]:
+            return f"{float(f'{v / UNIT[u]:.{digits}g}'):g}{u}"
+    return f"{v:.0f}"
+
+
+def _style(plt) -> None:  # type: ignore[no-untyped-def]
+    from matplotlib import font_manager
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    plt.rcParams.update({
+        "font.family": [f for f in FONTS if f in installed] or ["sans-serif"], "font.size": 10,
+        "text.color": TEXT, "axes.labelcolor": TEXT2, "axes.edgecolor": GRID, "xtick.color": TEXT2,
+        "ytick.color": TEXT2, "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
+        "grid.linewidth": 0.6, "axes.axisbelow": True, "axes.titlesize": 12, "axes.titleweight": "bold",
+        "axes.titlelocation": "left",
+    })
+
+
+def _header(fig, title: str, sub: str, y: float = 0.985) -> None:  # type: ignore[no-untyped-def]
+    fig.text(0.012, y, title, fontsize=17, fontweight="bold", va="top")
+    fig.text(0.012, y - 0.9 / fig.get_figheight() * 0.36, sub, fontsize=10, color=TEXT2, va="top")
+
+
+def _end_label(ax, x: float, y: float, text: str, bold: bool = False) -> None:  # type: ignore[no-untyped-def]
+    ax.annotate(text, (x, y), xytext=(8, 0), textcoords="offset points", va="center", fontsize=10,
+                fontweight="bold" if bold else "normal", bbox=dict(fc=SURF, ec="none", pad=1.5), zorder=5,
+                annotation_clip=False)
+
+
+def fight(r: Result, out: Path, subtitle: str = "") -> None:
+    # Imported here so the engine, evaluate and the tests do not need matplotlib.
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -17,90 +60,114 @@ def fight(r: Result, out: Path, title: str = "") -> None:
 
     if r.events is None:
         raise ValueError("the fight was simulated without record=True")
+    _style(plt)
     end = r.end_ms / 1000
     ev = r.events
-    t = [0.0]
-    direct = [0.0]
-    burn = [0.0]
-    stacks_t = [0.0]
-    stacks = [0.0]
-    for ms, _, kind, dmg, st in ev:
+
+    # Cumulative series, one point per damage instance.
+    t, direct, burn = [0.0], [0.0], [0.0]
+    st_t, st = [0.0], [0.0]
+    for ms, _, kind, dmg, stacks in ev:
         s = ms / 1000
         if dmg:
+            is_burn = kind.startswith("burn")
             t.append(s)
-            direct.append(direct[-1] + (0.0 if kind.startswith("burn") else dmg))
-            burn.append(burn[-1] + (dmg if kind.startswith("burn") else 0.0))
-        if st != stacks[-1]:
-            stacks_t.append(s)
-            stacks.append(st)
-    t.append(end)
-    direct.append(direct[-1])
-    burn.append(burn[-1])
-    stacks_t.append(end)
-    stacks.append(stacks[-1])
+            direct.append(direct[-1] + (0.0 if is_burn else dmg))
+            burn.append(burn[-1] + (dmg if is_burn else 0.0))
+        if stacks != st[-1]:
+            st_t.append(s)
+            st.append(stacks)
+    t.append(end); direct.append(direct[-1]); burn.append(burn[-1])
+    st_t.append(end); st.append(st[-1])
     total = [d + b for d, b in zip(direct, burn)]
 
     lanes = list(r.uids)
-    fig, (ax_d, ax_s, ax_e) = plt.subplots(
-        3, 1, figsize=(11, 9), sharex=True,
-        gridspec_kw={"height_ratios": [3, 1.3, 0.35 * len(lanes) + 0.6]})
+    height = 10.5 + 0.18 * len(lanes)
+    fig, axs = plt.subplots(3, 1, figsize=(13, height), sharex=True,
+                            gridspec_kw={"height_ratios": [3, 1.2, 0.3 * len(lanes) + 0.4], "hspace": 0.3,
+                                         "top": 1 - 1.05 / height, "left": 0.07, "right": 0.9, "bottom": 0.05})
+    _header(fig, f"{r.name} | simulated fight",
+            subtitle or f"{end:g} s, ended by {r.ended_by.replace('_', ' ')}. One roll sequence: rerun with "
+                        "another --seed, or use evaluate for the distribution. Not validated against the raid.")
 
-    ax_d.step(t, total, where="post", color="black", lw=1.8, label=f"total {human(total[-1])}")
-    ax_d.step(t, burn, where="post", color="tab:orange", lw=1.3, label=f"burn {human(burn[-1])}")
-    ax_d.step(t, direct, where="post", color="tab:blue", lw=1.3, label=f"direct {human(direct[-1])}")
-    ax_d.yaxis.set_major_formatter(FuncFormatter(lambda v, _: human(v)))
-    ax_d.set_ylabel("cumulative damage")
-    ax_d.legend(loc="upper left")
+    # ---------------------------------------------------------------- damage
+    ax = axs[0]
+    ax.step(t, burn, where="post", color=ORANGE, lw=2)
+    ax.step(t, direct, where="post", color=AQUA, lw=2)
+    ax.step(t, total, where="post", color=BLUE, lw=2.4, zorder=3)
+    lab = [(total[-1], f"total  {fmt(total[-1])}", True), (burn[-1], f"burn  {fmt(burn[-1])}", False),
+           (direct[-1], f"direct  {fmt(direct[-1])}", False)]
+    # Keep end labels apart when total and burn finish close together.
+    top = max(total) or 1.0
+    placed: list[float] = []
+    for v, text, bold in sorted(lab, reverse=True):
+        y = v
+        for p in placed:
+            if abs(p - y) < 0.06 * top:
+                y = p - 0.06 * top
+        placed.append(y)
+        _end_label(ax, end, y, text, bold)
     if not r.burn_known:
-        ax_d.text(0.5, 0.5, "burn damage unknown: totals are direct damage only", transform=ax_d.transAxes,
-                  ha="center", color="red")
+        ax.text(0.5, 0.5, "burn damage unknown: the total is direct damage only", transform=ax.transAxes,
+                ha="center", color=CRIT, fontsize=11)
+    for ms, uid, kind, _, _ in ev:
+        if kind.startswith("skill"):
+            x = ms / 1000
+            y = max((v for tt, v in zip(t, total) if tt < x), default=0.0)
+            miss = kind == "skill_miss"
+            ax.plot([x], [y], marker="o", ms=6.5, color=MUTED if miss else BLUE, mec=SURF, mew=1.2, zorder=4)
+            ax.annotate(f"{uid} skill{' (miss)' if miss else ''}", (x, y), xytext=(-6, 7), textcoords="offset points",
+                        ha="right", fontsize=9, color=TEXT2 if miss else TEXT, bbox=dict(fc=SURF, ec="none", pad=1))
+    ax.set_ylim(0, top * 1.12)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: fmt(v) if v else "0"))
+    ax.set_title("Cumulative damage")
 
-    ax_s.step(stacks_t, stacks, where="post", color="tab:red")
-    ax_s.set_ylabel("burn stacks")
+    # ---------------------------------------------------------------- burn stacks
+    ax = axs[1]
+    ax.step(st_t, st, where="post", color=YELLOW, lw=2)
+    _end_label(ax, end, st[-1], f"{st[-1]:g}")
+    ax.set_ylim(0, max(st) * 1.2 or 1)
+    ax.set_title("Burn stacks on the enemy")
 
-    style = {
-        "hit": ("|", "tab:blue", 9), "crit": ("|", "tab:purple", 14), "miss": ("x", "0.6", 5),
-        "skill": ("*", "tab:blue", 11), "skill_crit": ("*", "tab:purple", 14), "skill_miss": ("x", "0.6", 7),
-        "burn": (".", "tab:orange", 5), "burn_crit": ("o", "tab:red", 5), "inflict": ("^", "tab:green", 4),
+    # ---------------------------------------------------------------- item lanes
+    ax = axs[2]
+    style = {  # kind: (label, marker, colour, size, lane offset)
+        "hit": ("hit", "o", BLUE, 22, 0.0), "crit": ("crit", "o", ORANGE, 46, 0.0),
+        "miss": ("miss", "x", MUTED, 22, 0.0),
+        "skill": ("skill", "D", BLUE, 34, 0.0), "skill_crit": ("skill crit", "D", ORANGE, 46, 0.0),
+        "skill_miss": ("skill miss", "D", MUTED, 30, 0.0),
+        "inflict": ("burn inflicted", "^", AQUA, 16, -0.27),
+        "burn": ("burn proc", "o", YELLOW, 12, 0.27), "burn_crit": ("burn crit", "o", CRIT, 26, 0.27),
     }
-    pts: dict[str, list[tuple[float, int]]] = defaultdict(list)
+    pts: dict[str, list[tuple[float, float]]] = defaultdict(list)
     for ms, uid, kind, _, _ in ev:
         if uid in lanes:
-            # Offset kinds vertically inside a lane so marks at the same instant stay visible.
-            dy = {"inflict": 0.28, "burn": -0.28, "burn_crit": -0.28}.get(kind, 0.0)
-            pts[kind].append((ms / 1000, lanes.index(uid) + dy))
-    for kind, (marker, color, size) in style.items():
+            pts[kind].append((ms / 1000, lanes.index(uid) + style[kind][4]))
+    for kind, (label, marker, colour, size, _) in style.items():
         if pts[kind]:
             xs, ys = zip(*pts[kind])
-            ax_e.scatter(xs, ys, marker=marker, c=color, s=size * 4, label=kind, linewidths=1.2)
-    ax_e.set_yticks(range(len(lanes)), lanes)
-    ax_e.set_ylim(len(lanes) - 0.5, -0.5)
-    ax_e.set_xlabel("time (s)")
-    ax_e.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=9, fontsize=8, frameon=False)
+            ax.scatter(xs, ys, marker=marker, c=colour, s=size, label=label, linewidths=1.3 if marker == "x" else 0.6,
+                       edgecolors=SURF if marker != "x" else None, zorder=3)
+    ax.set_yticks(range(len(lanes)), lanes, color=TEXT)
+    ax.set_ylim(len(lanes) - 0.5, -0.5)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_title("What each item did")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.18, 0.99), ncols=len(style), frameon=False, fontsize=8.5,
+              handletextpad=0.2, columnspacing=1.0)
 
+    # ---------------------------------------------------------------- condition marks
     merged: dict[int, list[str]] = defaultdict(list)
     for ms, label in r.marks:
         merged[ms].append(label)
     for ms, labels in sorted(merged.items()):
-        for ax in (ax_d, ax_s, ax_e):
-            ax.axvline(ms / 1000, color="0.4", ls="--", lw=0.8)
-        ax_d.annotate("\n".join(labels), (ms / 1000, 1.0), xycoords=("data", "axes fraction"),
-                      xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8, color="0.3")
+        for a in axs:
+            a.axvline(ms / 1000, color=TEXT2, lw=1, ls=(0, (4, 3)), zorder=1)
+        axs[0].text(ms / 1000 + 0.08, top * 1.1, "\n".join(labels), fontsize=8.5, color=TEXT2, va="top")
 
-    # Skill casts, on the total curve: a cast and its burn activations land at the same instant.
-    for ms, uid, kind, _, _ in ev:
-        if kind in ("skill", "skill_crit", "skill_miss"):
-            x = ms / 1000
-            y = max((v for tt, v in zip(t, total) if tt <= x), default=0.0)
-            ax_d.plot([x], [y], marker="*", ms=12, color="tab:purple" if kind == "skill_crit" else "0.6" if kind == "skill_miss" else "tab:blue",
-                      zorder=5)
-            ax_d.annotate(f"{uid} skill" + (" miss" if kind == "skill_miss" else ""), (x, y), xytext=(-4, 6),
-                          textcoords="offset points", ha="right", fontsize=8)
-
-    for ax in (ax_d, ax_s, ax_e):
-        ax.set_xlim(0, end)
-        ax.grid(axis="x", alpha=0.3)
-    ax_d.set_title(title or f"{r.name}: {human(r.total())} in {end:.2f}s (ended by {r.ended_by})", pad=34)
-    fig.tight_layout()
-    fig.savefig(out, dpi=130)
+    for a in axs:
+        a.set_xlim(0, end)
+        a.grid(axis="x", visible=False)
+        a.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}s"))
+    fig.savefig(out, dpi=160)
     plt.close(fig)
