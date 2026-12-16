@@ -655,3 +655,98 @@ shape = [[0, 0]]
 # Start of Battle: lose 3.27M HP (1.5 u), gain 6.54M Block (3 u) and 2 Vamp.
 # Vamp: on hit, 50% chance to heal 109.0K HP (0.05 u).
 effects = [{ id = "bloodletting", trigger = "battle_start", action = "unsupported" }]
+
+# Supply-8 bag items read from the stash (screenshots 5428-5435), none used in a recorded fight.
+# The stash grid is 8 cells wide here.
+
+[red_rose_rapier]
+name = "Red Rose Rapier"
+category = "weapon"
+tags = ["sword"]
+supply = 8
+shape = [[0, 0], [0, 1], [0, 2], [0, 3]]
+damage = 1.1
+cooldown = 1.5
+accuracy = 0.90
+# Locked for Sigma: obtainable when [Rose] reaches 7 stars.
+# Start of Battle: gain 3 Spike. On Hit: activate Spike 1 time.
+effects = [{ id = "thorns", trigger = "on_hit", action = "unsupported" }]
+
+[miracle_sword]
+name = "Miracle Sword"
+category = "weapon"
+tags = ["sword"]
+supply = 8
+shape = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]]
+damage = 2.8
+cooldown = 1.9
+accuracy = 0.95
+# Links sit beside the third and fourth cells only.
+slots = [{ cells = [[-1, 2], [-1, 3], [1, 2], [1, 3]] }]
+# Locked for Sigma: obtainable when [Kai] reaches 7 stars.
+# Start of Battle: for each linked Armor, DMG dealt increases by 25%.
+effects = [{ id = "miracle", trigger = "battle_start", action = "unsupported" }]
+
+[blood_frenzy]
+name = "Blood Frenzy"
+category = "weapon"
+tags = ["blunted"]
+supply = 8
+#  H H H
+#  . H H
+#  . H .
+#  . H .
+shape = [[0, 0], [1, 0], [2, 0], [1, 1], [2, 1], [1, 2], [1, 3]]
+damage = 3.0
+cooldown = 2.2
+accuracy = 0.85
+# Locked for Sigma: obtainable when [Bjorn] reaches 5 stars.
+# Start of Battle: gain 6 Vamp. On 15% HP Loss: ATK DMG increases by 1.64M (0.5 ATK).
+effects = [{ id = "frenzy", trigger = "battle_start", action = "unsupported" }]
+
+[blood_demon_sword]
+name = "Blood Demon Sword"
+category = "weapon"
+tags = ["sword"]
+supply = 8
+shape = [[0, 0], [0, 1], [0, 2], [0, 3]]
+damage = 2.0
+cooldown = 1.8
+accuracy = 0.90
+# Locked for Sigma: obtainable when [Darkan] reaches 7 stars.
+# Start of Battle: lose 4.36M HP (2 u), gain 8.72M Block (4 u) and 4 Vamp.
+# On Hit: lose 2.18M HP (1 u) and increase ATK DMG by an amount the tooltip cuts off.
+effects = [{ id = "bloodlust", trigger = "on_hit", action = "unsupported" }]
+
+[mithril_armor]
+name = "Mithril Armor"
+category = "armor"
+supply = 8
+shape = [[0, 0], [1, 0], [0, 1], [1, 1]]
+# Both cells above, and one on each side of the top row.
+slots = [{ cells = [[0, -1], [1, -1], [-1, 0], [2, 0]] }]
+# Locked for Sigma: obtainable when [Rebecca] reaches 7 stars.
+# Reduce Weapon DMG taken by 20%. Start of Battle: gain 8.72M Block (4 u), plus 1.09M (0.5 u) per Armor.
+effects = [{ id = "mithril", trigger = "battle_start", action = "unsupported" }]
+
+[lithinum_greatshield]
+name = "Lithinum Greatshield"
+category = "armor"
+supply = 8
+shape = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]]
+# Four cells down each side, one past the shield's last row.
+slots = [{ cells = [[-1, 0], [-1, 1], [-1, 2], [-1, 3], [2, 0], [2, 1], [2, 2], [2, 3]] }]
+# Locked for Sigma: obtainable when [Bjorn] reaches 7 stars.
+# When losing HP from a linked Item: gain 1.74M Max HP (0.8 u).
+# When Hit: 50% chance to reduce DMG taken by 30%.
+effects = [{ id = "bulwark", action = "unsupported" }]
+
+[bloody_crown]
+name = "Bloody Crown"
+category = "armor"
+supply = 8
+shape = [[0, 0], [1, 0]]
+# Locked for Sigma: obtainable when [Darkan] reaches 5 stars.
+# Start of Battle: lose 7.63M HP (3.5 u), gain 15.26M Block (7 u) and 4 Vamp.
+# Every 3.5s: steal 5 random buffs from the enemy.
+effects = [{ id = "tribute", trigger = "battle_start", action = "unsupported" }]
