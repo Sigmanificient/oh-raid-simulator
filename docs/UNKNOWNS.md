@@ -40,6 +40,18 @@ What is still wrong:
   (about 19 times the non-crit value, with crit-marked floats on screen).
   With `--set debuff_infliction_procs_burn=false --set activate_burn_rolls=true` the raid simulates at
   10.4B +- 2.2B and R5 at 10.5B +- 2.7B, but R2 to R4 then die 0.8 to 2.1 s late. No single rule set fits both modes yet.
+- Three players' raid fights (400 runs each, each fight with its own measured HP curve):
+
+  | Fight | Observed | Default rules | Without the "DMG +80% at HP <= 50%" blessing | `activate_burn_rolls=true` |
+  |---|---|---|---|---|
+  | Sigma | 6.50B | 17.0B | 11.6B | 14.3B |
+  | JBlazer 1 / 2 | 8.41B / 7.32B | 11.4B | 7.8B | 8.9B |
+  | Basil 1 / 2 (has no such blessing) | 2.65B / 2.98B | 3.7B | (same) | 3.2B |
+
+  Basil's simulated timeline sits inside the p5-p95 band from 6 s to 10 s and runs ahead after the second Flame
+  Surge (~11 s), while his simulated burn stacks end 20% low (172 against 218-220). Both JBlazer and Basil show
+  damage and burn stacks before any item can fire (Basil: 26M and 5 stacks at 0.48 s); the source is unknown.
+  Sigma stays far off under every rule set, so his profile is the next thing to recheck.
 - The boss's listed traits do not explain it: it cannot die and is immune to HP-based damage, with no evasion
   or burn resistance shown (`observations/sealed-manticore.toml`).
 - Stacks at kill time are about 20% low in R3 and R4.
