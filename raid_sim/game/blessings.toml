@@ -9,10 +9,9 @@ action = "burn_dmg_bonus"
 condition = "player_hp_below_half"
 
 [forbidden_power]
-# "Max DMG / Haste +X%". Inferred from measured fire times: cooldowns run X% faster once HP is below half.
-# The "Max DMG" part is not modelled.
-action = "haste"
-condition = "player_hp_below_half"
+# "Max DMG / Haste +X%": adds X% to the cap of the hero's Forbidden Power (25% for Darkan), so
+# 25% + 40% = 65% at zero HP. Fitted on measured fire times (docs/UNKNOWNS.md).
+action = "forbidden_power_cap"
 
 [crit_dmg]
 [sword_dmg]

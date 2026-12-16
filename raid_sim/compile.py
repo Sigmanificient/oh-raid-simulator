@@ -33,6 +33,7 @@ class Compiled:
     burn_dmg: float                         # static Burn DMG Increase
     passives: tuple[Effect, ...]
     haste_curve: tuple[tuple[int, float], ...]
+    weapon_dmg_curve: tuple[tuple[int, float], ...]   # (t_ms, multiplier on weapon damage): Forbidden Power
     scripted_player_hp: tuple[tuple[int, float], ...]
     warnings: tuple[str, ...]
 
@@ -111,7 +112,7 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
         items.append(CItem(
             idx=i, uid=p.uid, is_weapon=p.item.category == "weapon", is_spell=p.item.category == "spell",
             damage=a.damage if a else 0.0, cooldown_ms=a.cooldown_ms if a else None,
-            accuracy=a.accuracy if a else 0.0, crit_chance=a.crit_chance if a else 0.0,
+            accuracy=_accuracy(a.accuracy, profile.accuracy, mech) if a else 0.0, crit_chance=a.crit_chance if a else 0.0,
             skill_damage=p.skill_damage, skill_cooldown_ms=p.skill_cooldown_ms,
             by_trigger={k: tuple(v) for k, v in by.items()},
         ))
@@ -133,34 +134,60 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
     if profile.unapplied:
         warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
     return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, profile.burn_dmg,
-                    profile.passives, _haste_curve(profile, mech, hp_curve), hp_curve, tuple(warnings))
+                    profile.passives, _haste_curve(profile, mech, hp_curve), _forbidden_power(profile, mech, hp_curve),
+                    hp_curve, tuple(warnings))
+
+
+def _accuracy(item: float, hero: float, mech: Mechanics) -> float:
+    if not hero or mech.hero_accuracy == "off":
+        return item
+    return max(0.0, item + hero if mech.hero_accuracy == "points" else item * (1.0 + hero))
+
+
+def _forbidden_power(profile: Profile, mech: Mechanics, hp_curve: tuple[tuple[int, float], ...]) -> tuple[tuple[int, float], ...]:
+    """(t_ms, 1 + cap x missing HP fraction), the Forbidden Power multiplier on weapon DMG and Haste.
+
+    The HP curve is a step function, so this is one too. With forbidden_power_from_first_loss, the
+    HP missing at battle start (Darkan opens at half HP) does not count until HP first drops.
+    """
+    if not profile.forbidden_power or profile.hp is None or not hp_curve:
+        return ((0, 1.0),)
+    out = [(0, 1.0)]
+    for t, h in hp_curve:
+        if t == 0 and mech.forbidden_power_from_first_loss:
+            continue
+        v = 1.0 + profile.forbidden_power * max(0.0, 1.0 - h / profile.hp)
+        if t == 0:
+            out[0] = (0, v)
+        elif v != out[-1][1]:
+            out.append((t, v))
+    return tuple(out)
 
 
 def _haste_curve(profile: Profile, mech: Mechanics, hp_curve: tuple[tuple[int, float], ...]) -> tuple[tuple[int, float], ...]:
-    """(t_ms, speed) for every cooldown. Factors multiply: Item Haste, haste blessings, and the
-    measured extra at low HP. HP-conditional factors switch on when the HP curve crosses their threshold."""
+    """(t_ms, speed) for every cooldown. Factors multiply: Item Haste, haste blessings (unconditional,
+    or switching on when HP drops below half), and Forbidden Power, which follows missing HP."""
     speed = 1.0 + profile.item_haste
     hastes = [e for e in profile.passives if e.action == "haste"]
     for e in hastes:
         if not e.condition:
             speed *= 1.0 + e.amount
-    steps: dict[int, float] = {}
+    below_half = None
     if profile.hp is not None:
         below_half = next((t for t, h in hp_curve if h < 0.5 * profile.hp), None)
-        quarter = next((t for t, h in hp_curve if h <= 0.25 * profile.hp * (1 + 1e-9)), None)
-        if below_half is not None:
+    def at(t: int) -> float:
+        v = speed
+        if below_half is not None and t >= below_half:
             for e in hastes:
                 if e.condition == "player_hp_below_half":
-                    steps[below_half] = steps.get(below_half, 1.0) * (1.0 + e.amount)
-        if quarter is not None and mech.low_hp_extra_haste:
-            steps[quarter] = steps.get(quarter, 1.0) * (1.0 + mech.low_hp_extra_haste)
-    curve = [(0, speed)]
-    for t in sorted(steps):
-        speed *= steps[t]
-        if t == 0:
-            curve[0] = (0, speed)
-        else:
-            curve.append((t, speed))
+                    v *= 1.0 + e.amount
+        return v * [f for ts, f in fp if ts <= t][-1]
+    fp = _forbidden_power(profile, mech, hp_curve)
+    times = sorted({0, *(t for t, _ in fp), *([below_half] if below_half is not None else [])})
+    curve = [(0, at(0))]
+    for t in times[1:]:
+        if at(t) != curve[-1][1]:
+            curve.append((t, at(t)))
     return tuple(curve)
 
 

@@ -133,6 +133,18 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         return base if haste[i] == 0.0 else max(1, round(base / (1.0 + haste[i])))
 
     segs = c.haste_curve or ((0, 1.0),)
+    fp = c.weapon_dmg_curve or ((0, 1.0),)
+
+    def weapon_mult(i: int, t: int) -> float:
+        """Forbidden Power on weapon damage: the multiplier in force at t."""
+        if not items[i].is_weapon:
+            return 1.0
+        v = 1.0
+        for ts, f in fp:
+            if ts > t:
+                break
+            v = f
+        return v
 
     def after(t: int, work: float) -> int:
         """Time at which `work` ms of cooldown, started at t, completes under the profile's haste curve."""
@@ -233,7 +245,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         it = items[i]
         attacks[i] += 1
         hit, crit, dmg = resolve_hit(it.damage, it.accuracy, it.crit_chance, m.crit_multiplier,
-                                     m.direct_multiplier, rolls, it.uid)
+                                     m.direct_multiplier * weapon_mult(i, t), rolls, it.uid)
         log(t, f"{it.uid} attack: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
         if events is not None:
             events.append((t, it.uid, ("crit" if crit else "hit") if hit else "miss", dmg if hit else 0.0, burn.stacks))
@@ -280,7 +292,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             it = items[i]
             skill_casts[i] += 1
             hit, crit, dmg = resolve_hit(it.skill_damage or 0.0, it.accuracy if m.skill_uses_accuracy else 1.0,
-                                         it.crit_chance, m.crit_multiplier, m.direct_multiplier, rolls,
+                                         it.crit_chance, m.crit_multiplier, m.direct_multiplier * weapon_mult(i, t), rolls,
                                          it.uid + ":skill", m.skill_can_crit)
             log(t, f"{it.uid} skill: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
             if events is not None:

@@ -20,6 +20,7 @@ TRIGGERS = frozenset({
 ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
     "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "cooldown_add", "unsupported",
+    "forbidden_power_cap",
 })
 CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
@@ -65,6 +66,9 @@ class Artifact:
 class Hero:
     supply: tuple[tuple[int, int], ...]         # (stars, bag supply capacity)
     hp_curve: tuple[tuple[int, float], ...]     # (t_ms, fraction of max HP), () = no self-drain
+    # Forbidden Power: weapon DMG and Haste + cap x missing HP fraction; accuracy change in points.
+    forbidden_power: float = 0.0
+    accuracy: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -112,6 +116,8 @@ class Profile:
     burn_inflict: float = 0.0               # Burn Inflict Increase
     passives: tuple[Effect, ...] = ()       # effects not tied to a bag item (blessings)
     hp_curve: tuple[tuple[int, float], ...] = ()    # (t_ms, hp), from the hero's self-drain
+    forbidden_power: float = 0.0            # cap: hero ability plus blessing
+    accuracy: float = 0.0                   # hero accuracy change, in points
     unapplied: tuple[str, ...] = ()         # referenced elements the engine does not use yet
 
 
@@ -173,7 +179,9 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
         backpacks={k: tuple(v["mask"]) if "mask" in v else None for k, v in _toml(game_dir / "backpacks.toml").items()},
         artifacts=artifacts,
         heroes={k: Hero(tuple((int(st), int(n)) for st, n in v.get("supply", {}).items()),
-                        tuple((round(t * 1000), float(f)) for t, f in v.get("hp_curve", ())))
+                        tuple((round(t * 1000), float(f)) for t, f in v.get("hp_curve", ())),
+                        float(v.get("forbidden_power", {}).get("cap", 0.0)),
+                        float(v.get("forbidden_power", {}).get("accuracy", 0.0)))
                 for k, v in _toml(game_dir / "heroes.toml").items()},
         pets=frozenset(_toml(game_dir / "pets.toml")),
         auras=frozenset(_toml(game_dir / "auras.toml")),
@@ -242,12 +250,14 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
     unapplied = []
     supply = None
     hp_curve: tuple[tuple[int, float], ...] = ()
+    fp_cap = accuracy = 0.0
     if "hero" in raw:
         hero = game.heroes[_ref(raw["hero"], game.heroes, "hero", where)]
         stars = raw["hero"]["stars"]
         if stars not in dict(hero.supply):
             raise ValueError(f"{where}: supply of {raw['hero']['ref']} at {stars} star(s) is not in heroes.toml")
         supply = dict(hero.supply)[stars]
+        fp_cap, accuracy = hero.forbidden_power, hero.accuracy
         if "hp" in stats:
             hp_curve = tuple((t, f * stats["hp"]) for t, f in hero.hp_curve)
     if "aura" in raw:
@@ -257,7 +267,11 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
     passives = []
     for kind, value in raw.get("blessings", {}).items():
         d = game.blessings[_ref(kind, game.blessings, "blessing", where)]
-        if "action" in d:
+        if d.get("action") == "forbidden_power_cap":
+            if not fp_cap:
+                raise ValueError(f"{where}: blessing {kind} needs a hero with Forbidden Power")
+            fp_cap += value / 100
+        elif "action" in d:
             passives.append(_effect({"id": kind, "amount": value / 100, **d}, f"blessings.toml:{kind}"))
         else:
             unapplied.append(f"blessing {kind}")
@@ -322,7 +336,8 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
                              round(sk["cooldown"] * 1000) if sk else None, effects))
     return Profile(raw["name"], mask, supply, tuple(placed), stats.get("hp"), stats.get("atk"),
                    stats.get("crit_rate", 0.0), stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0),
-                   stats.get("burn_inflict_increase", 0.0), tuple(passives), hp_curve, tuple(unapplied))
+                   stats.get("burn_inflict_increase", 0.0), tuple(passives), hp_curve, fp_cap, accuracy,
+                   tuple(unapplied))
 
 
 def load_profile(path: Path, game: Game | None = None) -> Profile:

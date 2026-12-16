@@ -4,6 +4,16 @@
 [darkan]
 name = "Darkan"
 supply = { 1 = 11 }
+# Hero abilities (screenshots 5439-5442):
+#   Price of the Pact: every 2 s, lose 1.09M HP (0.5 u) then gain 1.09M Block. In fight the HP steps
+#     are 1.221M = 1.09M x 1.12 (the HP blessing); together with Infernal Shield it makes hp_curve below.
+#   Forbidden Power: Accuracy -6%, but all weapon DMG and Haste increase up to 25% in proportion to
+#     missing HP. The Forbidden Power blessing raises the 25% (see blessings.toml).
+#   Exclusive items: Blood Demon Stone can be bought in the Shop; Blood Demon Sword is merged from a
+#     sword and a Blood Demon Stone. Ownership: [All] Total HP +14% (inside the stat sheet).
+#   Supplies: Blood Stone, a dagger, Blood Demon Stone; Serrated Sword at 3 stars, Bloody Crown at 5,
+#     Blood Demon Sword at 7.
+forbidden_power = { cap = 0.25, accuracy = -0.06 }
 # Measured in six fights with Infernal Shield equipped: half HP after the opening trade, then
 # 5% steps (counted under Darkan on the result screen) down to 5%. Same curve against every enemy.
 hp_curve = [[0, 0.50], [1.5, 0.45], [2.8, 0.40], [3.4, 0.35], [4.0, 0.30], [5.15, 0.25], [6.2, 0.15], [7.3, 0.10], [8.3, 0.05]]

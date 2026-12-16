@@ -61,10 +61,11 @@ def main(argv: list[str] | None = None) -> int:
               f"{sum(p.item.supply or 0 for p in profile.items)}/{profile.supply}, "
               f"cooldown speed {' -> '.join(f'{v:.2f}x from {t / 1000:g}s' for t, v in c.haste_curve)}")
         print("computed bag tooltips, compare with the game:")
-        for it, cd in zip(c.items, bag_view_cooldowns(c)):
+        for it, p, cd in zip(c.items, profile.items, bag_view_cooldowns(c)):
             if it.damage:
+                acc = p.attack.accuracy if p.attack else it.accuracy        # as the bag shows it, before the hero's change
                 print(f"  {it.uid}  {report.human(it.damage):>8}  {'-' if cd is None else f'{cd / 1000:.1f}s':>5}  "
-                      f"{it.accuracy:.0%}  {it.crit_chance:.0%}"
+                      f"{acc:.0%}  {it.crit_chance:.0%}"
                       + (f"   skill {report.human(it.skill_damage)} / {it.skill_cooldown_ms / 1000:g}s" if it.skill_damage else ""))
         print(report.caveats(c))
         return 0

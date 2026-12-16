@@ -20,7 +20,8 @@ class Mechanics:
     debuff_infliction_procs_burn: bool = True       # such an infliction counts as a hit for the burn proc
     burn_damage_per_stack: float | None = None      # None: burn_base_per_atk x the profile's ATK
     burn_base_per_atk: float = 0.1072               # burn damage per stack before bonuses, as a share of ATK
-    low_hp_extra_haste: float = 0.10                # extra speed once HP is at or below a quarter of max
+    forbidden_power_from_first_loss: bool = True    # Forbidden Power counts missing HP only from the first HP loss
+    hero_accuracy: str = "points"           # "points": hero accuracy change added to item accuracy | "relative" | "off"
     burn_crit_accumulates: bool = True              # "+3% Burn Crit Rate when dealing burn DMG" adds up per proc
     burn_tick_ms: int | None = None
     burn_activation_consumes: bool = False
@@ -45,8 +46,9 @@ STATUS: dict[str, str] = {
     "debuff_infliction_procs_burn": "inferred (gloves have damage rows of 47-52M per activation, close to a weapon's 60-76M per hit; with it rounds 2-4 kill times fit within 0.5 stdev)",
     "burn_damage_per_stack": "observed (nine Burn tooltip readings fit stacks x base x (1 + additive bonuses) within 0.04%)",
     "burn_base_per_atk": "inferred from one profile (base 341.92K fitted on nine tooltip readings, ATK 3.19M)",
-    "low_hp_extra_haste": "measured, cause unknown (cooldowns run a further x1.10 from about 5 s, when HP reaches a quarter)",
-    "burn_crit_accumulates": "inferred, low confidence (raid burn floats roughly double late in the fight; flat 3% gives half the observed total)",
+    "forbidden_power_from_first_loss": "fitted (fire times: rms 0.18 s with the bonus starting at the first HP loss, 0.38 s counting the 50% opening HP from 0 s)",
+    "hero_accuracy": "stated by the hero ability (Darkan: 'Accuracy decreases by 6%'); points or relative, and whether bag tooltips already include it, are not checked",
+    "burn_crit_accumulates": "observed rising (Deep Cavern burn floats: 40% crit over the first 5 procs, 85-90% after 10; a constant rate is rejected, p ~ 2e-4); the recording also suggests a ~40% base, which the engine does not add yet",
     "burn_tick_ms": "unknown",
     "activate_burn_rolls": "unknown (a Deep Cavern cast landed about 9 procs at once, raid casts show about 2 to 5)",
     "burn_activation_consumes": "inferred false (raid burn counter never decreases)",

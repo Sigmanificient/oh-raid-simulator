@@ -17,7 +17,7 @@ from raid_sim.mechanics import Mechanics
 ROOT = Path(__file__).parent.parent
 GAME = load_game()
 GAME = replace(GAME, backpacks={**GAME.backpacks, "grid": ("###", "###")},
-               heroes={**GAME.heroes, "tiny": Hero(((1, 3),), ()), "drain": Hero(((1, 99),), ((0, 0.5), (3000, 0.4)))})
+               heroes={**GAME.heroes, "tiny": Hero(((1, 3),), ()), "drain": Hero(((1, 99),), ((0, 0.5), (3000, 0.4)), forbidden_power=0.25)})
 
 
 def profile(items: list[dict] | dict[str, dict], bag: str = "", **top: object):
@@ -146,16 +146,38 @@ class Timing(unittest.TestCase):
         club = [{"ref": "club", **atk()}]
         fast = compile_profile(profile(club, stats={"item_haste": 1.0}))
         self.assertEqual(simulate(fast, 15_000, ALWAYS).attacks[0], 14)                   # every 1 s: 1..14
-        # Hero drains to 40% HP at 3 s; the blessing doubles speed from there.
-        p = profile(club, hero={"ref": "drain", "stars": 1}, stats={"hp": 100.0}, blessings={"forbidden_power": 100})
+        # Hero opens at half HP and drops to 40% at 3 s. Forbidden Power cap 0.25 + blessing 1.42 = 1.67:
+        # nothing before the first loss, then 1 + 1.67 x 0.6 = 2.0 from 3 s.
+        p = profile(club, hero={"ref": "drain", "stars": 1}, stats={"hp": 100.0}, blessings={"forbidden_power": 142})
         c = compile_profile(p)
-        self.assertEqual(c.haste_curve, ((0, 1.0), (3000, 2.0)))
-        # 2 s cooldown: first at 2.0; next has 1 s at x1 then 0.5 s at x2 -> 3.5; then every 1 s up to 14.5
+        self.assertEqual(len(c.haste_curve), 2)
+        self.assertEqual(c.haste_curve[0], (0, 1.0))
+        self.assertAlmostEqual(c.haste_curve[1][1], 2.002, places=6)
+        self.assertEqual(c.weapon_dmg_curve, c.haste_curve)                              # same multiplier on weapon DMG
+        # 2 s cooldown: first at 2.0; next has 1 s at x1 then 0.5 s at x2 -> 3.5; then every ~1 s up to 14.5
         self.assertEqual(simulate(c, 15_000, ALWAYS).attacks[0], 13)
-        sigma = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml")).haste_curve
-        self.assertEqual([t for t, _ in sigma], [0, 1500, 5150])                          # below half, then a quarter
-        for (_, got), want in zip(sigma, (1.13, 1.58, 1.74)):                             # measured from fire times
-            self.assertAlmostEqual(got, want, delta=0.005)
+        with self.assertRaises(ValueError):                                              # blessing without the ability
+            profile(club, stats={"hp": 100.0}, blessings={"forbidden_power": 40})
+
+    def test_forbidden_power_reproduces_measured_fire_times(self) -> None:
+        sigma = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"))
+        segs = sigma.haste_curve
+        def fires(cd: float) -> list[float]:
+            out, acc, t, dt = [], 0.0, 0.0, 0.002
+            while t < 15.0:
+                acc += [v for ts, v in segs if ts <= t * 1000][-1] * dt
+                t += dt
+                if acc >= cd:
+                    out.append(t)
+                    acc -= cd
+            return out
+        with open(ROOT / "observations" / "2026-12-16-item-fire-times.toml", "rb") as f:
+            obs = tomllib.load(f)
+        cds = {"infernal_shield": 5.0, "club": 2.0, "longsword": 1.6, "training_sword": 1.8, "garnet_ring": 4.1}
+        errs = [min(abs(o - x) for x in fires(cd)) for fight in obs["fight"] for k, cd in cds.items() for o in fight.get(k, ())]
+        rms = (sum(e * e for e in errs) / len(errs)) ** 0.5
+        self.assertLess(rms, 0.2)                     # the old fitted two-step curve gave 0.31 s
+        self.assertGreater(len(errs), 150)
 
     def test_haste(self) -> None:
         p = profile({"C1": {"ref": "club", **atk(cd=2.2)}, "GL": {"ref": "gloves_of_plague", "grade": "epic"}}, bag="C1 GL ..\nC1 .. ..")
@@ -323,10 +345,12 @@ class Tooltips(unittest.TestCase):
         c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"))
         shown = dict(zip((it.uid for it in c.items), bag_view_cooldowns(c)))
         by = {it.uid: it for it in c.items}
+        tip = {p.uid: p.attack.accuracy for p in load_profile(ROOT / "profiles" / "sigma.toml").items if p.attack}
         for code, (dmg, cd, acc, crit) in obs["tooltips"].items():
             self.assertAlmostEqual(by[code].damage / dmg, 1.0, delta=3e-3, msg=code)     # ATK is known to 3 digits
             self.assertEqual(round(shown[code] / 1000, 1), cd, msg=code)
-            self.assertEqual((by[code].accuracy, by[code].crit_chance), (acc, crit), msg=code)
+            self.assertEqual((by[code].crit_chance, tip[code]), (crit, acc), msg=code)
+            self.assertAlmostEqual(by[code].accuracy, acc - 0.06, msg=code)        # in fight: Darkan's -6 points
         for code, (dmg, cd) in obs["skills"].items():
             self.assertAlmostEqual(by[code].skill_damage / dmg, 1.0, delta=3e-3)
             self.assertEqual(by[code].skill_cooldown_ms, cd * 1000)
