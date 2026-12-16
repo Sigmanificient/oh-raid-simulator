@@ -2080,3 +2080,537 @@ effect = "On Hit: Inflict 3 Freeze for 6s."
 footprint = ["F"]
 value = 3
 recipes = ["Intermediate Magic: Icicle Summon", "Ice Gloves"]
+
+[intermediate_magic_icicle_summon]
+name = "Intermediate Magic: Icicle Summon"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "spell", "ice"]
+damage = 1.6
+accuracy = 0.85
+effect = "On Hit: Inflict 6 Freeze for 6s."
+footprint = ["F", "F"]
+value = 6
+recipes = ["Advanced Magic: Crystal Fall", "Alchemy Magic: Ice Shield", "Alchemy Magic: Ice Spear"]
+components = ["Beginner Magic: Ice Beat", "Beginner Magic: Ice Beat"]
+
+[advanced_magic_crystal_fall]
+name = "Advanced Magic: Crystal Fall"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell", "ice"]
+damage = 2.3
+accuracy = 0.85
+effect = "On Hit: Inflict 6 Freeze for 8s."
+footprint = ["FF", "FF"]
+value = 12
+recipes = ["Fusion Magic: Icicle Rain"]
+components = ["Intermediate Magic: Icicle Summon", "Transformation Magic: Instant Freeze"]
+
+[fusion_magic_icicle_rain]
+name = "Fusion Magic: Icicle Rain"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell", "ice"]
+damage = 2.5
+accuracy = 0.85
+effect = "On Hit: Inflict 6 Freeze for 9s and 50% chance for an additional Attack."
+footprint = ["FF", "FF"]
+value = 16
+recipes = ["Ultimate Magic: Blizzard"]
+components = ["Advanced Magic: Crystal Fall", "Transformation Magic: Drizzle"]
+
+[ultimate_magic_blizzard]
+name = "Ultimate Magic: Blizzard"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "spell", "ice"]
+damage = 2.7
+accuracy = 0.85
+effect = "On Activation: Seal 3 random enemy item(s) for 1.8s and inflict 10 Freeze."
+footprint = ["FF", "FF"]
+value = 28
+components = ["Fusion Magic: Icicle Rain", "Alchemy Magic: Ice Shield"]
+
+[alchemy_magic_ice_spear]
+name = "Alchemy Magic: Ice Spear"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell", "ice"]
+damage = 2.0
+accuracy = 0.85
+effect = "On Hit: Inflict 10 Freeze for 3s and remove 2.0x Block."
+footprint = ["FF", "FF", "F."]
+value = 12
+recipes = ["Fusion Magic: Frost Edge"]
+components = ["Intermediate Magic: Icicle Summon", "Spear"]
+
+[beginner_magic_fire_bolt]
+name = "Beginner Magic: Fire Bolt"
+class = "wizard"
+grade = "common"
+tags = ["weapon", "spell", "flame"]
+damage = 2.2
+accuracy = 0.8
+footprint = ["F", "F", "F"]
+value = 6
+recipes = ["Intermediate Magic: Fireball", "Flame Gloves"]
+
+[intermediate_magic_fireball]
+name = "Intermediate Magic: Fireball"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "spell", "flame"]
+damage = 3.8
+accuracy = 0.75
+footprint = [".F", "FF", "FF"]
+value = 10
+recipes = ["Advanced Magic: Meteor", "Alchemy Magic: Dragon's Breath"]
+components = ["Beginner Magic: Fire Bolt", "Beginner Magic: Fire Bolt"]
+
+[advanced_magic_meteor]
+name = "Advanced Magic: Meteor"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell", "flame"]
+damage = 3.8
+accuracy = 0.75
+effect = "Increase DMG by 10% of ATK for every Burn inflicted."
+footprint = [".FF", "FFF", "FF."]
+value = 12
+recipes = ["Fusion Magic: Deep Impact"]
+components = ["Intermediate Magic: Fireball", "Rock", "Rock"]
+
+[fusion_magic_deep_impact]
+name = "Fusion Magic: Deep Impact"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell", "flame"]
+damage = 4.2
+accuracy = 0.75
+effect = "On Activation: Inflict 10 Burn. DMG increases for every 10 Burn inflicted."
+footprint = [".FF", "FFF", "FF."]
+value = 18
+recipes = ["Ultimate Magic: Apocalypse"]
+components = ["Advanced Magic: Meteor", "Transformation Magic: Spell Amplification"]
+
+[ultimate_magic_apocalypse]
+name = "Ultimate Magic: Apocalypse"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "spell", "flame"]
+damage = 4.5
+accuracy = 0.75
+effect = "Every Burn, increase DMG by 20% of ATK. Hit as Critical Hit on enemies with over 40 Burn. On Activation: Inflict 15 Burn (Activates 1 time per battle)."
+footprint = ["FFF", "FFF"]
+value = 34
+components = ["Fusion Magic: Deep Impact", "Fusion Magic: Firestorm"]
+
+[alchemy_magic_dragons_breath]
+name = "Alchemy Magic: Dragon's Breath"
+class = "wizard"
+grade = "legendary"
+tags = ["weapon", "spell", "flame"]
+damage = 2.8
+accuracy = 0.75
+effect = "On Activation: Inflict 3 Burn."
+footprint = ["FF.", "FFF"]
+value = 20
+components = ["Dragon", "Intermediate Magic: Fireball"]
+
+[intermediate_magic_spark]
+name = "Intermediate Magic: Spark"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "spell", "lightning"]
+damage = 1.0
+accuracy = 0.9
+effect = "Attack 0 ~ 1 more time(s). Start of Battle: linked Staff gains 15% Haste."
+footprint = ["F", "F", "S"]
+value = 6
+recipes = ["Advanced Magic: Thunderstrike", "Spark Gloves"]
+
+[advanced_magic_thunderstrike]
+name = "Advanced Magic: Thunderstrike"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell", "lightning"]
+damage = 1.2
+accuracy = 0.9
+effect = "Attack 0 ~ 2 more time(s). Hits Stunned enemies as Critical Hit. Start of Battle: linked Staff gains 15% Haste."
+footprint = ["F.", "FF", ".F", ".S"]
+value = 10
+recipes = ["Fusion Magic: Lightning Storm", "Fusion Magic: Firestorm"]
+components = ["Intermediate Magic: Spark", "Intermediate Magic: Spark"]
+
+[fusion_magic_lightning_storm]
+name = "Fusion Magic: Lightning Storm"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell", "lightning"]
+damage = 1.6
+accuracy = 0.9
+effect = "Attack 0 ~ 2 more time(s). Hits Stunned enemies as Critical Hit. Start of Battle: linked Staff gains 15% Haste."
+footprint = ["S.", "FF", "FF", ".S"]
+value = 16
+recipes = ["Thunder Dragon"]
+components = ["Advanced Magic: Thunderstrike", "Transformation Magic: Drizzle"]
+
+[fusion_magic_firestorm]
+name = "Fusion Magic: Firestorm"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell", "lightning", "flame"]
+damage = 1.5
+accuracy = 0.9
+effect = "Attack 0 ~ 2 more time(s). Hits as Critical Hit on enemies with over 40 Burn."
+footprint = ["F.", "FF", ".F"]
+value = 16
+recipes = ["Ultimate Magic: Apocalypse"]
+components = ["Advanced Magic: Thunderstrike", "Intermediate Magic: Ignite"]
+
+[beginner_magic_energy_bolt]
+name = "Beginner Magic: Energy Bolt"
+class = "wizard"
+grade = "common"
+tags = ["weapon", "spell"]
+damage = 1.5
+accuracy = 0.85
+footprint = ["FF"]
+value = 3
+recipes = ["Intermediate Magic: Magic Missile"]
+
+[intermediate_magic_magic_missile]
+name = "Intermediate Magic: Magic Missile"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "spell"]
+damage = 1.8
+accuracy = 0.85
+effect = "On Hit: 45% chance to activate again."
+footprint = ["F.", "FF"]
+value = 6
+recipes = ["Spell Thief"]
+components = ["Beginner Magic: Energy Bolt", "Beginner Magic: Energy Bolt"]
+
+[meow_missile]
+name = "Meow Missile"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell"]
+damage = 2.5
+accuracy = 0.85
+effect = "On Hit: 75% chance to activate again."
+footprint = ["F.", "FF"]
+value = -1
+components = ["Intermediate Magic: Magic Missile", "Magic Stone"]
+
+[transformation_magic_instant_freeze]
+name = "Transformation Magic: Instant Freeze"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "spell", "ice"]
+effect = "On Activation: After inflicting 3 Freeze, spend 25 Freeze for 0.25s to Stun."
+footprint = ["F", "F"]
+value = 5
+recipes = ["Frozen Dog", "Advanced Magic: Crystal Fall", "Frost Mage's Hat"]
+# The wiki types Ignite as Ice.
+
+[intermediate_magic_ignite]
+name = "Intermediate Magic: Ignite"
+class = "wizard"
+grade = "uncommon"
+tags = ["weapon", "spell", "ice"]
+effect = "On Activation: Inflict 10 Burn for 1s."
+footprint = ["FF"]
+value = 6
+recipes = ["Blazing Hound", "Flame Mage's Hat", "Lavafield Flask", "Fusion Magic: Firestorm"]
+
+[transformation_magic_charm]
+name = "Transformation Magic: Charm"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell"]
+effect = "On Activation: Remove 3 random buff(s) from the enemy."
+footprint = ["FF"]
+value = -1
+recipes = ["Witch's Mirror"]
+
+[transformation_magic_drizzle]
+name = "Transformation Magic: Drizzle"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell"]
+effect = "On Activation: 60% chance to activate linked Spell."
+footprint = ["S", "F", "F"]
+value = 5
+recipes = ["Transformation Magic: Deluge"]
+
+[transformation_magic_deluge]
+name = "Transformation Magic: Deluge"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell"]
+effect = "On Activation: Activate linked Spell."
+footprint = [".S.", "FFF", ".F."]
+value = 10
+
+[transformation_magic_spell_amplification]
+name = "Transformation Magic: Spell Amplification"
+class = "wizard"
+grade = "epic"
+tags = ["weapon", "spell"]
+effect = "On Activation: One linked Spell's DMG increased by 15% of ATK."
+footprint = ["..S..", ".S.S.", "S.S.S", "..F.."]
+value = 6
+recipes = ["Fusion Magic: Deep Impact", "Fusion Magic: Frost Edge"]
+
+[alchemy_magic_ice_shield]
+name = "Alchemy Magic: Ice Shield"
+class = "wizard"
+grade = "rare"
+tags = ["weapon", "spell", "ice"]
+effect = "On Activation: reduce DMG taken by 50% for 1s, and inflict 10 Freeze for 1s."
+footprint = ["FF", "FF"]
+value = 12
+recipes = ["Ultimate Magic: Blizzard"]
+
+[wizards_hat]
+name = "Wizard's Hat"
+class = "wizard"
+grade = "rare"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block. On linked Spell Activation: 20% chance to activate again."
+footprint = ["FF", "FF", "SS"]
+value = 10
+recipes = ["Flame Mage's Hat", "Frost Mage's Hat", "Hat Thief"]
+components = ["Leather Helmet", "Magic Stone"]
+
+[frost_mages_hat]
+name = "Frost Mage's Hat"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block. On linked Spell Activation: 20% chance to activate again and gain 0.06x Block."
+footprint = ["FF", "FF", "SS"]
+value = 14
+components = ["Wizard's Hat", "Transformation Magic: Instant Freeze"]
+
+[flame_mages_hat]
+name = "Flame Mage's Hat"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block. On linked Spell Activation: 30% chance to activate again."
+footprint = ["FF", "FF", "SS"]
+value = 16
+components = ["Wizard's Hat", "Intermediate Magic: Ignite"]
+
+[ice_robe]
+name = "Ice Robe"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.40x Block. On linked Spell Hit: Gain 0.06x Block (Activates 10 time(s) per battle)."
+footprint = ["S..", "FFS", "FF."]
+value = 14
+components = ["Leather Armor", "Frozen Dog"]
+
+[flame_robe]
+name = "Flame Robe"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.40x Block. When HP is below or equal to 30%: Every enemy inflicted with Burn will Heal 0.01x Max HP (Activates once per battle)."
+footprint = ["FF", "FF"]
+value = 14
+components = ["Leather Armor", "Frozen Dog"]
+
+[ice_gloves]
+name = "Ice Gloves"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: linked Staff gains 15% Haste. On linked Spell or Staff Hit: Inflict 2 Freeze for 6s."
+footprint = ["SFS"]
+value = 8
+components = ["Leather Gloves", "Beginner Magic: Ice Beat"]
+
+[flame_gloves]
+name = "Flame Gloves"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: linked Staff gains 15% Haste and DMG of linked Spell and Staff increases by 15% of ATK."
+footprint = ["SFS"]
+value = 10
+components = ["Leather Gloves", "Beginner Magic: Fire Bolt"]
+
+[spark_gloves]
+name = "Spark Gloves"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: linked Staff gains 15% Haste. Linked Spell and Staff deal additional DMG equal to 30% of ATK against Stunned Enemies."
+footprint = ["SFS"]
+value = 10
+components = ["Leather Gloves", "Intermediate Magic: Spark"]
+
+[magic_shield]
+name = "Magic Shield"
+class = "wizard"
+grade = "epic"
+tags = ["armor"]
+effect = "Start of Battle: Gain 0.20x Block. On Attacked: If you have Block, 50% chance to reduce DMG taken by 40%."
+footprint = ["F", "F"]
+value = 12
+components = ["Wooden Shield", "Magic Stone"]
+
+[witchs_mirror]
+name = "Witch's Mirror"
+class = "wizard"
+grade = "legendary"
+tags = ["armor"]
+effect = "On linked Spell Activation: Remove 3 random buff(s) from the enemy. If removed, gain 0.02x Block. On Attacked: If you have Block, 50% chance to reduce DMG taken by 40%."
+footprint = ["S.SFF", ".S.F."]
+value = -1
+components = ["Transformation Magic: Charm", "Magic Shield"]
+
+[wyrd_branch]
+name = "Wyrd Branch"
+class = "wizard"
+grade = "common"
+tags = ["tool"]
+effect = "3s after Start of Battle: Activates linked Spell."
+footprint = ["S", "F", "F"]
+value = 2
+recipes = ["Wyrdwood Staff"]
+
+[hourglass]
+name = "Hourglass"
+class = "wizard"
+grade = "rare"
+tags = ["tool"]
+effect = "Every 3.5s: Cleanse 5 Burn and Freeze from the enemy, and increase linked Weapon DMG by 10% of ATK for each type of Cleansed debuff."
+footprint = ["S", "F", "S"]
+value = -1
+recipes = ["Millennium Dragon"]
+
+[lavafield_flask]
+name = "Lavafield Flask"
+class = "wizard"
+grade = "epic"
+tags = ["tool", "potion"]
+effect = "Every 5.5s: Heal 0.10x Max HP. On Attacked: Inflict 1 Burn."
+footprint = ["F", "F"]
+value = 10
+recipes = ["Scorching Firefly"]
+components = ["HP Potion", "Intermediate Magic: Ignite"]
+
+[chilling_potion]
+name = "Chilling Potion"
+class = "wizard"
+grade = "uncommon"
+tags = ["tool", "potion"]
+effect = "Every 5.5s: Heal 0.10x Max HP and gain 6 Freeze for 5s."
+footprint = ["F"]
+value = 6
+recipes = ["Midwinter Brush"]
+components = ["HP Potion", "Transformation Magic: Instant Freeze"]
+
+[midwinter_brush]
+name = "Midwinter Brush"
+class = "wizard"
+grade = "epic"
+tags = ["tool"]
+effect = "Start of Battle: Gain 10 Dodge. Every 3s: Cleanse 10 Poison. If there is no Poison to Cleanse, gain 5 Freeze."
+footprint = ["F", "F", "F"]
+value = 12
+components = ["Broom", "Chilling Potion"]
+
+[magic_stone]
+name = "Magic Stone"
+class = "wizard"
+grade = "rare"
+tags = ["tool"]
+effect = "Start of Battle: Increase linked Spell DMG by 40% of ATK."
+footprint = [".F.", "S.S", ".S."]
+value = 6
+recipes = ["Wizard's Hat", "Magic Shield", "Archmage's Staff"]
+components = ["Whetstone", "Beginner Magic: Energy Bolt"]
+
+[element_amplifier]
+name = "Element Amplifier"
+class = "wizard"
+grade = "epic"
+tags = ["tool"]
+effect = "Increase Burn & Freeze inflicted from linked Item by 20%."
+footprint = [".S.S.", "S.F..", "..F.S", ".S.S."]
+value = 8
+recipes = ["Blazing Spirit", "Frost Spirit", "Staff of the Sage"]
+
+[snow_powder]
+name = "Snow Powder"
+class = "wizard"
+grade = "common"
+tags = ["tool"]
+effect = "Start of Battle: Inflict 5 Freeze."
+footprint = ["F"]
+value = 2
+recipes = ["Chilling Potion", "Snowball"]
+
+# --- Pet (summoned by pet skills) ---
+
+[poison_bug_egg]
+name = "Poison Bug Egg"
+class = "pet"
+grade = "common"
+tags = ["creature"]
+effect = "After start of battle within 3s hatches into Poison Bug. Disappears after battle."
+footprint = ["F"]
+value = -1
+
+[poison_bug]
+name = "Poison Bug"
+class = "pet"
+grade = "uncommon"
+tags = ["creature"]
+effect = "Every 6s: Inflict 1 Poison. Disappears after battle."
+footprint = ["F"]
+value = -1
+
+[venomous_spider_egg_sack]
+name = "Venomous Spider Egg Sack"
+class = "pet"
+grade = "uncommon"
+tags = ["creature"]
+effect = "After start of battle within 3s hatches into Mini Venomous Spider and inflicts 5 Poison. Disappears after battle."
+footprint = ["F"]
+value = -1
+
+[mini_venomous_spider]
+name = "Mini Venomous Spider"
+class = "pet"
+grade = "rare"
+tags = ["creature"]
+effect = "Every 6s: Inflicts 2 Poison. Disappears after battle."
+footprint = ["F"]
+value = -1
+
+[hefty_egg_sack]
+name = "Hefty Egg Sack"
+class = "pet"
+grade = "rare"
+tags = ["creature"]
+effect = "After start of battle within 3s hatches into Large Venomous Spider and inflicts 10 Poison."
+footprint = ["FF", "FF"]
+value = -1
+
+[large_venomous_spider]
+name = "Large Venomous Spider"
+class = "pet"
+grade = "epic"
+tags = ["creature"]
+effect = "Every 6s: Inflict 10 Poison."
+footprint = ["FF", "FF"]
+value = -1
