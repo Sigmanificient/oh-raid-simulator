@@ -1,0 +1,327 @@
+# Gear table of the Overgeared Hero community wiki, transcribed by hand.
+# Source: https://overgearedhero.fandom.com/wiki/Gear (retrieved 2026-12-17), CC-BY-SA 3.0.
+# Reference data: the engine's gear lives in raid_sim/game/items.toml with in-game readings.
+#
+# Slots: 1 weapon, 1 shield, 2 rings, 2 gloves. Weapons raise ATK when equipped, shields and gloves
+# raise HP, rings raise ATK. Levels belong to the slot and stay when gear is swapped; every 10 levels
+# need Gear Blueprints. s_rank marks gear that only comes from the Shop's chests.
+# grades: the "Effect by Grade" column, keyed by the grade at which each line turns on.
+
+[enhancement]
+# [levels, enhancement stones, blueprints] per 10-level band
+cost = [[10, 90, 0], [20, 435, 20], [30, 880, 50], [40, 1425, 100], [50, 1925, 250],
+        [60, 2425, 500], [70, 2925, 750], [80, 3425, 1000], [90, 4155, 5000], [100, 5150, 10000]]
+
+# Grade step: [copies of the same gear, fodder gear of the same slot in Epic +0 equivalents]
+[upgrading.steps]
+"epic" = [27, 0]
+"epic+1" = [1, 1]
+"epic+2" = [1, 3]
+"legendary" = [3, 9]
+"legendary+1" = [3, 21]
+"legendary+2" = [3, 33]
+"legendary+3" = [6, 42]
+"mythic" = [18, 126]
+"mythic+1" = [18, 270]
+"mythic+2" = [18, 414]
+"mythic+3" = [18, 558]
+"mythic+4" = [18, 702]
+# "epic": 27 Common copies merged up. Resetting a "+" gear turns each "+" into a scroll of that grade.
+
+# --- Weapons: every weapon has a skill on top of its gear effect ---
+
+[spiral_spear]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG +12.5%"
+skill = "Deal 3.0x ATK DMG. On Skill Hit: Activates Spike 6 times. Every 8 s."
+effect = "On Basic Attack Hit: Gain 1 Spike."
+grades = { uncommon = "On Basic Attack Hit, Gain 1 Spike", rare = "ATK +25%", epic = "Spike DMG +35%", legendary = "When taking lethal DMG, consume 5 Spike to reduce that DMG to 1; each activation consumes 5 more", mythic = "Spike deals DMG 2 times on Critical Hit" }
+
+[elderwood_bow]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG +12.5%"
+skill = "On Basic Attack Hit: Inflict 1 Poison DMG. Every 8 s."
+effect = "Triggers a Poison Explosion, dealing DMG equal to 3 times the Poison DMG."
+grades = { uncommon = "On Item poison infliction, inflict 1 Poison", rare = "ATK +25%", epic = "Poison DMG +35%", legendary = "Poison Inflict +50%", mythic = "On skill activation, enemy Poison stacks +20%" }
+
+[staff_of_vitality]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG Reduction +12.5%"
+skill = "Heals 0.50x Max HP. Every 8 s."
+effect = "Converts 25% of excess healing from skills and Items into Block."
+grades = { uncommon = "Converts 25% of excess healing into Block", rare = "HP +25%", epic = "Healing power +20%", legendary = "On skill activation, healing +25%", mythic = "Block conversion applies to all items in the backpack" }
+
+[meteor_hammer]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG +12.5%"
+skill = "Meteorites deal 1.2x ATK DMG each; more fall the more Wishes were granted. Activates when berserk is active."
+effect = "On Basic Attack Hit, 40% chance to Stun for 0.5s. Stunning a Stunned enemy makes a wish."
+grades = { uncommon = "Stunning a Stunned enemy makes a wish", rare = "HP +25%", epic = "Stun Rate +20%", legendary = "DMG against Stunned enemies +50%", mythic = "On skill hit, inflict 1 Burn" }
+
+[deathrattle]
+slot = "weapon"
+s_rank = true
+bonus = "Crit Rate +12.5%"
+skill = "Deals DMG equal to charged Scream. Activates on Death."
+effect = "On Weapon Critical Hit: Charge Scream equal to 50% of DMG dealt."
+grades = { uncommon = "On Weapon Critical Hit: Charge Scream equal to 50% of DMG dealt", rare = "ATK +25%", epic = "Crit DMG +35%", legendary = "Scream charge +50%", mythic = "Scream charges from all items in the backpack" }
+
+[primal_flame]
+slot = "weapon"
+s_rank = true
+bonus = "Crit Rate +12.5%"
+skill = "Deal 3.0x ATK DMG. On Skill Hit: Activates Burn 9 times. Every 8 s."
+effect = "On Basic Attack Hit: Inflict 1 Burn. Item On Burn: Inflict 1 Burn."
+grades = { uncommon = "Item On Burn: Inflict 1 Burn", rare = "ATK +25%", epic = "Burn DMG +35%", legendary = "Burn inflict +50%", mythic = "Burn that lands as a Critical Hit deals DMG 2 times" }
+
+[omnicleaver]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG +12.5%"
+skill = "Deal 3.0x ATK DMG, +10% per Charge count. Always hits. Every 8 s."
+effect = "On Weapon Hit: Charge."
+grades = { uncommon = "On Weapon Hit: Charge", rare = "ATK +25%", epic = "Attack DMG +25%", legendary = "Skill DMG per charge +25% more", mythic = "Skill DMG is doubled" }
+
+[everfrozen]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG +12.5%"
+skill = "Deal 3.0x ATK DMG. On Skill Hit: Inflict 100 Freeze for 3s. Every 8 s."
+effect = "On Basic Attack Hit: Inflict 1 Freeze. On Inflicting 100 Freeze: inflict 1 Frostbite (DMG taken +5% per stack)."
+grades = { uncommon = "On Inflicting 100 Freeze, inflict 1 Frostbite", rare = "ATK +25%", epic = "Freeze Inflict +20%", legendary = "Start of Battle: inflict 100 Freeze for 5s", mythic = "Frostbite is doubled" }
+
+[divine_smite]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG Reduction +12.5%"
+skill = "Deal 3.0x ATK DMG. Gain 0.35x Block and Divine Blessing 3 times. Every 8 s."
+effect = "Every 1.0x Block gained: receive Divine Grace (next DMG taken set to 1)."
+grades = { uncommon = "Each 1.0x Block gained: receive Divine Grace", rare = "HP +25%", epic = "Block Gain +20%", legendary = "Gain 50% of the Block held at the end of the previous round", mythic = "Divine Grace gain x3" }
+
+[thunderbolt_spike]
+slot = "weapon"
+s_rank = true
+bonus = "All DMG +12.5%"
+skill = "Deal 0.70x ATK DMG 3 times (2.1x total). Whenever the Skill Gauge reaches 100%."
+effect = "Attack 2 times. On Basic Attack Hit: Charge Skill by 10%, linked Weapon Haste +5%."
+grades = { uncommon = "On Basic Attack Hit: Charge Skill by 10%, linked Weapon Haste +5%", rare = "ATK +25%", epic = "Attack DMG +25%", legendary = "On Weapon Hit, Charge skill by 5%", mythic = "Each Skill Activation adds 1 hit (max 7)" }
+
+[frost_staff]
+slot = "weapon"
+bonus = "Crit Rate +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Hit, inflict 1 Freeze", legendary = "ATK +15%", mythic = "On Hit, additionally inflict 3 Freeze" }
+
+[guardians_bow]
+slot = "weapon"
+bonus = "All DMG +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Skill Activation, refunds 25% Skill Charge", legendary = "ATK +15%", mythic = "On Skill Activation, refunds 25% more Skill Charge" }
+
+[novices_sword]
+slot = "weapon"
+bonus = "All DMG +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "Basic Attack: 15% chance to Attack 2 times", legendary = "ATK +15%", mythic = "On Basic Attack Hit, Heal 0.05x HP" }
+
+[exotic_spear]
+slot = "weapon"
+bonus = "All DMG +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Basic Attack Hit, inflict 1 Poison", legendary = "ATK +15%", mythic = "On Skill Hit, inflict 50 Poison" }
+
+[steel_mace]
+slot = "weapon"
+bonus = "All DMG Reduction +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Skill Activation, refunds 25% Skill Charge", legendary = "ATK +15%", mythic = "On Hit, DMG taken -5% (stacks 5 times)" }
+
+[morningstar]
+slot = "weapon"
+bonus = "All DMG Reduction +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Skill Hit, gain 3 Spike", legendary = "ATK +15%", mythic = "On Skill Hit, gain 12 more Spike" }
+
+[vampire_crossbow]
+slot = "weapon"
+bonus = "All DMG +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Skill Hit, gain 4 Vamp", legendary = "ATK +15%", mythic = "Skill attacks 2 times" }
+
+[ember_staff]
+slot = "weapon"
+bonus = "All DMG +3%"
+skill = "Deal 1.5x ATK DMG. Every 8 s."
+grades = { rare = "ATK +10%", epic = "On Skill Hit, inflict 3 Burn", legendary = "ATK +15%", mythic = "On Skill Hit, inflict 5 more Burn" }
+
+[flowing_blade]
+slot = "weapon"
+bonus = "All DMG +3%"
+skill = "Deal 1.5x ATK DMG. Whenever the Skill Gauge reaches 100%."
+effect = "Attacks 2 times. On Basic Attack Hit: Charge skill by 15%."
+grades = { rare = "ATK +10%", epic = "Start of Battle: all Weapon Crit Rate +10%", legendary = "ATK +15%", mythic = "On Hit, all Weapon Crit Rate +5% (stacks 10 times)" }
+
+[princes_dagger]
+slot = "weapon"
+bonus = "Crit Rate +3%"
+skill = "Deal 1.5x ATK DMG. Whenever the Skill Gauge reaches 100%."
+effect = "Attacks 2 times. On Basic Attack Hit: Charge skill by 15%."
+grades = { rare = "ATK +10%", epic = "On Skill Activation, all Weapon DMG +10% (stacks 3 times)", legendary = "ATK +15%", mythic = "Max stacks of the DMG increase doubled" }
+
+# --- Shields ---
+
+[celestial_shield]
+slot = "shield"
+s_rank = true
+effect = "When HP <= 1%: Invincible for 4s and fully Heal (once per battle)."
+grades = { uncommon = "HP +10%", rare = "When Invincible activates, fully Heal", epic = "HP +15%", legendary = "While Invincible, all items gain 35% Haste", mythic = "Invincible lasts 4s longer" }
+
+[infernal_shield]
+slot = "shield"
+s_rank = true
+effect = "Start of Battle: lose 0.50x Max HP to gain 1.0x Block. Every 5s: lose 0.05x Max HP to gain 0.10x Block."
+grades = { uncommon = "HP +10%", rare = "Start of Battle: lose 0.50x Max HP, gain 1.0x Block", epic = "HP +15%", legendary = "Every 5s, Block Gain +10%", mythic = "While Block is active, all DMG +30%" }
+
+[wooden_shield]
+slot = "shield"
+effect = "When HP <= 30%: Heal 0.20x Max HP (once per battle)."
+grades = { rare = "HP +10%", epic = "When HP <= 30%, gain 10 Regen for 8s (once per battle)", legendary = "Regen lasts 4s longer", mythic = "While Block is active, all DMG +30%" }
+
+[spiked_shield]
+slot = "shield"
+effect = "Start of Battle: Gain 4 Spike."
+grades = { rare = "HP +10%", epic = "On Attacked, 40% chance to gain 1 Spike (10 times per battle)", legendary = "5 more activations per battle", mythic = "On Attacked, 100% chance to gain Spike" }
+
+[iron_shield]
+slot = "shield"
+effect = "Start of Battle: Gain 0.20x Block."
+grades = { rare = "HP +10%", epic = "Every 4s, Total ATK +5% (3 times per battle)", legendary = "2 more activations per battle", mythic = "Every 4s, Total ATK +5% more" }
+
+# --- Rings (their base attack is not on the wiki) ---
+
+[natures_ring]
+slot = "ring"
+s_rank = true
+effect = "On Hit: Inflicts 5 Poison."
+grades = { uncommon = "ATK +10%", rare = "Cooldown -1.5s. On Hit, inflict 5 Poison", epic = "ATK +15%", legendary = "When entering Berserk, Poison DMG +100%", mythic = "When entering Berserk, enemy Poison stacks x2" }
+
+[ring_of_chaotic_spikes]
+slot = "ring"
+s_rank = true
+effect = "On Hit: Gain 3 Spike."
+grades = { uncommon = "ATK +10%", rare = "Cooldown -1.5s. On Hit, inflict 3 Spike", epic = "ATK +15%", legendary = "On Hit, Activate Spike 1 time", mythic = "50% chance to Activate Spike 2 times" }
+
+[archwizards_ring]
+# The game's English text calls it Archmage's Ring.
+slot = "ring"
+s_rank = true
+effect = "On Hit: Inflict 3 Burn."
+grades = { uncommon = "ATK +10%", rare = "Cooldown -1.5s. On Hit, inflict 3 Burn", epic = "ATK +15%", legendary = "When dealing DMG with Burn, Burn Crit Rate +3%", mythic = "Burn Crit DMG increases by 2 times the Burn Crit Rate" }
+
+[mighty_warriors_ring]
+slot = "ring"
+s_rank = true
+effect = "Start of Battle: all Weapon Crit Rate +5%."
+grades = { uncommon = "ATK +10%", rare = "Cooldown -1.5s. Start of Battle, all weapon Crit Rate +5%", epic = "ATK +15%", legendary = "On Hit, all weapon Crit DMG +5%", mythic = "Base Cooldown -3s, Crit DMG +5% more" }
+
+[garnet_ring]
+slot = "ring"
+grades = { rare = "ATK +10%", epic = "ATK DMG +100%. On Hit, inflict 3 Burn", legendary = "Start of Battle: Burn DMG +25%", mythic = "Cooldown -1.5s" }
+
+[silver_ring]
+slot = "ring"
+grades = { rare = "ATK +10%", epic = "ATK DMG +100%. On Hit, gain 0.06x Block", legendary = "On Hit, Block gained +66.7%", mythic = "Cooldown -1.5s" }
+
+[gold_ring]
+slot = "ring"
+grades = { rare = "ATK +10%", epic = "ATK DMG +150%", legendary = "ATK DMG +150% more", mythic = "Cooldown -1.5s" }
+
+# --- Gloves ---
+
+[lightning_gloves]
+slot = "gloves"
+s_rank = true
+effect = "Start of Battle: linked Weapon Accuracy +10%."
+grades = { uncommon = "HP +25%", rare = "Start of Battle, linked Weapon Accuracy +10%", epic = "+2 linked slots", legendary = "Linked Weapon Haste increases with remaining HP, up to 15% more", mythic = "That HP-based Haste +20% more" }
+
+[gloves_of_plague]
+slot = "gloves"
+s_rank = true
+effect = "Start of Battle: linked Weapon Haste +10%. On linked Weapon Hit: 50% chance to inflict 2 of the enemy's most common debuff(s)."
+grades = { uncommon = "HP +25%", rare = "Chance to inflict debuff +25%", epic = "+2 linked slots", legendary = "When enemy HP <= 50%, Burn and Poison DMG +100%", mythic = "The legendary effect turns on at enemy HP <= 70%" }
+
+[brawlers_gloves]
+slot = "gloves"
+s_rank = true
+effect = "Start of Battle: linked Weapon Haste +10% and Crit Rate +15%."
+grades = { uncommon = "HP +25%", rare = "Linked Weapon Crit Rate +10% more", epic = "+2 linked slots", legendary = "Linked Weapon Crit DMG + that Weapon's Crit Rate (max 100%)", mythic = "Crit DMG + double the Crit Rate (max 200%)" }
+
+[clerics_gloves]
+slot = "gloves"
+effect = "Start of Battle: linked Potion Haste +15%."
+grades = { rare = "HP +10%", epic = "+2 linked slots", legendary = "Every 5s, linked Potion +5% Haste", mythic = "Heal +25%" }
+
+[guards_gloves]
+slot = "gloves"
+effect = "Start of Battle: linked Weapon Haste +5%, gain 0.10x Block per linked Weapon."
+grades = { rare = "HP +10%", epic = "+2 linked slots", legendary = "Linked Weapon DMG against Stunned enemies +25%", mythic = "On linked Weapon Hit, enemy Stun Resist -5% (stacks 5 times)" }
+
+[forest_keepers_gloves]
+slot = "gloves"
+effect = "Start of Battle: linked Weapon Haste +5%. On linked Weapon Hit: 35% chance to Cleanse 2 debuff(s)."
+grades = { rare = "HP +10%", epic = "+2 linked slots", legendary = "Start of Battle, Debuff Resist +20%", mythic = "On Heal, 35% chance to Cleanse 2 debuff(s)" }
+
+# --- Auras: leveled per slot with Prism (HP and ATK % grow with the level). Every owned aura's
+# ownership effect counts, not only the equipped one. stars = ownership value by star rank. ---
+
+[aura_of_vitality]
+slot = "aura"
+grade = "rare"
+skill = "Seed of Money I: Start of Game: gain 1 Coin."
+ownership = "[All] HP +5%"
+stars = [0.06, 0.07, 0.08, 0.09, 0.11, 0.13, 0.15]
+source = "unlocked automatically"
+
+[aura_of_courage]
+slot = "aura"
+grade = "epic"
+skill = "Seed of Money II: Start of Game: gain 2 Coins."
+ownership = "[All] Attack +5%"
+stars = [0.06, 0.07, 0.08, 0.09, 0.11, 0.13, 0.15]
+source = "Arena exchange, 15k Medals of Honor"
+
+[stars_blessing]
+slot = "aura"
+grade = "legendary"
+skill = "Overflowing Wealth III: When entering Shop: gain 1 Coin."
+ownership = "[All] Final DMG dealt to Bosses +6%"
+stars = [0.07, 0.08, 0.10, 0.12, 0.14, 0.17, 0.20]
+source = "Limited-Time Rush exchange, 20 Silver Cheese"
+
+[blessing_of_order]
+slot = "aura"
+grade = "legendary"
+skill = "Seed of Money III: Start of Game: gain 5 Coins."
+ownership = "[All] In PvP, final DMG dealt +6%"
+stars = [0.07, 0.08, 0.10, 0.12, 0.14, 0.17, 0.20]
+source = "Limited-Time Rush exchange, 30 Silver Cheese"
+
+[judicators_blade]
+slot = "aura"
+grade = "mythic"
+skill = "Seed Money IV: Start of Game: gain 10 Coins."
+ownership = "[All] In PvP, final DMG dealt +10%"
+stars = [0.12, 0.14, 0.16, 0.19, 0.22, 0.26, 0.30]
+source = "Limited-Time Rush exchange, 20 Golden Cheese"
+
+[grace_of_the_goddess]
+slot = "aura"
+grade = "mythic"
+skill = "Overflowing Wealth IV: When entering Shop: gain 1 Coin per 5 Coins held (up to 4)."
+ownership = "[All] Final DMG dealt to Bosses +10%"
+stars = [0.12, 0.14, 0.16, 0.19, 0.22, 0.26, 0.30]
+source = "Limited-Time Rush exchange, 30 Golden Cheese"
