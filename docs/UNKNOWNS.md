@@ -26,6 +26,9 @@ What closed the earlier gap (the simulator used to be 25% to 40% short):
 - Gloves of Plague act on the weapons in their linked slots (two cells to each side at epic), and their
   activation can itself proc burn.
 - The +50% Burn Inflict Increase applies to the gloves' infliction (2 becomes 3), not to rings or Primal Flame.
+  The community wiki gives the base amounts (rings 3, Torch 4, Dragon 2, Primal Flame 1): the bag tooltips
+  (4.5, 6, 3, 1.5) already include the 50%, so the engine's amounts copied from tooltips must not be
+  multiplied again (`docs/wiki-notes.md`).
 
 What is still wrong:
 
@@ -95,6 +98,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | Item level and tier are not modelled (levels belong to the gear slot and move with swaps, per the community wiki): a profile's `level` is recorded only, and stats come from the stat sheet, so a profile is right only for the levels and tiers it was read at | Primal Flame 1 -> 50 at Tier 5 only added flat ATK (x7.63 into total ATK, multiples unchanged), but other items scale differently with level, and tiers change stats too | per item: gear tooltips at two levels and at two tiers; which numbers move (damage multiple, effect amounts, cooldown) |
 | Gloves of Plague debuff chance is 50% (gear effect text) | the community wiki lists a rare grade effect "Chance to inflict debuff increased by 25%", and every gloves seen so far is rare or better; whether the in-game 50% already includes it is not known | the gloves' own tooltip in the bag (Effects by Grade) |
 | Lightning Gloves' "Weapon Accuracy increases by 10%" is +10 points on linked weapons; Mighty Warrior's Ring's +5% weapon Crit Rate is on every weapon; their HP-based haste and on-hit Crit DMG ramp are not modelled | wiki text only, no game tooltip read yet | bag tooltips of JBlazer's weapons with and without those items |
+| Garnet Ring hits for 1.0x ATK | its bag tooltip (3.29M) equals Archmage's Ring and Training Sword at 1.0x; the wiki's epic line says "Increase ATK DMG by 100%", which would make it 2.0x unless the ring's base is 0.5x | the gear-screen tooltip of a Garnet Ring below epic |
 | The 0.46 s damage seen at the start of the raid is not an item attack | no item fires before 1.4 s | find its source frame |
 | Triggers resolve immediately, depth-first | game may queue them | only matters once burn damage is modelled; compare order of floats on a frame |
 | Reactions to burn infliction are not themselves reacted to | unknown | count "+N" burn floats in the bag panel per source hit |
@@ -126,7 +130,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
 | `weapon_hit_scope` for gloves | all weapons, adjacent weapons, marked slots | move one gloves away from all weapons, compare its debuff row |
 | `spell_rule` for Training Staff | all spells, round robin, random, adjacent | Dark Hallway report: staff 3 activations vs fireball icon 2 |
-| `haste_model`, and how Item Haste (13%) and Weapon Haste (10%) combine | divide vs reduce, additive vs multiplicative | data so far: rings 4.5 s -> 4.1 s, Primal Flame 2 s -> 1.8 s and 1.7 s in different frames. No single rule fits all three yet |
+| `haste_model`, and how Item Haste (13%) and Weapon Haste (10%) combine | divide vs reduce, additive vs multiplicative | data so far: rings 4.5 s -> 4.1 s, Primal Flame 2 s -> 1.8 s and 1.7 s in different frames, Training Staff 3.6 s (wiki base) -> 3.3 s at Item Haste 9.91% (dividing gives 3.28, reducing 3.24). No single rule fits all yet |
 | `direct_multiplier` | product or sum of DMG bonuses | white floats vs tooltip damage |
 | `end_inclusive`, `skill_uses_accuracy`, `skill_can_crit`, `first_skill_fraction` | either | Flame Surge frame at timer 7.00; an attack landing at 0.00 |
 | Fractional burn | kept fractional, rounded per infliction, rounded for display only | counter increments of 1 vs 1.5-unit inflictions |
