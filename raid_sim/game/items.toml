@@ -763,3 +763,24 @@ shape = [[0, 0], [1, 0]]
 # Start of Battle: lose 7.63M HP (3.5 u), gain 15.26M Block (7 u) and 4 Vamp.
 # Every 3.5s: steal 5 random buffs from the enemy.
 effects = [{ id = "tribute", trigger = "battle_start", action = "unsupported" }]
+
+# Gear seen on JBlazer (raid recording 2026-12-16) with no tooltip yet. Placeholders so the bag can
+# be described; replace with the real items once their tooltips are known.
+
+[unknown_blue_ring]
+name = "Unknown ring (blue band, yellow gem)"
+category = "weapon"
+tags = ["ring"]
+supply = 0
+shape = [[0, 0]]
+# Deals damage in the raid (711M in an 8.41B fight, next to Archmage's Ring's 769M), so it attacks.
+# Damage, cooldown and effects unknown: it cannot attack in the simulator until they are filled in.
+effects = [{ id = "unknown", action = "unsupported" }]
+
+[unknown_blue_gloves]
+name = "Unknown gloves (blue and gold)"
+category = "armor"
+supply = 0
+shape = [[0, 0]]
+# No row in the raid damage breakdown: a support item. Effects unknown.
+effects = [{ id = "unknown", action = "unsupported" }]

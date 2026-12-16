@@ -1,2 +1,6 @@
 [judicators_blade]
 name = "Judicator's Blade"
+
+[stars_blessing]
+name = "Star's Blessing"
+# Legendary. HP +65%, ATK +65% (inside the stat sheet). Aura skill: Overflowing Wealth (shop coins).

@@ -6,7 +6,8 @@
 [flameheart]
 target = "primal_flame"
 add = { basic_burn = 3.0 }      # equip effect, no star needed: basic attack Burn inflicted +3
-# Equip effect by stars: All DMG Reduction 28% (1), 31% (2).
+# Equip effect by stars: All DMG Reduction 28% (1), 31% (2). The 31% on JBlazer's sheet (2 stars)
+# shows that it is the equipped artifact there.
 ownership.1 = { total_atk = 0.04 }
 
 [thunderfist]
@@ -17,6 +18,8 @@ ownership.3 = { total_hp = 0.04, spike_dmg = 0.04 }
 
 [ember_crown]
 ownership.2 = { total_hp = 0.03, burn_dmg = 0.03 }
+# At 4 stars Burn DMG is probably 5%: JBlazer's sheet shows 57% = 35 (Primal Flame) + 17.79 (blessing)
+# + 5 (rounded down); with 4% it would show 56%.
 
 [tainted_goblet]
 ownership.3 = { total_hp = 0.04, poison_dmg = 0.04 }
@@ -26,3 +29,15 @@ ownership.2 = { total_hp = 0.03, weapon_dmg = 0.03 }
 
 [silverplume]
 ownership.3 = { total_hp = 0.04, weapon_crit_dmg = 0.04 }
+
+[belladonnas_tear]
+# Ownership only; effects not seen yet.
+
+[shattered_skyshard]
+# Ownership only; effects not seen yet.
+
+[spine_of_hatred]
+# Not seen owned yet.
+
+[lifespring]
+# Not seen owned yet.

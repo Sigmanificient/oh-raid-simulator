@@ -12,3 +12,14 @@ mask = [
 
 [wizard_backpack]
 # Grid not seen yet.
+
+[warrior_backpack_48]
+# The second warrior backpack ("x48"): the full 8 x 6 grid. Seen in JBlazer's raid recording.
+mask = [
+  "########",
+  "########",
+  "########",
+  "########",
+  "########",
+  "########",
+]
