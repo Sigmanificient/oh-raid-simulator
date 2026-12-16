@@ -1,0 +1,20 @@
+# Sigma's Primal Flame (Legendary+3) gear screen at each level while levelling 1 -> 50 (screenshots 5362-5380).
+# [level, level cap, flat ATK on the item, gear-screen damage, Flame Surge damage]
+levels = [
+  [1, 10, 64, 3.21e6, 8.03e6], [2, 10, 80, 3.21e6, 8.03e6], [3, 10, 96, 3.21e6, 8.03e6],
+  [4, 10, 112, 3.21e6, 8.03e6], [5, 10, 128, 3.21e6, 8.03e6], [6, 10, 144, 3.21e6, 8.03e6],
+  [7, 10, 160, 3.21e6, 8.03e6], [8, 10, 176, 3.21e6, 8.03e6], [9, 10, 192, 3.21e6, 8.03e6],
+  [10, 10, 208, 3.21e6, 8.03e6], [10, 20, 272, 3.21e6, 8.03e6], [20, 20, 592, 3.21e6, 8.04e6],
+  [20, 30, 784, 3.21e6, 8.04e6], [30, 30, 1744, 3.22e6, 8.06e6], [30, 40, 2128, 3.22e6, 8.07e6],
+  [40, 40, 4048, 3.24e6, 8.11e6], [40, 50, 4912, 3.25e6, 8.12e6], [50, 50, 9232, 3.28e6, 8.21e6],
+  [50, 60, 10.8e3, 3.29e6, 8.24e6],
+]
+# Findings:
+# - Flame Surge / basic damage is 2.50 at every level: the item's multiples do not change with level.
+# - Gear-screen damage = total ATK x (1 + Attack DMG Increase 3%), and total ATK = 3.114M + 7.63 x the
+#   item's flat ATK (least squares, every point within rounding). So a level only adds flat ATK, which
+#   the hero's ATK % bonuses multiply by about 7.6 before it reaches total ATK: +2.5% on every damage
+#   number from level 1 to 50, burn included (burn base is a fixed fraction of ATK).
+# - Ranking up (raising the cap) adds flat ATK at the same level (208 -> 272 at level 10).
+# - The gear screen shows the base multiple (1.0); the bag shows 1.2 x that for Primal Flame.
+# - Combat power: 37.05M at level 1, 37.55M at 50/60.
