@@ -587,7 +587,7 @@ shape = [[0, 0], [0, 1], [0, 2], [0, 3]]
 damage = 2.3
 cooldown = 1.9
 accuracy = 0.90
-# Only the third cell has links, one on each side (the rest of the sides show no diamond).
+# Only the third cell has links, one on each side (confirmed by the player).
 slots = [{ cells = [[-1, 2], [1, 2]] }]
 # Locked for Sigma: obtainable when [Rebecca] reaches 5 stars.
 # Start of Battle: for each linked Armor, DMG dealt increases by 18%.
@@ -681,7 +681,7 @@ shape = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]]
 damage = 2.8
 cooldown = 1.9
 accuracy = 0.95
-# Links sit beside the third and fourth cells only.
+# Links sit beside the third and fourth cells only (confirmed by the player).
 slots = [{ cells = [[-1, 2], [-1, 3], [1, 2], [1, 3]] }]
 # Locked for Sigma: obtainable when [Kai] reaches 7 stars.
 # Start of Battle: for each linked Armor, DMG dealt increases by 25%.
@@ -692,7 +692,7 @@ name = "Blood Frenzy"
 category = "weapon"
 tags = ["blunted"]
 supply = 8
-#  H H H
+#  H H H   (shape confirmed by the player)
 #  . H H
 #  . H .
 #  . H .
@@ -715,7 +715,7 @@ cooldown = 1.8
 accuracy = 0.90
 # Locked for Sigma: obtainable when [Darkan] reaches 7 stars.
 # Start of Battle: lose 4.36M HP (2 u), gain 8.72M Block (4 u) and 4 Vamp.
-# On Hit: lose 2.18M HP (1 u) and increase ATK DMG by an amount the tooltip cuts off.
+# On Hit: lose 2.18M HP (1 u) and increase ATK DMG by 987.5K (0.3 ATK).
 effects = [{ id = "bloodlust", trigger = "on_hit", action = "unsupported" }]
 
 [mithril_armor]
