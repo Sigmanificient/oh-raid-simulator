@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oh-raid-simulator"
+version = "0.1.0"
+description = "Clan Raid combat simulator for Overgeared Hero builds"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+oh-raid = "raid_sim.__main__:main"
+
+[tool.setuptools]
+packages = ["raid_sim"]
+
+[tool.setuptools.package-data]
+raid_sim = ["game/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
