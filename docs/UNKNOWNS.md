@@ -70,6 +70,7 @@ What is still wrong:
 | Claim | Evidence | Confidence |
 |---|---|---|
 | Burn proc damage = stacks x base x (1 + sum of bonuses), bonuses additive: Burn DMG Increase 0.38, Garnet Ring 0.25, blessing 0.80, gloves 1.00; base 341.92K for Sigma | nine tooltip readings at four distinct levels (1.63, 2.43, 2.63, 3.43), all within 0.04% | high |
+| Stash/bag Burn line (shown on Dragon and Torch) = 0.1 x ATK x (1 + Burn DMG Increase 0.38) = 441.0K; Spike line = 0.1 x ATK x (1 + Spike 0.04) = 332.3K; both give ATK = 3.1957M, which also reproduces 3.29M, 6.58M and 7.57M tooltips | five tooltip values from one stat sheet, each within rounding | medium: ATK is solved from the Burn line itself, so only the other four are independent |
 | The gloves' "HP <= 50%" is the enemy's HP | bonus present with the enemy dead and the player at 67% HP, absent with the enemy near full and the player at 40%. The mythic effect moves the threshold to "enemy HP <= 70%" | high |
 | The blessing "DMG +80% when HP is 50% or below" needs HP strictly below half of max HP | absent at 12.21M (exactly half of 24.42M), present at 9.76M | medium (display rounding could hide a hair above half) |
 | The +80% blessing adds to burn bonuses instead of multiplying | same fit | high for burn, untested for direct damage |
@@ -103,7 +104,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 | Parameter | Candidates | What would settle it |
 |---|---|---|
-| How the burn base derives from the profile | `burn_base_per_atk` = 10.72% of ATK, from one profile (341.92K for ATK 3.19M) | the same tooltip readings on a second profile, or after an ATK change |
+| How the burn base derives from the profile | `burn_base_per_atk` = 10.72% of ATK, from one profile (341.92K for ATK 3.19M). With ATK 3.1957M this is 1.070 x (0.1 x ATK): a flat 10% of ATK times an unidentified +7% (Attack DMG 3% + 4% from somewhere?), which the stash Burn line does not show | the same tooltip readings on a second profile, or after an ATK change; which stat sheet entry makes the 7% |
 | Hero HP drain | stored per hero as fractions of max HP (`heroes.toml`), measured with Infernal Shield equipped. How it splits between the hero and the shield, and how it scales with stars, is unknown | a fight without the shield |
 | Supply by hero stars | only the star levels seen are in `heroes.toml` | hero screens at other star counts |
 | Raid boss HP | "This enemy cannot die" (boss trait). Whether it has an HP bar that can pass below half is not shown, so the gloves' +100% is taken as never applying in the raid. `--enemy-hp N --boss` tests the alternative. The "13.53B" in the Clan Raid header is the player's raid damage so far that day (the first fight), not boss HP | boss HP bar in a raid recording, if the game shows one |

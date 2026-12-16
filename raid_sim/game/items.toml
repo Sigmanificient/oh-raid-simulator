@@ -423,7 +423,7 @@ shape = [[0, 0], [0, 1]]
 damage = 1.1
 cooldown = 2.5
 accuracy = 0.85
-# Start of Battle: inflict 15% Reduction to enemy Healing, and 6 Burn for 6s.
+# Start of Battle: inflict 15% Reduction to enemy Healing, and 6 Burn for 6s. Its Burn line reads 441.0K.
 # The only tooltip seen so far that gives Burn a duration.
 effects = [{ id = "ignite", trigger = "battle_start", action = "unsupported" }]
 
@@ -559,7 +559,7 @@ cooldown = 3.0
 accuracy = 0.85
 # On Hit: inflict 3 Burn. Whether Burn Inflict Increase applies to it is not known (it does not
 # apply to rings), so the profile multiplier is not applied here either.
-# Its Burn line reads 441.0K in the stash; see observations/2026-12-16-sigma-stash-tooltips.toml.
+# The Burn line it shows (441.0K, the same as Torch) is 0.1 x ATK x 1.38; see docs/UNKNOWNS.md.
 effects = [{ id = "dragon_burn", trigger = "on_hit", action = "inflict_burn", amount = 3.0 }]
 
 [spiked_whip]
