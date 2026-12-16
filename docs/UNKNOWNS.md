@@ -6,28 +6,35 @@ Status labels: **observed** (read directly off the game), **inferred** (deduced 
 The burn damage formula is validated against the game: nine Burn tooltip readings are reproduced within
 0.04% (`tests`), and burn floats in a recorded fight equal stacks x factor exactly, with crits at exactly x2.
 
-Fight totals are **not** validated. Sigma's setup, same bag in every fight, 600 simulated fights each:
+Fight totals: the 8 to 11 s kills now fit, the 15 s boss fights are overshot by a factor of about 2.3.
+Sigma's setup, same bag in every fight, 600 simulated fights each:
 
-| Fight | Observed | Simulated | Burn stacks at the end, observed / simulated at the same time |
+| Fight | Observed | Simulated | Burn stacks at the end, observed / simulated |
 |---|---|---|---|
-| Deep Cavern R1, 1.25B enemy | killed in 9.34 s | 8.3 s +- 0.9 | 96 / ~176 |
-| R2, 2.26B | 7.84 s | 9.3 s +- 1.9 | 114 / ~148 |
-| R3, 4.70B | 9.58 s | 13.7 s +- 2.0 | 182 / ~181 |
-| R4, 8.03B | 11.38 s | 16.2 s +- 1.4 | 223 / ~215 |
-| R5, 18.15B, player died at 14.86 s | 7.67B dealt | 4.84B +- 1.42B | 241 / ~283 |
-| Clan Raid, 15 s | 6.50B dealt | 4.82B +- 1.41B | 293 / ~283 |
+| Deep Cavern R1, 1.25B, evasive enemy | killed in 9.34 s | 5.9 s +- 0.7 | 96 / 71 |
+| R2, 2.26B | 7.84 s | 7.3 s +- 1.2 | 114 / 102 |
+| R3, 4.70B | 9.58 s | 9.7 s +- 0.8 | 182 / 142 |
+| R4, 8.03B | 11.38 s | 11.3 s +- 1.3 | 223 / 173 |
+| R5, 18.15B final boss, player died at 14.86 s | 7.67B dealt | 17.0B +- 3.8B | 241 / 236 |
+| Clan Raid, 15 s | 6.50B dealt | 15.1B +- 2.8B | 293 / 246 |
 
-What this says:
+What closed the earlier gap (the simulator used to be 25% to 40% short):
 
-- Burn accrual is about right against enemies without evasion (R3, R4, raid). R1 and R5 show many MISS floats and
-  an evasion counter on the enemy; enemy evasion is not modelled.
-- Damage is too low late in a fight: big enemies die 4 to 5 s later than observed. In R4 the enemy lost 4.3B
-  between 7.6 s and 10.0 s, around a Flame Surge that put six burn floats of 147M to 309M on one frame.
-- Result-screen "Activate" counts are higher than simulated hits: rings 4 to 5 against 1.7 simulated in 11.4 s,
-  weapons 5 to 7 against 4 to 6, Primal Flame 35 against ~8 hits and casts. So items fire faster than their
-  tooltip cooldown, or the counter includes more than hits, or both.
-- Gloves of Plague have damage rows in every round (7% to 10% each) and 6 to 16 activations. Under the current
-  attribution rule (burn damage goes to the item that hit) they get nothing.
+- Items fire faster than their tooltip cooldown. Measured from the cooldown animation of five items in six
+  fights (`observations/2026-12-16-item-fire-times.toml`): 1.13x for the first cycle (Item Haste 13%), about
+  1.58x once HP is below half at 1.5 s, about 1.74x after 5 s. Identical in the raid and in Deep Cavern.
+- Gloves of Plague react to adjacent weapons only, and their activation can itself proc burn.
+- The +50% Burn Inflict Increase applies to the gloves' infliction (2 becomes 3), not to rings or Primal Flame.
+
+What is still wrong:
+
+- Long boss fights. The raid's damage counter moves in single steps of 0.19B to 0.5B that equal one burn crit
+  at the current stack count: about 1.5 burn procs per second for about 4.5 hits per second, and no 9-proc
+  burst after a Flame Surge. In Deep Cavern R4 a Flame Surge did land 9 procs within 0.4 s (2.8B). So in the
+  raid, and probably against the final boss, fewer hits turn into burn damage. Enemy evasion (MISS floats on
+  both bosses) or a boss-specific rule would do it; neither is modelled.
+- Stacks at kill time are about 20% low in R3 and R4.
+- R1's enemy evades about half the hits (observed 16 hits for 30 fires).
 
 ## 1. Observed
 
@@ -72,8 +79,8 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 |---|---|---|
 | `crit_multiplier = 2.0` | stat sheet says "Crit DMG 100%", plus "Weapon Crit DMG Increase 4%" | record a slow fight with one weapon; compare white vs crit floats for the same item |
 | Crit is rolled only after a hit, hit chance = displayed % | "85%" might be something else | count MISS / hits per item over several recordings (binomial check) |
-| `first_attack_fraction = 1.0` (first attack after one full cooldown) | raid: first damage at 0.46 s, below the shortest cooldown (1.6 s) | per-frame: read the bag panel, each item flashes when it fires; extract first-fire time per item |
-| Bag tooltip cooldowns are final (`apply_haste = False`) | gloves grant +10% Weapon Haste "at start of battle", Assault Spear gains haste on hit | same per-item fire times: measure the real interval per item |
+| The profile's `haste_curve` is applied to every item alike | Longsword runs about 6% slower than the others, the shield 5% faster; Assault Spear has its own haste gain | per-item curves once the detector handles covered sprites |
+| The 0.46 s damage seen at the start of the raid is not an item attack | no item fires before 1.4 s | find its source frame |
 | Triggers resolve immediately, depth-first | game may queue them | only matters once burn damage is modelled; compare order of floats on a frame |
 | Reactions to burn infliction are not themselves reacted to | unknown | count "+N" burn floats in the bag panel per source hit |
 | "Most common debuff" does nothing when the enemy has no debuff | unknown | watch the first gloves proc before any burn exists |
@@ -93,10 +100,10 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 | Order of the proc relative to the hit's own inflictions | after (current), before | same frames |
 | Burn crit | modelled: rate starts at 0, Archmage's Ring adds 3% per proc (`burn_crit_accumulates`), crit = x`crit_multiplier`. Unknown: base burn crit rate, cap, whether the tooltip value is pre-crit | crit-marked burn floats per frame in the raid recording |
 | How burn damage is attributed in the result screen | to the hitting item (current). Gloves show 47M to 52M per activation in R4 against 60M to 76M for weapons and 140M to 150M for rings, which suggests a gloves activation is itself a "hit" that can proc burn | per-frame: which item animates when a burn float appears |
-| What "Activate" counts | hits, hits plus burn procs, or every effect trigger | per-frame item animations in the bag panel against the final count |
-| Real attack intervals | tooltip cooldown (current). Activation counts point to shorter intervals, strongly so for the rings | per-frame item animations |
-| Flame Surge timing and size | first cast after 8 s, 9 guaranteed procs (current) | the R4 burst frames |
-| Enemy evasion | not modelled | MISS counts per round |
+| What "Activate" counts | for weapons it equals landed hits (fires x accuracy: 28 of 33 in R3, 22 of 25 in R2). Primal Flame's count (16 to 35) is hits + casts + 9 per cast, plus 5 to 7 unexplained | |
+| Flame Surge | cooldown runs on the haste curve (casts near 5.5 s and 10 s); 9 guaranteed procs (seen in R4), yet only about 2 per cast in the raid | burn tooltip and boss traits during a raid |
+| Enemy evasion and boss rules | not modelled. Needed for R1, R5 and the raid | MISS counts per fight; whether the raid's Burn tooltip still says 50% |
+| Unexplained last x1.10 of haste after about 5 s | part of `haste_curve` | which effect triggers near 5 s (HP reaches 25% at 5.15 s) |
 | `burn_tick_ms` | off by default: the tooltip describes on-hit damage only | |
 | `burn_inflict_multiplier` scope | all inflictions, only some sources | "+N" floats in the bag panel during a fight |
 | `weapon_hit_scope` for gloves | all weapons, adjacent weapons, marked slots | move one gloves away from all weapons, compare its debuff row |
@@ -128,7 +135,7 @@ Each is a field of `Mechanics` in `raid_sim/mechanics.py` (override with `--set`
 
 ## 7. Next step
 
-The two recordings contain what is needed and have not been mined yet: in the bag panel each item animates
-when it fires, "+N" burn floats appear over the inflicting item, and damage floats carry burn and crit marks.
-Extracting per-item fire times frame by frame would settle the real attack intervals, the meaning of
-"Activate", Flame Surge timing and the gloves' attribution in one pass.
+1. The raid boss. Why about 1.5 burn procs per second there, and why Flame Surge gives 2 procs instead of 9.
+   A raid recording with the Burn tooltip opened once and the boss's trait icons visible would tell.
+2. Per-item fire times for Primal Flame, Assault Spear and Archmage's Ring (sprites covered by floats).
+3. Hit and miss counts per fight, to model enemy evasion.
