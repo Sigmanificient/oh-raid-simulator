@@ -78,6 +78,18 @@ class Bag(unittest.TestCase):
         with self.assertRaises(ValueError):
             tip(rot=90)                                         # drawn upright, cannot be lying down
 
+    def test_l_shaped_item_and_its_slot(self) -> None:
+        g = replace(GAME, backpacks={**GAME.backpacks, "grid": ("####", "####", "####")})
+        def dog(bag: str, **entry: object):
+            raw = {"name": "t", "backpack": "grid", "bag": bag, "items": {"DG": {"ref": "friendly_dog", **atk(), **entry}}}
+            return parse_profile(raw, g).items[0].slots
+        self.assertEqual(dog(".. .. DG ..\n.. DG DG ..\n.. .. .. .."), frozenset({(0, 1)}))       # left of the lower row
+        # turned 270: the two cells in line with the slot now run downwards, the slot continues below them
+        self.assertEqual(dog(".. DG DG ..\n.. .. DG ..\n.. .. .. .."), frozenset({(2, 2)}))
+        with self.assertRaises(ValueError):
+            dog(".. DG DG DG\n.. .. .. ..\n.. .. .. ..")                                          # three in a row is not the dog
+        self.assertFalse([k for k, v in GAME.items.items() if v.shape is None and v.category != "spell" and k != "training_staff"])
+
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.toml")
         self.assertEqual(validate_bag(s), [])

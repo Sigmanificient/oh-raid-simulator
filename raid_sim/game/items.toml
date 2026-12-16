@@ -1,9 +1,10 @@
 # Everything that can sit in the bag: gear pieces (supply 0) and bag items.
 # damage: multiple of ATK (the tooltip shows ATK x (1 + Attack DMG Increase) x this).
 # cooldown: seconds, before any haste. accuracy: as shown. Crit comes from the player's Crit Rate.
-# shape: occupied cells at rot 0, [dx, dy] from the top-left cell. Omitted = not seen yet.
-# slots: cells this item is linked to (the diamonds shown when it is selected), [dx, dy] from its
-#   top-left cell at rot 0; `grade` adds slots from that gear grade on. They turn with the item.
+# shape: occupied cells at rot 0, [dx, dy] from the top-left corner of the item's bounding box.
+#   Omitted = not seen yet.
+# slots: cells this item is linked to (the diamonds shown when it is selected), in the same frame
+#   as the shape; `grade` adds slots from that gear grade on. They turn with the item.
 #   Effects worded "On <> Weapon/Item ..." act on the linked items only.
 # supply: omitted = not seen yet.
 # effects: `grade` is the lowest gear grade at which the effect is active (omitted = always).
@@ -174,7 +175,7 @@ accuracy = 0.80
 # Their effects are recorded as "unsupported": the engine warns when one is in a simulated bag.
 # Amounts in comments are Sigma's tooltip values. They scale with the player: "u" below is
 # 2.18M = 10% of HP before the +12% HP blessing; ATK-based ones are multiples of 3.29M.
-# Shapes are given only where the stash icon is unambiguous.
+# Shapes of Friendly Dog, Throwing Axe, Leather Armor and Big Spike were given by the player.
 
 [buckler]
 name = "Buckler"
@@ -204,6 +205,7 @@ effects = [{ id = "block", trigger = "battle_start", action = "unsupported" }]
 name = "Leather Armor"
 category = "armor"
 supply = 3
+shape = [[0, 0], [1, 0], [0, 1], [1, 1]]
 # Start of Battle: gain 7.63M Block (3.5 u).
 effects = [{ id = "block", trigger = "battle_start", action = "unsupported" }]
 
@@ -256,6 +258,7 @@ effects = [{ id = "hoard", trigger = "battle_start", action = "unsupported" }]
 name = "Big Spike"
 category = "tool"
 supply = 3
+shape = [[0, 0]]
 # Start of Battle: gain 3 Spike. Spike: when hit, 50% chance to deal 332.3K DMG to the opponent.
 effects = [{ id = "spike", trigger = "battle_start", action = "unsupported" }]
 
@@ -314,7 +317,11 @@ supply = 3
 damage = 1.1
 cooldown = 3.7
 accuracy = 0.85
-# On linked Weapon Hit: 50% chance to attack. One linked cell to its left; the offset needs its shape.
+#    DG        x: the linked cell
+# x DG DG
+shape = [[1, 0], [0, 1], [1, 1]]
+slots = [{ cells = [[-1, 1]] }]
+# On linked Weapon Hit: 50% chance to attack.
 effects = [{ id = "pounce", trigger = "on_weapon_hit", action = "unsupported" }]
 
 [combat_hammer]
@@ -349,3 +356,6 @@ supply = 3
 damage = 2.0
 cooldown = 2.6
 accuracy = 0.80
+#    TA
+# TA TA
+shape = [[1, 0], [0, 1], [1, 1]]
