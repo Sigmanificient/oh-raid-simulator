@@ -45,7 +45,7 @@ crit_rate = 0.50                        # Primal Flame Mythic: Crit Rate +50% (w
 crit_dmg = 1.0                          # assumed
 attack_dmg_increase = 0.0495            # derived: Archmage's Ring tooltip 6.57M / ATK 6.26M
 item_haste = 0.0193                     # the blessing roll
-burn_dmg_increase = 0.40                # inferred: 35 (Primal Flame) + 5 (Ember Crown, 4 stars)
+burn_dmg_increase = 0.40                # 35 (Primal Flame) + 5 (Ember Crown at 4 stars, read on its screen); assumes no Burn DMG blessing roll
 burn_inflict_increase = 0.50
 final_dmg_bosses = 0.14                 # inferred from one pair of burn crit floats (328.3M, 343.3M); needs the sheet
 

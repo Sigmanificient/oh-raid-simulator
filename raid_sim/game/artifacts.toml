@@ -22,8 +22,8 @@ ownership.3 = { total_hp = 0.04, spike_dmg = 0.04 }
 
 [ember_crown]
 ownership.2 = { total_hp = 0.03, burn_dmg = 0.03 }
-# At 4 stars Burn DMG is probably 5%: JBlazer's sheet shows 57% = 35 (Primal Flame) + 17.79 (blessing)
-# + 5 (rounded down); with 4% it would show 56%.
+ownership.4 = { total_hp = 0.05, burn_dmg = 0.05 }      # artifact screen of a 4-star owner
+# Agrees with JBlazer's sheet (4 stars): Burn DMG 57% = 35 (Primal Flame) + 17.79 (blessing) + 5, rounded down.
 
 [tainted_goblet]
 ownership.3 = { total_hp = 0.04, poison_dmg = 0.04 }
