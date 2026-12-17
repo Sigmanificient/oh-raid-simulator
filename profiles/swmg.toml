@@ -1,5 +1,5 @@
 # Shadow Wizard Money Gang's Clan Raid setup (Rushulyte), 2026-12-16/17. TOML. Names refer to raid_sim/game/*.toml.
-# From ten screenshots (gear, artifacts, Dragon's Blessing, pre-fight bag; no Stat Details page) and
+# From ten screenshots (gear, artifacts, Dragon's Blessing, pre-fight bag), the Stat Details page sent later and
 # Screen_Recording_20261216_221239 with both raid fights: 35.21B and 22.85B.
 
 name = "Shadow Wizard Money Gang"
@@ -38,19 +38,20 @@ item_haste = 1.93
 hp = 8.68                               # 6.95 + 1.73
 # Also rolled: [Spear] DMG 11.84. No "DMG +X% when HP is 50% or below".
 
-[stats]                                 # gear screen card and tooltips; the Stat Details page was not sent
-hp = 35.35e6
+[stats]                                 # Stat Details page (2026-12-17), read with a wizard hero selected
+hp = 35.35e6                            # gear screen card with Darkan; the sheet shows 35.79M under the other hero
 atk = 6.26e6
-crit_rate = 0.50                        # Primal Flame Mythic: Crit Rate +50% (weapon tooltips show 50%)
-crit_dmg = 1.0                          # assumed
-attack_dmg_increase = 0.0495            # derived: Archmage's Ring tooltip 6.57M / ATK 6.26M
-item_haste = 0.0193                     # the blessing roll
-burn_dmg_increase = 0.40                # 35 (Primal Flame) + 5 (Ember Crown at 4 stars, read on its screen); assumes no Burn DMG blessing roll
+crit_rate = 0.50
+crit_dmg = 1.29
+attack_dmg_increase = 0.0495            # sheet: 5%; derived more exactly from the Archmage's Ring tooltip 6.57M / ATK 6.26M
+item_haste = 0.04
+burn_dmg_increase = 0.40
 burn_inflict_increase = 0.50
-# Inferred from one pair of burn crit floats (328.3M, 343.3M). The aura screen gives only 7% (Star's Blessing,
-# 1 star), so about 6.5% of the measured product sits in another factor: Crit DMG above 100%, a Burn DMG
-# roll, or another boss bonus. Crit floats come out the same either way; the split needs the Stat Details page.
-final_dmg_bosses = 0.14
+final_dmg_bosses = 0.07
+# Also on the sheet, not used by the engine: All DMG Increase 3%, Weapon Crit DMG Increase 5%, Burn Crit DMG
+# Increase 0%, Initial Block 11.78M, All DMG Reduction 37%.
+# The burst floats (328.3M, 343.3M) now decode as 153 and 160 stacks instead of 164 and 172; the HUD counter
+# reads 118 at 5.9 s and 165 at 7.3 s, so both are possible and the floats do not test these values.
 
 [items]
 # Primal Flame Mythic Lv 100/100 (7.89M, 2 s, 85%, 50%; Flame Surge Tier 6, 19.72M, 8 s shown, "Activate Burn 9

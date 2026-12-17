@@ -94,7 +94,7 @@ What is still wrong is the **number of ordinary procs**. Simulated means, split 
 | JBlazer | 8.41B, 7.32B | 11.7B / 9.1B | 8.1B / 5.6B |
 | Basil | 2.65B, 2.98B | 4.1B / 3.3B | 3.1B / 2.1B |
 | Jailer | 4.88B, 4.74B | 12.1B / 9.4B | 7.5B / 5.2B |
-| SWMG | 35.21B, 22.85B (two bursts each) | 42.6B with both bursts | 29.7B with both bursts (18.8-42.9B) |
+| SWMG (Stat Details read 12-17) | 35.21B, 22.85B (two bursts each) | 43.9B, all fights | 30.1B, all fights (p10-p90 20.8-38.1B) |
 
 - The fitted pair (`burn_proc_chance=0.4`, `infliction_proc_chance=0.05`, `hit_infliction_procs_burn=true`) is
   **fitted, not measured**, and is not the default. It reproduces the fights without the burst; with the

@@ -107,7 +107,7 @@ Consequences: any build leaning on the 48
 | JBlazer | read | read | 2 | none |
 | Basil | read | read | 2 | |
 | Jailer | partial | read | 2 | both fights at "miss" level, unexplained; no Stat Details |
-| SWMG | partial | read | 2 | Burn DMG, boss DMG, Crit DMG inferred |
+| SWMG | read | read | 2 | sheet read under another hero (HP differs by 1%) |
 | Rebecca (Sigma) | read | read | 0 | not validated at all |
 
 ## 7. Tooling
@@ -124,4 +124,4 @@ Consequences: any build leaning on the 48
 ## 8. What would move the most
 
 1. The proc rule: read Primal Flame's damage row against its hit count in more fights, and count ordinary burn floats between bursts.
-2. Stat Details from Jailer and SWMG.
+2. Stat Details from Jailer.
