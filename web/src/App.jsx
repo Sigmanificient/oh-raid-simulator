@@ -512,10 +512,6 @@ export default function App() {
               <Seg label="Stars" options={hero.stars.map((s) => [s, `${s}\u2605`])} value={profile.hero.stars} onChange={(stars) => set({ hero: { ...profile.hero, stars } })} />
             </div>
           </Panel>
-          <Panel title="Pets (up to 3)">
-            <Picker label="Pets" kind="pet" max={3} options={entries(game.pets)} value={profile.pets.map((p) => p.ref)}
-              onChange={(refs) => set({ pets: refs.map((ref) => profile.pets.find((p) => p.ref === ref) || { ref }) })} />
-          </Panel>
           <Panel title="Equipped artifact">
             <Picker label="Equipped artifact" kind="artifact" none options={game.artifacts.map((id) => ({ id, name: label(id) }))}
               value={profile.artifact} onChange={(artifact) => set({ artifact })} />
@@ -526,11 +522,6 @@ export default function App() {
                   onChange={(n) => set({ artifacts: { ...profile.artifacts, [profile.artifact]: n } })} />
               </div>
             )}
-          </Panel>
-          <Panel title="Aura">
-            <Picker label="Aura" kind="aura" none options={entries(game.auras)} value={profile.aura?.ref || ""}
-              onChange={(ref) => set({ aura: ref ? { ref, level: profile.aura?.level ?? 1 } : null })} />
-            <p className="note">Aura, pets and artifact ownership are already inside the Stat Details numbers. Only the equipped artifact and its stars change the fight.</p>
           </Panel>
           <Panel title="Dragon's Blessing">
             {hero.forbidden_power > 0 && (
