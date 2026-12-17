@@ -258,8 +258,10 @@ export default function App() {
     const timer = setTimeout(async () => {
       setBusy(true);
       try {
+        const sent = performance.now();
         const r = await fetch("/api/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: request, signal: stop.signal });
         const j = await r.json();
+        j.round_trip_ms = Math.round(performance.now() - sent);
         if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail));
         setResult(j);
         setError("");
@@ -268,7 +270,7 @@ export default function App() {
       } finally {
         if (!stop.signal.aborted) setBusy(false);
       }
-    }, 350);
+    }, 120);
     return () => { clearTimeout(timer); stop.abort(); };
   }, [request]);
   const fits = (cells, except) => {
@@ -447,6 +449,7 @@ export default function App() {
             <p className="note">Skill landed in {Math.round(result.skill_hit.share * 100)}% of fights: {human(result.skill_hit.mean)} on average, against {human(result.skill_miss.mean)} when it missed.</p>
           )}
           <Chart result={result} compact={!full} sprites={sprites} />
+          {full && <p className="note">Simulated in {result.elapsed_ms} ms on the server, {result.round_trip_ms} ms with the network.</p>}
           {full && result.warnings.filter((w) => !w.startsWith("referenced but not applied")).map((w) => <p key={w} className="note">{w}</p>)}
         </div>
       )}

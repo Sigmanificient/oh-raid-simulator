@@ -13,6 +13,7 @@ import difflib
 import os
 import re
 import statistics
+import time
 import tomllib
 from dataclasses import fields
 from pathlib import Path
@@ -202,6 +203,7 @@ _FIRE_KINDS = {"hit", "crit", "miss", "skill", "skill_crit", "skill_miss"}
 
 @app.post("/api/simulate")
 def run(req: SimRequest) -> dict[str, Any]:
+    started = time.perf_counter()
     if req.ruleset not in RULESETS:
         raise HTTPException(422, f"unknown ruleset {req.ruleset!r}")
     try:
@@ -250,6 +252,7 @@ def run(req: SimRequest) -> dict[str, Any]:
         "warnings": [w.replace("when --enemy-hp is given", "against an enemy with a set HP, which this page does not offer")
                      for w in c.warnings],
         "ruleset": req.ruleset,
+        "elapsed_ms": round((time.perf_counter() - started) * 1000),
     }
 
 
