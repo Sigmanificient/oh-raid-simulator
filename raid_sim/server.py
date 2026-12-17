@@ -59,13 +59,16 @@ SPRITE_ALIASES = {
         "big_spike": "spike", "steel_spike": "spike2", "wooden_shield": "woodshield", "steel_shield": "plateshield",
         "large_hp_potion": "betterpotion", "whetstone": "grindstone", "fairy": "pixie", "broom": "broomstick",
         "pile_of_coins": "goldstack", "reroll_sale_card": "rerollcard", "red_rose": "rose", "red_rose_rapier": "roserapier",
-        "absorbing_necklace": "amulet", "heros_longsword": "legendsword", "lithinum_greatshield": "lightinumshield",
+        "absorbing_necklace": "amulet", "lithinum_greatshield": "lightinumshield",
         "bloody_crown": "bloodcrown", "red_dust": "encoragepowder", "fighters_helmet": "warriorhelmet",
         "combat_hammer": "warriorhammer", "serrated_sword": "crushedsword", "blood_demon_stone": "darklight",
-        "blood_demon_sword": "darksword", "primal_flame": "dragonfiresword",
+        "blood_demon_sword": "darksword", "blood_frenzy": "greatbloodaxe", "miracle_sword": "legendsword",
+        "primal_flame": "sredsword",        # the kit only has its small gear icon, not the bag sprite
     },
     "pet": {"seiren": "siren", "white_wolf_captain": "whitealphawolf"},
     "hero": {"darkan": "warrior501", "rebecca": "warrior402"},
+    "aura": {"stars_blessing": "03", "judicators_blade": "06"},
+    "ui": {"bag_grid": "backpackgrid8x6"},
 }
 _GRADE = r"_\d?(?:Common|Uncommon|Rare|Epic|Legendary|Mythic)_"
 
@@ -80,8 +83,9 @@ def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
     Items:  .../03_Item/<Class>/T_Item_<Class>_<N><Grade>_<Name>[_<rot>].png  (monster and pet-effect items skipped)
     Pets:   .../02_Pet/Small/T_Pet_<Name>_Small.png
     Heroes: .../01_Character/Job/JobIcon/T_Char_<Class>_<number>_Icon.png
+    Also the small gear weapon icons, the aura icons and the backpack grid from 07_UI.
     """
-    out: dict[str, dict[str, Path]] = {"item": {}, "hero": {}, "pet": {}}
+    out: dict[str, dict[str, Path]] = {"item": {}, "hero": {}, "pet": {}, "aura": {}, "ui": {}}
     if not root.is_dir():
         return out
     for p in sorted(root.rglob("*.png")):
@@ -93,6 +97,12 @@ def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
             out["pet"][_norm(p.stem.removeprefix("T_Pet_").removesuffix("_Small"))] = p
         elif folder == "JobIcon" and p.stem.endswith("_Icon"):
             out["hero"][_norm(p.stem.removeprefix("T_Char_").removesuffix("_Icon"))] = p
+        elif folder == "GearWeaponSmall":
+            out["item"].setdefault(_norm(p.stem.removeprefix("T_UI_Icon_GearWeapon_")), p)
+        elif folder == "AuraItem" and "Piece" not in p.stem:
+            out["aura"][_norm(p.stem.removeprefix("T_UI_Icon_AuraItem_"))] = p
+        elif folder == "BackPackGrid":
+            out["ui"][_norm(p.stem.removeprefix("T_UI_"))] = p
     return out
 
 
@@ -135,7 +145,8 @@ def game() -> dict[str, Any]:
                       "sprite": _sprite("item", k) is not None}
                   for k, d in GAME.items.items() if d.shape is not None},
         "pets": {p: {"sprite": _sprite("pet", p) is not None} for p in sorted(GAME.pets)},
-        "auras": sorted(GAME.auras),
+        "auras": {a: {"sprite": _sprite("aura", a) is not None} for a in sorted(GAME.auras)},
+        "bag_grid": _sprite("ui", "bag_grid") is not None,
         "artifacts": sorted(GAME.artifacts),
         "blessings": {k: bool(v.get("action")) for k, v in GAME.blessings.items()},
         "rulesets": RULESETS,

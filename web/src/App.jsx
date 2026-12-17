@@ -354,11 +354,6 @@ export default function App() {
               <span className="lab">Stars</span>
               <Seg label="Stars" options={hero.stars.map((s) => [s, `${s}\u2605`])} value={profile.hero.stars} onChange={(stars) => set({ hero: { ...profile.hero, stars } })} />
             </div>
-            <div className="row">
-              <span className="lab">Backpack</span>
-              <Seg label="Backpack" value={profile.backpack} onChange={(backpack) => set({ backpack, placed: [] })}
-                options={Object.entries(game.backpacks).map(([b, m]) => [b, `x${m.join("").split("#").length - 1}`])} />
-            </div>
           </Panel>
           <Panel title="Pets (up to 3)">
             <Picker label="Pets" kind="pet" max={3} options={entries(game.pets)} value={profile.pets.map((p) => p.ref)}
@@ -374,7 +369,7 @@ export default function App() {
             )}
           </Panel>
           <Panel title="Aura">
-            <Picker label="Aura" kind="aura" none options={game.auras.map((id) => ({ id, name: label(id) }))} value={profile.aura?.ref || ""}
+            <Picker label="Aura" kind="aura" none options={entries(game.auras)} value={profile.aura?.ref || ""}
               onChange={(ref) => set({ aura: ref ? { ref, level: profile.aura?.level ?? 1 } : null })} />
             <p className="note">Aura, pets and artifact ownership are already inside the Stat Details numbers. Only the equipped artifact and its stars change the fight.</p>
           </Panel>
@@ -408,7 +403,7 @@ export default function App() {
       {tab === "Bag" && (
         <>
           <Panel title={`Bag  ${used}/${cap}`} tone={used > cap ? "bad" : ""}>
-            <div className="bag" ref={bagRef} style={{ gridTemplateColumns: `repeat(${mask[0].length}, 1fr)` }}>
+            <div className={`bag ${game.bag_grid ? "textured" : ""}`} ref={bagRef} style={{ gridTemplateColumns: `repeat(${mask[0].length}, 1fr)` }}>
               {mask.flatMap((row, y) =>
                 [...row].map((c, x) => {
                   const it = at.get(`${x},${y}`);

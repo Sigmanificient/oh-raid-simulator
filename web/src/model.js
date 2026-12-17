@@ -10,12 +10,15 @@ export const PCT_STATS = [
   ["final_dmg_bosses", "Final DMG dealt to Bosses"],
 ];
 
+// The page always uses the full 8 x 6 bag: a layout drawn for the smaller one fits inside it.
+export const BAG = "warrior_backpack_48";
+
 export const emptyProfile = () => ({
   name: "My build",
   hero: { ref: "darkan", stars: 0 },
   aura: null,
   artifact: "",
-  backpack: "warrior_backpack",
+  backpack: BAG,
   pets: [],
   artifacts: {},
   blessings: {},
@@ -64,6 +67,7 @@ export function fromRaw(raw) {
   return {
     ...emptyProfile(),
     ...raw,
+    backpack: BAG,
     aura: raw.aura || null,
     artifact: raw.artifact || "",
     pets: raw.pets || [],

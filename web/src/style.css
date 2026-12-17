@@ -130,3 +130,12 @@ footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: cen
 .art.faded { opacity: 0.25; }
 .drag-ghost { position: fixed; z-index: 10; pointer-events: none; transform: translate(-50%, -50%) scale(1.25); filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5)); }
 .drag-ghost .icon { width: 56px; height: 56px; }
+
+/* Bag drawn with the kit's 8 x 6 grid texture over a two-tone checker, as in the game. */
+.bag.textured { gap: 0; padding: 0; border-color: #6f52c4; image-rendering: pixelated;
+  background: url("/api/sprite/ui/bag_grid") 0 0 / 100% 100% no-repeat,
+    repeating-conic-gradient(#241c44 0% 25%, #2b2252 0% 50%) 0 0 / 25% 33.3334%; }
+.bag.textured .cell { background: transparent; }
+.bag.textured .cell.filled { background: color-mix(in srgb, var(--g) 30%, transparent); }
+.bag.textured .cell.ghost { background: rgba(60, 190, 110, 0.55); }
+.bag.textured .cell.ghost.bad { background: rgba(210, 70, 80, 0.55); }
