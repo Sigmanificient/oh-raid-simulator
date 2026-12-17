@@ -1,0 +1,40 @@
+# systemd unit for the simulator's web page (non-NixOS hosts; on NixOS use the flake's nixosModules.default).
+#
+# Install:
+#   git clone https://github.com/Sigmanificient/oh-raid-simulator /opt/oh-raid-simulator
+#   cd /opt/oh-raid-simulator
+#   (cd web && npm ci && npm run build)             # writes raid_sim/web_dist
+#   python3 -m venv .venv && .venv/bin/pip install '.[web]'
+#   cp deploy/oh-raid-web.service /etc/systemd/system/ && systemctl enable --now oh-raid-web
+# The page listens on 127.0.0.1:8000: put a reverse proxy (nginx, caddy) in front of it.
+# Fan Kit sprites are optional: unpack the kit so that /var/lib/oh-raid-web/assets/Assets/03_Item/... exists.
+
+[Unit]
+Description=Clan Raid simulator web page (oh-raid-simulator)
+After=network.target
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/oh-raid-simulator
+Environment=OH_ASSETS_DIR=/var/lib/oh-raid-web/assets
+Environment=OH_PROFILES_DIR=/opt/oh-raid-simulator/profiles
+Environment=MPLCONFIGDIR=/var/cache/oh-raid-web
+ExecStart=/opt/oh-raid-simulator/.venv/bin/oh-raid-web --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=2
+
+DynamicUser=yes
+StateDirectory=oh-raid-web
+CacheDirectory=oh-raid-web
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

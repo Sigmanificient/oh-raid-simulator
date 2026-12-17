@@ -38,6 +38,37 @@ Options:
 
 Development: `nix develop -c pytest -q` (the Nix build also runs the tests).
 
+## Web page
+
+A FastAPI server (`raid_sim/server.py`) and a small React page (`web/`) to compose a profile (hero, Stat
+Details, bag, gear grades) and run 50 fights. The page shows every fight as a line with the average on top,
+the per-item table, and the same detailed figure as `oh-raid simulate`.
+
+```sh
+nix run .#default -- --help                 # CLI as before
+nix build && ./result/bin/oh-raid-web       # page on http://127.0.0.1:8000 (API docs under /api/docs)
+```
+
+Without Nix: `(cd web && npm ci && npm run build) && pip install '.[web]' && oh-raid-web`.
+For development, run `oh-raid-web` and `npm run dev` in `web/` (Vite proxies `/api`).
+
+Deployment as a systemd service:
+
+- NixOS: import `nixosModules.default` from this flake and set `services.oh-raid-web.enable = true`
+  (`host`, `port`, `assetsDir` are options). It listens on 127.0.0.1:8000; put a reverse proxy in front.
+- Other hosts: `deploy/oh-raid-web.service`, with the install steps in its header.
+
+Sprites come from the official Fan Kit and are not stored in this repository. Download the kit's `Assets`
+folder (Google Drive: "Download all") and unpack it into `OH_ASSETS_DIR` (default `./assets`, in the service
+`/var/lib/oh-raid-web/assets`) so that `Assets/03_Item/Warrior/T_Item_Warrior_2Uncommon_Club.png` exists
+below it. Items are matched to files by name (`SPRITE_ALIASES` in `server.py` lists the kit's own spellings);
+anything without a sprite is drawn as a coloured tile with its code. The Fan Kit terms ask for the notice
+"(c) 5minlab Corp. All rights reserved." wherever fan content is shared, and forbid commercial use: the page
+footer carries the notice.
+
+The page offers two rule sets: the tooltip's 50% burn proc per hit (totals are upper bounds) and the pair
+fitted on recorded fights (not a measured rule). See `docs/UNKNOWNS.md`, section 0.
+
 ## Layout
 
 | Path | Content |
