@@ -67,7 +67,7 @@ SPRITE_ALIASES = {
     },
     "pet": {"seiren": "siren", "white_wolf_captain": "whitealphawolf"},
     "hero": {"darkan": "warrior501", "rebecca": "warrior402"},
-    "aura": {"stars_blessing": "03", "judicators_blade": "06"},
+    "aura": {"aura_of_vitality": "01", "stars_blessing": "03", "judicators_blade": "06"},   # order of the in-game aura bar
     "ui": {"bag_grid": "backpackgrid8x6"},
 }
 _GRADE = r"_\d?(?:Common|Uncommon|Rare|Epic|Legendary|Mythic)_"

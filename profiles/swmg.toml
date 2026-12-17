@@ -6,7 +6,7 @@ name = "Shadow Wizard Money Gang"
 hero = { ref = "darkan", stars = 0 }               # Supply Ability 10
 artifact = "flameheart"                            # 4 stars, on Primal Flame's gear screen
 backpack = "warrior_backpack_48"
-# Aura not shown. Pets (Geezer, one not identified, Mimic) are left out: ownership effects only.
+# Aura: Judicator's Blade equipped (PvP only), Lv. 39; Star's Blessing owned at 1 star. Pets (Geezer, one not identified, Mimic) are left out: ownership effects only.
 
 # Pre-fight bag, supply 10/10. Which ring is the +3 one is not known and does not matter: both sit next to
 # Primal Flame and each is linked to one pair of gloves, and the merge level (+2, +3) changes no modelled effect.
@@ -47,7 +47,10 @@ attack_dmg_increase = 0.0495            # derived: Archmage's Ring tooltip 6.57M
 item_haste = 0.0193                     # the blessing roll
 burn_dmg_increase = 0.40                # 35 (Primal Flame) + 5 (Ember Crown at 4 stars, read on its screen); assumes no Burn DMG blessing roll
 burn_inflict_increase = 0.50
-final_dmg_bosses = 0.14                 # inferred from one pair of burn crit floats (328.3M, 343.3M); needs the sheet
+# Inferred from one pair of burn crit floats (328.3M, 343.3M). The aura screen gives only 7% (Star's Blessing,
+# 1 star), so about 6.5% of the measured product sits in another factor: Crit DMG above 100%, a Burn DMG
+# roll, or another boss bonus. Crit floats come out the same either way; the split needs the Stat Details page.
+final_dmg_bosses = 0.14
 
 [items]
 # Primal Flame Mythic Lv 100/100 (7.89M, 2 s, 85%, 50%; Flame Surge Tier 6, 19.72M, 8 s shown, "Activate Burn 9
