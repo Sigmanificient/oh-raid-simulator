@@ -135,16 +135,19 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
   activation is similar). So 0.22 is not a constant of the game.
 - Same stage without the rings (one fight with rows, 20 s): 711M of burn on the four plain weapons for 57
   activations, about 16 procs for about 49 landed hits: 0.33.
-- "Activate" on the Attack tab counts attempts: Primal Flame shows 11, 14, 19 attacks against 10, 13, 16
-  inflictions of 4.5 on the Debuff Inflict tab. So 39 of 44 landed, 89%; the engine assumes 79% for it.
-- Pooled over the five fights with rows: about 48 procs for about 164 landed hits by plain weapons, 0.30 +- 0.04.
-  By condition 0.20 (Deep Cavern, no rings), 0.33 (Dark Hallway, no rings), 0.47 (Dark Hallway, rings): each rests
-  on 15-17 procs, the spread is at the edge of what chance allows (chi2 5.9, 2 dof), so neither a stage effect nor
-  a ring effect is established. What stands: well under the tooltip's 0.5 without rings.
-- Raid means still prefer less than the chapters show: 0.30 per hit with no infliction procs at all already gives
-  1.0-1.15x for five profiles, and any ring proc near 1.0 gives 1.4-1.6x. So the engine probably counts too many
-  hits or stacks in the raid (stacks: median 308 simulated against 213, 271, 293 observed), rather than the proc
-  chance being lower there. `hit_infliction_proc_chance` exists for the ring rule; no rule set uses it yet.
+- "Activate" on the Attack tab is landed hits for a bag weapon: in four fights the engine's landed hits match
+  it (20 s without gloves or rings: 17/13/13/14 against 16.5/12.6/14.2/15.0 simulated; 10.7 s with gloves:
+  6/5/6/7 against 7.3/5.9/7.9/7.0). For Primal Flame it is higher than its landed hits (19 against 16, 21 against
+  9) and not decoded. For the gloves it equals their inflictions.
+- Gloves test (the raid bag without rings, 10.72 s): Debuff Inflict gives 70.5 for Primal Flame (9 hits x 4.5 and
+  20 reactions x 1.5), 33 and 27 for the gloves (11 and 9 inflictions of 3). The gloves rows are 304.1M and
+  252.8M of pure burn: about 7.5 procs for 20 inflictions, 0.37. Plain weapons in that fight: 6.9 procs for 24 hits.
+- Pooled, plain weapons: about 55 procs for 214 landed hits, 0.26 +- 0.035 (by condition 0.18, 0.29, 0.41, 0.29,
+  each on 7-17 procs). Gloves inflictions: 0.37 +- 0.13 on one fight. One chance near 0.26-0.30 for hits and
+  for gloves inflictions fits all of it; Primal Flame's reactions do not seem to roll (its burn is the surges).
+- Rule set "measured": the tooltip's rule at 0.26. On the raid means it gives 0.95-1.17x for five profiles, 1.5x
+  for Jailer and 0.84x for SWMG (rms log error 0.19), without any number tuned on raids.
+- Ring hits still look like more than one proc each (1.2-2.1 on 4 hits per row); not in any rule set.
 - Rule set "best_fit" (was "measured"): 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
   over seven profiles, against 0.20 for "fitted"). Jailer stays 1.4x over and SWMG 0.8x.
 - Two Flame Surges 8.8 s apart in a 19.7 s fight: the 8 s cooldown, not hasted, plus the delay.

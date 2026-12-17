@@ -73,7 +73,7 @@ STATUS: dict[str, str] = {
     "burn_tick_ms": "unknown",
     "activate_burn_rolls": "observed guaranteed (Skyl 2026-12-17 fight 1: nine burn crit floats of 295-313M within 0.6 s, +3.5B on the counter; earlier 3-6 counts merged identical floats)",
     "burn_activation_consumes": "inferred false (raid burn counter never decreases)",
-    "burn_proc_chance": "tooltip ('When hit, 50% chance to take DMG'), but NOT confirmed: result rows give about 0.2-0.3 procs per landed hit on plain weapons, and totals overshoot at 0.5. See docs/UNKNOWNS.md",
+    "burn_proc_chance": "measured lower than the tooltip default kept here: 0.26 +- 0.035 per landed hit by a plain weapon (chapter fights of 2026-12-17, direct/burn bars of the result screen, 55 procs for 214 hits); 0.37 +- 0.13 per Gloves of Plague infliction on one fight",
     "burn_reaction_includes_self": "unknown",
     "common_debuff_requires_existing": "assumption",
 }

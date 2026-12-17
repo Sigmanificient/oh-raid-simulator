@@ -44,11 +44,12 @@ GAME = load_game()
 
 # Rule sets offered on the page. "fitted" is not a measured rule: see docs/UNKNOWNS.md, section 0.
 RULESETS: dict[str, dict[str, Any]] = {
+    # Burn tooltip as written: 50% per landed hit and per Gloves of Plague infliction. An upper bound.
     "tooltip": {},
-    "fitted": {"burn_proc_chance": 0.4, "infliction_proc_chance": 0.05, "hit_infliction_procs_burn": True},
-    # 0.22 per landed hit comes from Deep Cavern fights without gloves or rings; a later fight with the two rings
-    # gave about twice that for the same weapons, so it is not a constant. 0.15 per infliction is fitted. Of the
-    # three sets this one is closest to the raid means (rms log error 0.16).
+    # Same rule, with the chance measured in chapter fights on 2026-12-17 from the result screen's direct/burn bars:
+    # about 55 procs for 214 landed hits by plain weapons (0.26 +- 0.035), 7.5 for 20 gloves inflictions.
+    "measured": {"burn_proc_chance": 0.26},
+    # Two numbers tuned on the raid means before that measurement; kept for comparison.
     "best_fit": {"burn_proc_chance": 0.22, "infliction_proc_chance": 0.15, "hit_infliction_procs_burn": True},
 }
 

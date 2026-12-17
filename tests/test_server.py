@@ -28,7 +28,7 @@ class Api(unittest.TestCase):
         self.assertEqual(g["items"]["primal_flame"]["shape"], [[0, 0], [0, 1], [0, 2]])
         self.assertTrue(g["items"]["primal_flame"]["gear"])
         self.assertIn("skyl", [p["id"] for p in g["profiles"]])
-        self.assertEqual(set(g["rulesets"]), {"tooltip", "fitted", "best_fit"})
+        self.assertEqual(set(g["rulesets"]), {"tooltip", "measured", "best_fit"})
 
     def test_simulate_bundled_profile(self) -> None:
         raw = self.c.get("/api/profiles/skyl").json()
@@ -41,10 +41,10 @@ class Api(unittest.TestCase):
         self.assertEqual(len(j["curve"]["stacks"]), len(j["curve"]["t"]))
         self.assertTrue(any(k in ("hit", "crit") for it in j["timeline"]["items"] for _t, k in it["fired"]))
         self.assertEqual(j["supply"], {"used": 10, "cap": 10})
-        # same seed, same numbers; the fitted rule set procs less
+        # same seed, same numbers; the measured rule set procs less
         again = self.c.post("/api/simulate", json={"profile": raw, "runs": 5, "seed": 3}).json()
         self.assertEqual(again["totals"], j["totals"])
-        fitted = self.c.post("/api/simulate", json={"profile": raw, "runs": 5, "seed": 3, "ruleset": "fitted"}).json()
+        fitted = self.c.post("/api/simulate", json={"profile": raw, "runs": 5, "seed": 3, "ruleset": "measured"}).json()
         self.assertLess(fitted["mean"], j["mean"])
 
     def test_errors_are_readable(self) -> None:
