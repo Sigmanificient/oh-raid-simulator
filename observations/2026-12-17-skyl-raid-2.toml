@@ -1,0 +1,26 @@
+# Clan Raid vs Sealed Manticore, Skyl, fight 2 of 2 on 2026-12-17 (same recording, video 40.75-49.9 s). Same bag as fight 1.
+profile = "skyl.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 4.62e9
+final_burn_counter = 266
+evasion_count = 5
+
+player_hp_curve = [[0.00, 10.19e6], [2.12, 9.17e6], [7.16, 3.05e6], [12.16, 1.01e6]]
+
+attack_rows = [
+  ["primal_flame", 1.01e9, 22.3, 48], ["club", 725.9e6, 16.0, 11], ["training_sword", 683.7e6, 15.1, 12],
+  ["throwing_axe", 430.3e6, 9.5, 7], ["gloves_of_plague_a", 416.8e6, 9.2, 21], ["gloves_of_plague_b", 394.5e6, 8.7, 18],
+  ["archmages_ring", 373.5e6, 8.2, 6], ["longsword", 259.3e6, 5.7, 5], ["garnet_ring", 224.7e6, 4.9, 3],
+]
+debuff_rows = [["primal_flame", 110, 41.3, 57], ["gloves_of_plague_a", 63, 23.6, 21], ["gloves_of_plague_b", 54, -1, 18]]
+defense_rows = [["infernal_shield", 25.12e6, 75.6, 3], ["darkan", 8.08e6, 24.3, 7]]
+
+timeline = [
+  [15.00, 0, 0], [14.00, 31.23e6, -1], [12.88, 68.43e6, 16], [12.22, 103.0e6, -1], [11.68, 149.5e6, -1],
+  [10.62, 398.1e6, -1], [9.44, 432.7e6, -1], [8.84, 622.2e6, -1], [8.34, 1.10e9, -1], [7.84, 1.31e9, 120],
+  [7.24, 1.47e9, -1], [6.12, 1.67e9, -1], [5.28, 2.02e9, -1], [4.64, 2.18e9, -1], [4.14, 2.86e9, -1],
+  [3.64, 3.21e9, -1], [2.84, 3.66e9, 215], [2.04, 4.11e9, -1], [1.82, 4.54e9, -1], [0.00, 4.62e9, 266],
+]
+# Flame Surge: +0.2B at about 4.2 s. No nine-proc burst afterwards: the largest steps are +0.48B (6.2-6.7 s)
+# and +0.68B (10.4-10.9 s), two or three procs each.

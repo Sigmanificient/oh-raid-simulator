@@ -1,0 +1,68 @@
+# Skyl's Clan Raid setup (Rushulyte), 2026-12-17 (preset "2 Raid"). TOML. Names refer to raid_sim/game/*.toml.
+# From 15 screenshots (IMG_1172-1189: gear, Stat Details, hero, pets, artifacts, aura, Dragon's Blessing,
+# pre-fight bag) and ScreenRecording_12-17-2026_11-23-14_1.mp4 with both raid fights: 10.21B and 4.62B.
+
+name = "Skyl"
+hero = { ref = "darkan", stars = 0 }               # no star badge on the hero card; Supply Ability 10
+aura = { ref = "stars_blessing", level = 32 }      # Legendary: HP +44%, ATK +44%, Final DMG to Bosses 6%
+artifact = "flameheart"
+backpack = "warrior_backpack"                      # x38
+
+# Pre-fight bag (IMG_1189), supply 10/10: Longsword 3 + Training Sword 2 + Club 2 + Throwing Axe 3.
+bag = """
+.. .. .. .. .. .. .. ..
+.. .. .. .. .. GR .. ..
+.. .. CL LS G1 PF AR ..
+.. .. CL LS G2 PF TS ..
+.. TA .. LS .. PF TS IS
+TA TA .. .. .. .. .. IS
+"""
+
+pets = [
+  { ref = "mimic", level = 55, stars = 1 },
+  { ref = "red_dragon", level = 55, stars = 2 },
+  { ref = "white_wolf_captain", level = 55, stars = 2 },
+]
+
+[artifacts]                             # owned: stars (IMG_1183)
+flameheart = 0
+sword_of_decision = 2
+silverplume = 1
+ember_crown = 1
+tainted_goblet = 1
+spiny_chestplate = 2
+thunderfist = 2
+
+[blessings]                             # Dragon's Blessing Lv. 9, page 1 (IMG_1187)
+forbidden_power = 40
+dmg_when_hp_le_50 = 80
+# Also rolled, not used by the engine: Spike DMG 4.65, Block Gain 1.83, [Spear] DMG 20.23 (no spear in the bag).
+
+[stats]                                 # Stat Details (IMG_1180, 1181, 1182)
+hp = 20.39e6
+atk = 3.34e6
+crit_rate = 0.40
+crit_dmg = 1.0
+attack_dmg_increase = 0.03
+item_haste = 0.0
+burn_dmg_increase = 0.37
+burn_inflict_increase = 0.50
+final_dmg_bosses = 0.06
+# Also on the sheet: Initial Block 7.23M, All DMG Reduction 25%, Weapon Crit DMG 2%, [Spear] DMG 20%,
+# Poison DMG 2%, Spike DMG 7%, Block Gain 1%, DMG vs Stunned 3%, PvP 10%, extra coin per round 1.
+
+[items]
+# Gear screens: Primal Flame Legendary+3 Lv 100/100 (ATK +130.3K, 4.13M, 2 s, 85%, 40%; Flame Surge Tier 5,
+# 10.34M, 8 s, "Activate Burn 9 times"); Garnet Ring Mythic Lv 50/50 (3.44M, 4.5 s); Gloves of Plague
+# Legendary+2 Lv 20/20 (the second pair is Epic+2, per Skyl);
+# Infernal Shield Legendary Lv 30/30 (lose 10.19M HP for 20.39M Block at the start, 1.01M for 2.03M every 5 s).
+PF = { ref = "primal_flame", grade = "legendary+3", level = 100 }
+GR = { ref = "garnet_ring", grade = "mythic", level = 50 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 40 }
+G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 20 }
+G2 = { ref = "gloves_of_plague", grade = "epic+2", level = 20 }
+IS = { ref = "infernal_shield", grade = "legendary", level = 30 }
+LS = "longsword"
+TS = "training_sword"
+CL = "club"
+TA = "throwing_axe"
