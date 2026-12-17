@@ -120,8 +120,15 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
   (about 0.28B and 0.65B) plus about one proc for every two of its own hits.
 - Raid, same day: Training Sword 759.7M and Longsword 686.2M are mostly purple, and one Gloves of Plague row is
   1.12B of pure burn, so procs are credited to items that inflict burn without hitting.
-- Reading, not yet a rule: a hit by an item that inflicts burn procs far more often than a hit by a plain weapon.
-  Neither rule set does this: "tooltip" gives every landed hit 50%, "fitted" 40%.
+- Second recording, detail view (teal then red bars), two fights: plain weapons 131M of burn from 23 activations
+  and 271M from 38. With the stack timeline from the HUD, the three fights pool to about 17 procs for 75-96
+  landed hits: 0.17-0.22 per landed hit, up to 0.28 if burn crits were rarer than Crit Rate. Not 0.5.
+- Primal Flame's own hits are no different: the enemy HP steps at the Flame Surges (487M; 400M and 692M) account
+  for nearly all of its burn (550M; 1.08B). The first reading of the earlier fight ("its hits proc more") was wrong:
+  that fight had a second surge.
+- Rule set "measured": 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
+  over seven profiles, against 0.20 for "fitted"). Jailer stays 1.4x over and SWMG 0.8x.
+- Two Flame Surges 8.8 s apart in a 19.7 s fight: the 8 s cooldown, not hasted, plus the delay.
 
 ## 1. Observed
 

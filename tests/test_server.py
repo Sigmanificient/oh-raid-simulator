@@ -28,7 +28,7 @@ class Api(unittest.TestCase):
         self.assertEqual(g["items"]["primal_flame"]["shape"], [[0, 0], [0, 1], [0, 2]])
         self.assertTrue(g["items"]["primal_flame"]["gear"])
         self.assertIn("skyl", [p["id"] for p in g["profiles"]])
-        self.assertEqual(set(g["rulesets"]), {"tooltip", "fitted"})
+        self.assertEqual(set(g["rulesets"]), {"tooltip", "fitted", "measured"})
 
     def test_simulate_bundled_profile(self) -> None:
         raw = self.c.get("/api/profiles/skyl").json()

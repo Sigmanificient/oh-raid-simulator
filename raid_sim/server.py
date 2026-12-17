@@ -46,6 +46,9 @@ GAME = load_game()
 RULESETS: dict[str, dict[str, Any]] = {
     "tooltip": {},
     "fitted": {"burn_proc_chance": 0.4, "infliction_proc_chance": 0.05, "hit_infliction_procs_burn": True},
+    # Hit chance measured in Deep Cavern with a bag that inflicts no burn except Primal Flame (2026-12-17, three
+    # fights, about 0.17-0.28); the infliction chance is then the one free number, fitted to the raid totals.
+    "measured": {"burn_proc_chance": 0.22, "infliction_proc_chance": 0.15, "hit_infliction_procs_burn": True},
 }
 
 # Fan Kit file names are the game's internal names; these are the ones that differ from the item ids

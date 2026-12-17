@@ -22,3 +22,25 @@ bars_px = [["primal_flame", 37, 186], ["longsword", 39, 16], ["club", 33, 6], ["
 [round_1]                               # vs Pale Ghost Spearman, won after 17.7 s; the result list was not opened
 enemy_hp = 1.25e9
 final_burn_counter = 36
+
+# Second recording the same evening (SVID_20261217_221339), same bag, with the result detail view opened after
+# each round. There the bar is teal (direct, sword mark) then red (burn, flame mark); lengths in pixels.
+
+[run_2.round_1]                         # vs Pale Ghost Spearman, 18.1 s, final counter 46
+enemy_hp = 1.25e9
+attack_rows = [["primal_flame", 763.3e6, 60.0, 11], ["longsword", 203.2e6, 15.9, 9], ["training_sword", 194.6e6, 15.3, 9],
+               ["club", 109.4e6, 8.6, 5]]
+bars_px = [["primal_flame", 72, 186], ["longsword", 59, 10], ["training_sword", 41, 24], ["club", 26, 10]]
+debuff_inflict = [["primal_flame", 46, 10]]            # [item, burn inflicted, Activate]
+evasion_count = 5
+# Enemy HP on the HUD: 1010M -> about 523M between 9.40 and 9.68 s with the counter at 22-23: the Flame Surge.
+
+[run_2.round_2]                         # vs Wraithbird Hunter, 19.7 s, final counter 59
+enemy_hp = 2.26e9
+attack_rows = [["primal_flame", 1.28e9, 56.5, 14], ["longsword", 440.8e6, 19.3, 13], ["club", 275.4e6, 12.1, 10],
+               ["training_sword", 270.8e6, 11.9, 15]]
+bars_px = [["primal_flame", 41, 218], ["longsword", 71, 17], ["club", 40, 16], ["training_sword", 32, 21]]
+debuff_inflict = [["primal_flame", 59, 13]]
+evasion_count = 6
+# Enemy HP: 1900M -> 1500M at 7.0 s (counter 20-21) and 1060M -> 368M at 15.8 s (counter 49): two Flame Surges,
+# 8.8 s apart. Together about 1.09B, the whole of Primal Flame's 1.08B of burn.
