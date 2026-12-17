@@ -6,12 +6,13 @@
 [flameheart]
 target = "primal_flame"
 add = { basic_burn = 3.0 }      # equip effect, no star needed: basic attack Burn inflicted +3
-# "From 4 stars the activation interval of Flame Surge is reduced" (1.44.0 notes). 6 s is inferred from one
-# player's two fights: bursts at 7.0-7.9 s and 13.1-14.3 s, against one burst at 9.0-9.6 s without it.
+# 4 stars: "Flame Surge's Activation interval is reduced by 2s" (artifact screen, 4-star owner): 8 s -> 6 s.
+# Agrees with the recordings: bursts at 7.0-7.9 s and 13.1-14.3 s, against one at 9.0-9.6 s without it.
 skill_cooldown = { 4 = 6.0 }
-# Equip effect by stars: All DMG Reduction 28% (1), 31% (2). The 31% on JBlazer's sheet (2 stars)
-# shows that it is the equipped artifact there.
+# Every other star (1 to 10) only raises the equip effect All DMG Reduction: 28, 31, 34, 37, 40, 43, 46,
+# 49, 52, 55%. No effect on damage dealt.
 ownership.1 = { total_atk = 0.04 }
+ownership.4 = { total_atk = 0.10 }
 
 [thunderfist]
 ownership.2 = { total_hp = 0.03, dmg_vs_stunned = 0.03 }

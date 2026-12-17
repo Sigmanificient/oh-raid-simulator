@@ -62,8 +62,8 @@ are in `docs/UNKNOWNS.md` and in `raid_sim/mechanics.py` (`STATUS`).
 | Surge can crit as a hit | ASSUMED | |
 | Mythic: burn crit deals damage twice | INFERRED | SWMG only |
 | Flameheart: basic burn +3 | OK | screenshot |
-| Flameheart 4 stars: surge cooldown 6 s | INFERRED | one player, two fights |
-| Flameheart effects at 2, 3, 5 stars | MISSING | effect list never seen |
+| Flameheart 4 stars: surge interval -2 s (6 s) | OK | artifact screen; matches SWMG's two bursts |
+| Flameheart other stars (1-10) | N/A | All DMG Reduction only, 28% to 55% |
 | Flameheart DMG Reduction, ownership ATK +4% | N/A | |
 | Grade and merge level scaling of Primal Flame | INFERRED | from one level table |
 
@@ -123,6 +123,5 @@ Consequences: Longsword and Assault Spear simulate low (seen on Jailer's rows); 
 ## 8. What would move the most
 
 1. The proc rule: read Primal Flame's damage row against its hit count in more fights, and count ordinary burn floats between bursts.
-2. Flameheart's star effect list (one screenshot).
-3. Stat Details from Jailer and SWMG.
-4. Longsword ATK ramp and Assault Spear haste, the two most used non-burn weapons.
+2. Stat Details from Jailer and SWMG.
+3. Longsword ATK ramp and Assault Spear haste, the two most used non-burn weapons.

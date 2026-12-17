@@ -8,7 +8,7 @@ Paraphrased; only the lines that bear on raid damage. Nothing in the notes state
 | 1.45.0 (Dec 8) | Fixed: Primal Flame info of a player owning Flameheart 4 stars showed Flame Surge's interval "with its in-battle value" | The in-battle interval differs from the 8 s tooltip only through Flameheart 4 stars. Supports one unhasted cast per 15 s fight for everyone recorded so far (stars 0-2) |
 | 1.45.0 | Fixed: spell activation count shown wrong in the battle result details | "Activate" on the result screen is an activation count |
 | 1.45.0 | Gear effects shown grey (not applied) or blue (applied) on gear screens; weapon skill window reworked | Tooltip reading only |
-| 1.44.0 (Nov 24) | New artifact Flameheart, exclusive to Primal Flame: more Burn inflicted on basic attack hits; from 4 stars the Flame Surge interval is shorter | Modelled as a 6 s cooldown (`artifacts.toml`), from Shadow Wizard Money Gang's fights: two bursts, at 7.0-7.9 s and 13.1-14.3 s |
+| 1.44.0 (Nov 24) | New artifact Flameheart, exclusive to Primal Flame: more Burn inflicted on basic attack hits; from 4 stars the Flame Surge interval is shorter | 6 s cooldown (`artifacts.toml`): the artifact screen says "reduced by 2s"; also seen in Shadow Wizard Money Gang's fights: two bursts, at 7.0-7.9 s and 13.1-14.3 s |
 | 1.44.0 | Presets (2 loadouts), Dragon's Blessing presets per hero | Explains "2 Raid" in Skyl's screenshots |
 | 1.43.0 (Nov 10) | Artifacts and Showcase added; Showcase tiers raise total HP | HP source not itemised in profiles (stat sheet values are used) |
 | 1.43.0 | Damage numbers of gear abilities are drawn above other effects | Why surge floats are readable |
