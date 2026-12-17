@@ -28,6 +28,7 @@ class Mechanics:
     gear_opening_attack_ms: int | None = 400        # gear weapons (Primal Flame, rings) attack once this soon after the start
     hit_infliction_procs_burn: bool = False         # an 'On Hit: inflict Burn' effect rolls a burn proc of its own
     infliction_proc_chance: float | None = None     # proc chance of infliction rolls (gloves, on-hit inflictions). None: burn_proc_chance
+    hit_infliction_proc_chance: float | None = None # the same for 'On Hit: inflict Burn' alone (rings, Primal Flame). None: infliction_proc_chance
     low_hp_dmg_on_weapons: bool = True              # 'DMG +X% when HP is 50% or below' also raises weapon damage, added to Forbidden Power
     forbidden_power_from_first_loss: bool = True    # Forbidden Power counts missing HP only from the first HP loss
     hero_accuracy: str = "points"           # "points": hero accuracy change added to item accuracy | "relative" | "off"
@@ -63,6 +64,7 @@ STATUS: dict[str, str] = {
     "burn_crit_from_crit_rate": "inferred (JBlazer: 4 of the first 11 burn procs crit at Crit Rate 40%, all crit after 10 s; Deep Cavern 40% over the first 5)",
     "gear_opening_attack_ms": "observed (Primal Flame and both rings fire 0.3-0.5 s after the start in three recordings; plain items do not)",
     "hit_infliction_procs_burn": "unknown (rings deal about twice a plain weapon's burn per hit in Deep Cavern; a ring without infliction does not)",
+    "hit_infliction_proc_chance": "partly observed (Dark Hallway 105, 2026-12-17: each ring row is about 90% burn from 4 activations, 1.2 to 2.1 procs per ring hit; Primal Flame's own hits show less, 0.3 to 0.6; one number for both is a simplification)",
     "infliction_proc_chance": "unknown (0.15 with burn_proc_chance 0.3 fits raid totals; fitted, not measured)",
     "low_hp_dmg_on_weapons": "observed (weapon floats of Jailer and JBlazer carry the +80% next to Forbidden Power)",
     "forbidden_power_from_first_loss": "fitted (fire times: rms 0.18 s with the bonus starting at the first HP loss, 0.38 s counting the 50% opening HP from 0 s)",

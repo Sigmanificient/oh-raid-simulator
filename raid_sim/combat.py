@@ -253,10 +253,12 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 apply(e, j, t)
 
     p_inflict = m.burn_proc_chance if m.infliction_proc_chance is None else m.infliction_proc_chance
+    p_hit_inflict = p_inflict if m.hit_infliction_proc_chance is None else m.hit_infliction_proc_chance
 
-    def burn_proc(i: int, t: int, infliction: bool = False) -> None:
+    def burn_proc(i: int, t: int, infliction: bool = False, chance: float | None = None) -> None:
         # Burn tooltip: "When hit, 50% chance to take DMG". No roll is spent while there is no burn.
-        if burn.stacks > 0 and rolls(p_inflict if infliction else m.burn_proc_chance, items[i].uid + ":burn"):
+        p = chance if chance is not None else p_inflict if infliction else m.burn_proc_chance
+        if burn.stacks > 0 and rolls(p, items[i].uid + ":burn"):
             do_activate(i, t)
 
     def strike(i: int, t: int) -> None:
@@ -275,7 +277,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         for e in it.by_trigger.get("on_hit", ()):
             apply(e, i, t)
             if m.hit_infliction_procs_burn and e.action == "inflict_burn":
-                burn_proc(i, t, infliction=True)
+                burn_proc(i, t, infliction=True, chance=p_hit_inflict)
         if it.is_weapon or (it.is_spell and m.spells_count_as_weapon_hits):
             weapon_hit(i, t)
         burn_proc(i, t)

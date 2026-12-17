@@ -22,3 +22,20 @@ attack_rows = [["primal_flame", 1.53e9, 39.3, 15], ["archmages_ring", 512.3e6, 1
                ["longsword", 434.1e6, 11.1, 8], ["club", 393.9e6, 10.0, 9]]
 bars_px = [["primal_flame", 19, 204], ["archmages_ring", 8, 67], ["assault_spear", 29, 38], ["longsword", 28, 34], ["club", 30, 27]]
 counter = [[1.0, 16], [3.6, 24], [4.7, 33], [6.7, 45], [7.5, 50], [9.1, 59], [10.0, 68], [11.9, 76]]
+
+# Third recording (SVID_20261217_223747): the same stage without the rings (Primal Flame, Assault Spear, Longsword,
+# Training Sword, Club, Infernal Shield), detail view opened after round 2 only.
+
+[no_rings.round_2]                      # vs Assault Mantis, 20.0 s, final counter 72
+enemy_hp = 3.86e9
+attack_rows = [["primal_flame", 1.97e9, 50.8, 19], ["assault_spear", 776.5e6, 20.0, 17], ["longsword", 422.2e6, 10.8, 13],
+               ["training_sword", 371.8e6, 9.5, 14], ["club", 333.5e6, 8.6, 13]]
+bars_px = [["primal_flame", 40, 218], ["assault_spear", 64, 39], ["longsword", 41, 14], ["training_sword", 22, 26],
+           ["club", 29, 14]]                             # detail view: [item, teal = direct, red = burn]
+debuff_inflict = [["primal_flame", 72, 16]]              # 16 x 4.5: 16 of its 19 attacks landed
+counter = [[0.5, 4.5], [2.3, 9], [3.4, 13.5], [4.6, 18], [5.8, 22.5], [6.9, 27], [8.6, 31.5], [10.0, 36], [12.5, 40.5],
+           [13.8, 45], [15.0, 49.5], [16.0, 54], [17.6, 58.5], [18.2, 63]]
+# Enemy HP: 3.38B at 8.3 s -> 2.62B at 11.6 s and 1.69B at 17.6 s -> 0.70B at 18.2 s: the two Flame Surges.
+
+[no_rings.round_1]                      # vs Little Skeleton Knight, 17.2 s; result list not opened
+enemy_hp = 2.14e9

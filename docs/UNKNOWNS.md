@@ -133,6 +133,18 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
   no-ring figure, for the same weapons and hero. Not explained. Checked and excluded: the per-stack value (the
   same), the burn crit ramp of the Archmage's Ring (counted), a different landing rate (direct damage per
   activation is similar). So 0.22 is not a constant of the game.
+- Same stage without the rings (one fight with rows, 20 s): 711M of burn on the four plain weapons for 57
+  activations, about 16 procs for about 49 landed hits: 0.33.
+- "Activate" on the Attack tab counts attempts: Primal Flame shows 11, 14, 19 attacks against 10, 13, 16
+  inflictions of 4.5 on the Debuff Inflict tab. So 39 of 44 landed, 89%; the engine assumes 79% for it.
+- Pooled over the five fights with rows: about 48 procs for about 164 landed hits by plain weapons, 0.30 +- 0.04.
+  By condition 0.20 (Deep Cavern, no rings), 0.33 (Dark Hallway, no rings), 0.47 (Dark Hallway, rings): each rests
+  on 15-17 procs, the spread is at the edge of what chance allows (chi2 5.9, 2 dof), so neither a stage effect nor
+  a ring effect is established. What stands: well under the tooltip's 0.5 without rings.
+- Raid means still prefer less than the chapters show: 0.30 per hit with no infliction procs at all already gives
+  1.0-1.15x for five profiles, and any ring proc near 1.0 gives 1.4-1.6x. So the engine probably counts too many
+  hits or stacks in the raid (stacks: median 308 simulated against 213, 271, 293 observed), rather than the proc
+  chance being lower there. `hit_infliction_proc_chance` exists for the ring rule; no rule set uses it yet.
 - Rule set "best_fit" (was "measured"): 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
   over seven profiles, against 0.20 for "fitted"). Jailer stays 1.4x over and SWMG 0.8x.
 - Two Flame Surges 8.8 s apart in a 19.7 s fight: the 8 s cooldown, not hasted, plus the delay.
