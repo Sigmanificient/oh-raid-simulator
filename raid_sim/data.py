@@ -210,7 +210,7 @@ def _prob(v: float, where: str) -> float:
 _ENTRY = {"ref", "grade", "level", "rot", "damage", "cooldown", "accuracy", "crit", "skill"}
 _TOP = {"name", "hero", "aura", "artifact", "artifacts", "pets", "blessings", "stats", "backpack", "bag", "items"}
 _STATS = {"hp", "atk", "crit_rate", "crit_dmg", "attack_dmg_increase", "item_haste", "burn_dmg_increase",
-          "burn_inflict_increase", "final_dmg_bosses"}
+          "burn_inflict_increase", "final_dmg_bosses", "all_dmg_increase"}
 
 
 def parse_grid(text: str, where: str) -> dict[str, frozenset[tuple[int, int]]]:
@@ -348,7 +348,7 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         placed.append(Placed(code, d, cells, slots, attack, float(sk["damage"]) if sk else None,
                              round(sk["cooldown"] * 1000) if sk else None, effects))
     return Profile(raw["name"], mask, supply, tuple(placed), stats.get("hp"), stats.get("atk"),
-                   stats.get("crit_rate", 0.0), stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0),
+                   stats.get("crit_rate", 0.0), stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0) + stats.get("all_dmg_increase", 0.0),
                    stats.get("burn_inflict_increase", 0.0), tuple(passives), hp_curve, fp_cap, accuracy,
                    tuple(unapplied), crit_dmg=stats.get("crit_dmg", 1.0), boss_dmg=stats.get("final_dmg_bosses", 0.0))
 

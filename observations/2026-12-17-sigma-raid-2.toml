@@ -1,0 +1,15 @@
+# Clan Raid vs Sealed Manticore, Sigma, fight 2 of 2 on 2026-12-17 (SVID_20261217_181900, 572x1280,
+# recorded at about 0.77x: 15 s of fight in 19.5 s of video). Same bag as 2026-12-16; other blessing page.
+profile = "sigma-2026-12-17.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 10.01e9
+final_burn_counter = 271
+
+# Player HP on the HUD follows the usual Darkan curve: 21.80M, 10.90M after the opening trade, then 1.09M steps down to 1.09M.
+# Result screen, Attack tab, the four rows on screen (no Activate column opened): [row, damage, share %]
+attack_rows = [["primal_flame", 4.13e9, 42.5], ["gloves_of_plague", 1.12e9, 11.5], ["training_sword", 897.7e6, 9.2], ["assault_spear", 884.5e6, -1]]
+
+# Flame Surge landed: 2.11B at 8.8 s -> 6.57B at 10.3 s, with the burn counter at 174-183.
+# [elapsed_s, cumulative damage, burn counter] from the HUD OCR, about one sample per second.
+timeline = [[0.68, 33.7e6, 12], [1.62, 127.4e6, 19], [2.62, 175.0e6, 26], [3.52, 375.9e6, 54], [4.42, 442.9e6, 73], [5.56, 823.0e6, 97], [6.52, 1.37e9, 129], [7.64, 1.76e9, 131], [8.72, 2.11e9, 173], [9.66, 5.60e9, 183]]

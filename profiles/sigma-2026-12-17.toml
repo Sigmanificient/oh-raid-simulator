@@ -1,0 +1,67 @@
+# Sigma's Clan Raid setup on 2026-12-17 (recording SVID_20261217_181900: hero, blessing, gear and bag screens, both
+# fights). Same bag and gear as profiles/sigma.toml (2026-12-16); the Dragon's Blessing page differs: no HP and
+# Creature rolls any more, Attack DMG +2.07% and All DMG +8% instead. No Stat Details page in the recording. TOML. Names refer to raid_sim/game/*.toml.
+
+name = "Sigma 12-17"
+hero = { ref = "darkan", stars = 1 }
+aura = { ref = "judicators_blade", level = 38 }
+artifact = "flameheart"                 # equipped
+backpack = "warrior_backpack"
+
+# The bag as it looks in game: one two-letter code per cell, ".." for empty.
+# Codes are free, each one is described under [items]. The drawing gives position; an item
+# that is turned in game gets `rot` in its entry (degrees clockwise: 90, 180 or 270).
+bag = """
+.. .. .. .. .. .. .. ..
+.. .. .. CL TS .. .. ..
+.. .. AS CL TS .. .. ..
+.. .. AS LS G1 PF GR ..
+IS .. AS LS G2 PF AR ..
+IS .. AS LS .. PF .. ..
+"""
+
+pets = [
+  { ref = "red_dragon", level = 56, stars = 2 },
+  { ref = "tiger", level = 56, stars = 2 },
+  { ref = "phoenix", level = 55, stars = 2 },
+]
+
+[artifacts]                             # owned: stars
+flameheart = 1
+thunderfist = 2
+spiny_chestplate = 3
+ember_crown = 2
+tainted_goblet = 3
+sword_of_decision = 2
+silverplume = 3
+
+[blessings]                             # rolled value in %, read in the recording
+dmg_when_hp_le_50 = 80
+attack_dmg = 2.07
+all_dmg = 8
+forbidden_power = 40
+item_haste = 13.63
+
+[stats]
+hp = 21.80e6                            # Infernal Shield: "Lose 10.90M HP to gain 21.80M Block"; HUD starts at 21.80M
+atk = 3.19e6                            # unchanged: burn floats give 857.9K per stack = 341.92K x 2.51
+crit_rate = 0.40
+attack_dmg_increase = 0.03              # bag tooltips unchanged (Training Sword 3.29M), although a +2.07% roll is new
+item_haste = 0.13
+all_dmg_increase = 0.08                 # the blessing roll; adds to the burn bonuses (floats)
+burn_dmg_increase = 0.38
+burn_inflict_increase = 0.50
+final_dmg_bosses = 0.072
+
+# What each code in the bag is. Gear needs its grade.
+[items]
+IS = { ref = "infernal_shield", grade = "epic+2", level = 42 }
+AS = "assault_spear"
+CL = "club"
+LS = "longsword"
+TS = "training_sword"
+G1 = { ref = "gloves_of_plague", grade = "epic+2", level = 42 }
+G2 = { ref = "gloves_of_plague", grade = "legendary+2", level = 42 }
+PF = { ref = "primal_flame", grade = "legendary+3", level = 90 }
+GR = { ref = "garnet_ring", grade = "mythic", level = 44 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 44 }

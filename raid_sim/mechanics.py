@@ -57,6 +57,7 @@ STATUS: dict[str, str] = {
     "debuff_inflict_multiplier": "inferred (gloves float +3 = 2 x 1.5; rings and Primal Flame float their unmultiplied 4.5 and 1.5 as +4/+5 and +1/+2)",
     "debuff_infliction_procs_burn": "inferred (gloves have damage rows of 47-52M per activation, close to a weapon's 60-76M per hit; with it rounds 2-4 kill times fit within 0.5 stdev)",
     "burn_damage_per_stack": "observed (nine Burn tooltip readings fit stacks x base x (1 + additive bonuses) within 0.04%)",
+    "all_dmg_increase": "observed on burn (stat, not a switch): Sigma 2026-12-17, 857.9K per stack = 341.92K x (1 + 0.38 + 0.25 + 0.80 + 0.08), within 0.04%; whether it also raises weapon hits is not checked, and the engine does not apply it there",
     "burn_base_per_atk": "observed 0.1 with the boss factor (JBlazer floats decode as whole stacks at 912.75K, predicted 911.8K; Sigma's tooltip fit 0.1072 = 0.1 x 1.07)",
     "boss_bonus_on_burn": "observed (same floats: burn per stack carries 1 + Final DMG dealt to Bosses)",
     "burn_crit_from_crit_rate": "inferred (JBlazer: 4 of the first 11 burn procs crit at Crit Rate 40%, all crit after 10 s; Deep Cavern 40% over the first 5)",

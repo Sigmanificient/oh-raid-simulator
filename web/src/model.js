@@ -5,6 +5,7 @@ export const PCT_STATS = [
   ["crit_dmg", "Crit DMG"],
   ["item_haste", "Item Haste"],
   ["attack_dmg_increase", "Attack DMG Increase"],
+  ["all_dmg_increase", "All DMG Increase"],
   ["burn_dmg_increase", "Burn DMG Increase"],
   ["burn_inflict_increase", "Burn Inflict Increase"],
   ["final_dmg_bosses", "Final DMG dealt to Bosses"],
