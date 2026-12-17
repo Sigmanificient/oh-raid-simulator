@@ -432,6 +432,7 @@ export default function App() {
             <p className="note">Skill landed in {Math.round(result.skill_hit.share * 100)}% of fights: {human(result.skill_hit.mean)} on average, against {human(result.skill_miss.mean)} when it missed.</p>
           )}
           <Chart result={result} compact={!full} sprites={sprites} />
+          {full && result.warnings.filter((w) => !w.startsWith("referenced but not applied")).map((w) => <p key={w} className="note">{w}</p>)}
         </div>
       )}
       {!result && !error && <p className="note">Running the fights...</p>}
@@ -451,14 +452,6 @@ export default function App() {
             ))}
           </tbody>
         </table>
-      </Panel>
-      <Panel title="Read this before trusting the numbers">
-        <ul className="note">
-          {result.ruleset === "tooltip"
-            ? <li>With the tooltip rule the totals are upper bounds: recorded fights come out 20-100% lower.</li>
-            : <li>The fitted rule matches recorded fights where the weapon skill missed and is too low when it lands.</li>}
-          {result.warnings.map((w) => <li key={w}>{w}</li>)}
-        </ul>
       </Panel>
     </>
   );
