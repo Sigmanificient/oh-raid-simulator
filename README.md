@@ -62,7 +62,8 @@ Deployment as a systemd service:
 Sprites come from the official Fan Kit and are not stored in this repository. Download the kit's `Assets`
 folder (Google Drive: "Download all") and unpack it into `OH_ASSETS_DIR` (default `./assets`, in the service
 `/var/lib/oh-raid-web/assets`) so that `Assets/03_Item/Warrior/T_Item_Warrior_2Uncommon_Club.png` exists
-below it. Items are matched to files by name (`SPRITE_ALIASES` in `server.py` lists the kit's own spellings);
+below it. Items, pets and heroes are matched to files by name (`SPRITE_ALIASES` in `server.py` lists where the
+kit spells them differently). The kit has no sprites for gear other than Primal Flame, nor for artifacts and auras;
 anything without a sprite is drawn as a coloured tile with its code. The Fan Kit terms ask for the notice
 "(c) 5minlab Corp. All rights reserved." wherever fan content is shared, and forbid commercial use: the page
 footer carries the notice.

@@ -51,9 +51,23 @@ RULESETS: dict[str, dict[str, Any]] = {
     "fitted": {"burn_proc_chance": 0.4, "infliction_proc_chance": 0.05, "hit_infliction_procs_burn": True},
 }
 
-# Fan Kit file names differ from the in-game names for some items.
-SPRITE_ALIASES = {"assault_spear": "assultspear", "gladius": "sharpgladius", "greatsword": "greatsword",
-                  "lithinum": "lightinum", "warrior_flesh": "flesh", "big_spike": "spike"}
+# Fan Kit file names are the game's internal names; these are the ones that differ from the item ids
+# (checked by eye against in-game screenshots). Gear other than Primal Flame is not in the kit.
+SPRITE_ALIASES = {
+    "item": {
+        "assault_spear": "assultspear", "gladius": "sharpgladius", "lithinum": "lightinum", "warrior_flesh": "flesh",
+        "big_spike": "spike", "steel_spike": "spike2", "wooden_shield": "woodshield", "steel_shield": "plateshield",
+        "large_hp_potion": "betterpotion", "whetstone": "grindstone", "fairy": "pixie", "broom": "broomstick",
+        "pile_of_coins": "goldstack", "reroll_sale_card": "rerollcard", "red_rose": "rose", "red_rose_rapier": "roserapier",
+        "absorbing_necklace": "amulet", "heros_longsword": "legendsword", "lithinum_greatshield": "lightinumshield",
+        "bloody_crown": "bloodcrown", "red_dust": "encoragepowder", "fighters_helmet": "warriorhelmet",
+        "combat_hammer": "warriorhammer", "serrated_sword": "crushedsword", "blood_demon_stone": "darklight",
+        "blood_demon_sword": "darksword", "primal_flame": "dragonfiresword",
+    },
+    "pet": {"seiren": "siren", "white_wolf_captain": "whitealphawolf"},
+    "hero": {"darkan": "warrior501", "rebecca": "warrior402"},
+}
+_GRADE = r"_\d?(?:Common|Uncommon|Rare|Epic|Legendary|Mythic)_"
 
 
 def _norm(s: str) -> str:
@@ -61,19 +75,24 @@ def _norm(s: str) -> str:
 
 
 def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
-    """Fan Kit sprites by kind and normalised name. Item files: T_Item_<Class>_<N><Grade>_<Name>[_<rot>].png."""
+    """Fan Kit sprites by kind and normalised name.
+
+    Items:  .../03_Item/<Class>/T_Item_<Class>_<N><Grade>_<Name>[_<rot>].png  (monster and pet-effect items skipped)
+    Pets:   .../02_Pet/Small/T_Pet_<Name>_Small.png
+    Heroes: .../01_Character/Job/JobIcon/T_Char_<Class>_<number>_Icon.png
+    """
     out: dict[str, dict[str, Path]] = {"item": {}, "hero": {}, "pet": {}}
     if not root.is_dir():
         return out
     for p in sorted(root.rglob("*.png")):
-        parts = [x.lower() for x in p.relative_to(root).parts]
-        kind = "item" if any("item" in x for x in parts[:-1]) else "hero" if any("character" in x for x in parts[:-1]) \
-            else "pet" if any("pet" in x for x in parts[:-1]) else None
-        if kind is None:
-            continue
-        stem = re.sub(r"_(90|180|270)$", "", p.stem)
-        name = re.split(r"_\d[A-Za-z]+_", stem, maxsplit=1)[-1] if kind == "item" else re.sub(r"^T_[A-Za-z]+_", "", stem)
-        out[kind].setdefault(_norm(name), p)
+        parts = p.relative_to(root).parts
+        folder = parts[-2] if len(parts) > 1 else ""
+        if "03_Item" in parts and folder in ("Warrior", "Ranger", "Wizard", "Neutral") and not re.search(r"_(90|180|270)$", p.stem):
+            out["item"].setdefault(_norm(re.split(_GRADE, p.stem, maxsplit=1)[-1]), p)
+        elif "02_Pet" in parts and folder == "Small":
+            out["pet"][_norm(p.stem.removeprefix("T_Pet_").removesuffix("_Small"))] = p
+        elif folder == "JobIcon" and p.stem.endswith("_Icon"):
+            out["hero"][_norm(p.stem.removeprefix("T_Char_").removesuffix("_Icon"))] = p
     return out
 
 
@@ -82,10 +101,10 @@ SPRITES = _sprite_index(ASSETS_DIR)
 
 def _sprite(kind: str, ref: str) -> Path | None:
     pool = SPRITES.get(kind, {})
-    key = _norm(SPRITE_ALIASES.get(ref, ref))
+    key = _norm(SPRITE_ALIASES.get(kind, {}).get(ref, ref))
     if key in pool:
         return pool[key]
-    close = difflib.get_close_matches(key, pool, n=1, cutoff=0.85)
+    close = difflib.get_close_matches(key, pool, n=1, cutoff=0.85) if kind == "item" else []
     return pool[close[0]] if close else None
 
 
