@@ -68,6 +68,39 @@ What is still wrong:
 - Stacks at kill time are about 20% low in R3 and R4.
 - R1's enemy evades about half the hits (observed 16 hits for 30 fires).
 
+## 0. Damage floats (2026-12-17)
+
+Burn floats over the enemy were read frame by frame from the raid recordings (salmon = burn, yellow over
+salmon = burn crit, yellow = weapon crit, white = hit) and decoded as whole stacks x a unit.
+
+| Finding | Evidence | Status |
+|---|---|---|
+| Burn per stack = 0.1 x ATK x (1 + bonuses) x (1 + Final DMG to Bosses) | JBlazer: every float is a whole number of stacks at 912.75K (predicted 911.8K). Sigma: 39 stacks x 830.9K = 32.40M shown | observed |
+| Burn crit = x(1 + Crit DMG) | JBlazer 2.289 (Crit DMG 128.95%), Sigma 2.00 (100%) | observed |
+| Burn crit chance starts near Crit Rate, then ramps | JBlazer 4 of the first 11 procs crit, all after 10 s; Sigma 1 of 3, then 15 of 18 | inferred |
+| Primal Flame and rings attack once 0.3-0.5 s after the start | bag sprites darken in three recordings; explains the ~20 early stacks | observed |
+| "+80% DMG at HP <= 50%" also applies to weapon hits | weapon floats of Jailer (14.92M) and JBlazer (18.58M) | observed |
+| Flame Surge lands 3 to 6 procs, not 9 | float bursts in both recordings | inferred |
+| Per-proc damage is right for every player | float values match stacks x unit to 4 digits | observed |
+
+What is still wrong is the **number of procs**. With the tooltip's 50% on every landed hit and on gloves
+inflictions the totals overshoot:
+
+| Player | Observed | Simulated (defaults) | Procs seen / landed weapon hits (sim) |
+|---|---|---|---|
+| Sigma | 6.50B | 17.3B | about 24 / 63 |
+| JBlazer | 8.41B, 7.32B | 13.0B | about 34 / 58 |
+| Basil | 2.65B, 2.98B | 4.0B | not read |
+| Jailer | 4.88B, 4.74B | 11.5B | not read |
+
+- `burn_proc_chance=0.3` with `infliction_proc_chance=0.15` and `hit_infliction_procs_burn=true` brings
+  Sigma to x1.0 (against the mean of 6.50B and 13.53B), JBlazer x0.97, Basil x0.88, Jailer x1.31, Deep
+  Cavern kill times x1.06. These two numbers are **fitted, not measured**, and are not the defaults.
+- The proc rate differs between builds by more than luck allows (pairs of fights of one build differ by
+  3-15%): Sigma and Jailer (two Gloves of Plague + Garnet Ring) get far fewer procs per hit than JBlazer.
+  Their Primal Flame rows are the weak ones (23-29% of the total against 33-47%). Cause unknown.
+- Until this is resolved, raid totals from the simulator are upper bounds, not predictions.
+
 ## 1. Observed
 
 | Fact | Source |
