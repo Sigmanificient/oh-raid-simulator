@@ -1,0 +1,20 @@
+# Clan Raid vs Sealed Manticore, Shadow Wizard Money Gang, fight 1 of 2
+# (Screen_Recording_20261216_221239, 720x1680, about x4: 15 s of fight in 3.7 s of video, 23.8-28.6 s).
+profile = "swmg.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 35.21e9
+final_burn_counter = 325
+
+# Result screen, Attack tab, first rows: [row, damage, share %]
+attack_rows = [["primal_flame", 20.87e9, 61.5], ["gloves_of_plague_a", 3.48e9, 10.2], ["gloves_of_plague_b", 3.07e9, 9.0], ["archmages_ring", 1.98e9, -1]]
+
+# [timer_s, cumulative damage, burn counter] (OCR, checked against neighbours; -1 = not read)
+timeline = [
+  [15.00, 0, 0], [13.42, 109.8e6, 25], [12.02, 419.0e6, 49], [11.14, 804.6e6, 70], [10.14, 1.63e9, 94],
+  [9.08, 3.03e9, 118], [8.08, 3.09e9, -1], [7.68, 4.81e9, 165], [7.08, 9.82e9, 175], [6.08, 10.53e9, 184],
+  [5.02, 11.56e9, 229], [3.94, 12.5e9, 238], [2.96, 14.53e9, 263], [1.88, 15.14e9, 281], [1.56, 20.67e9, 285],
+  [1.08, 29.08e9, 294], [0.68, 31.49e9, -1], [0.28, 33.97e9, 321], [0.00, 35.21e9, 325],
+]
+# Two Flame Surge bursts (Flameheart 4 stars): +6.7B between 6.9 and 7.9 s, +16.4B between 13.1 and 14.3 s.
+# At the first one the floats are five 328.3M and three 343.3M at once: crit burns come in pairs (Mythic Primal Flame).

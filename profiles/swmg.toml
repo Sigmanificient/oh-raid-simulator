@@ -1,0 +1,66 @@
+# Shadow Wizard Money Gang's Clan Raid setup (Rushulyte), 2026-12-16/17. TOML. Names refer to raid_sim/game/*.toml.
+# From ten screenshots (gear, artifacts, Dragon's Blessing, pre-fight bag; no Stat Details page) and
+# Screen_Recording_20261216_221239 with both raid fights: 35.21B and 22.85B.
+
+name = "Shadow Wizard Money Gang"
+hero = { ref = "darkan", stars = 0 }               # Supply Ability 10
+artifact = "flameheart"                            # 4 stars, on Primal Flame's gear screen
+backpack = "warrior_backpack_48"
+# Aura not shown. Pets (Geezer, one not identified, Mimic) are left out: ownership effects only.
+
+# Pre-fight bag, supply 10/10. Which ring is the +3 one is not known and does not matter: both sit next to
+# Primal Flame and each is linked to one pair of gloves, and the merge level (+2, +3) changes no modelled effect.
+bag = """
+IS .. .. .. .. .. .. ..
+IS .. .. TA TA .. .. ..
+.. .. .. TA .. .. .. ..
+.. .. CL LS TS G1 PF A3
+.. .. CL LS TS G2 PF A2
+.. .. .. LS .. .. PF ..
+"""
+
+[artifacts]                             # owned: stars
+flameheart = 4
+spine_of_hatred = 2
+belladonnas_tear = 2
+lifespring = 1
+shattered_skyshard = 3
+sword_of_decision = 4
+silverplume = 4
+ember_crown = 4
+tainted_goblet = 4
+spiny_chestplate = 4
+thunderfist = 4
+
+[blessings]                             # Dragon's Blessing Lv. 9, page 1
+forbidden_power = 40
+item_haste = 1.93
+hp = 8.68                               # 6.95 + 1.73
+# Also rolled: [Spear] DMG 11.84. No "DMG +X% when HP is 50% or below".
+
+[stats]                                 # gear screen card and tooltips; the Stat Details page was not sent
+hp = 35.35e6
+atk = 6.26e6
+crit_rate = 0.50                        # Primal Flame Mythic: Crit Rate +50% (weapon tooltips show 50%)
+crit_dmg = 1.0                          # assumed
+attack_dmg_increase = 0.0495            # derived: Archmage's Ring tooltip 6.57M / ATK 6.26M
+item_haste = 0.0193                     # the blessing roll
+burn_dmg_increase = 0.40                # inferred: 35 (Primal Flame) + 5 (Ember Crown, 4 stars)
+burn_inflict_increase = 0.50
+final_dmg_bosses = 0.14                 # inferred from one pair of burn crit floats (328.3M, 343.3M); needs the sheet
+
+[items]
+# Primal Flame Mythic Lv 100/100 (7.89M, 2 s, 85%, 50%; Flame Surge Tier 6, 19.72M, 8 s shown, "Activate Burn 9
+# times"; "Burn that lands as a Critical Hit deals DMG 2 times"). Archmage's Ring Legendary+3 and +2, Lv 60
+# (6.57M, 4.5 s). Gloves of Plague Legendary+2 Lv 50 and Lv 41. Infernal Shield Legendary+2 Lv 60 (lose 17.67M HP
+# for 35.35M Block at the start).
+PF = { ref = "primal_flame", grade = "mythic", level = 100 }
+A3 = { ref = "archmages_ring", grade = "legendary+3", level = 60 }
+A2 = { ref = "archmages_ring", grade = "legendary+2", level = 60 }
+G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 50 }
+G2 = { ref = "gloves_of_plague", grade = "legendary+2", level = 41 }
+IS = { ref = "infernal_shield", grade = "legendary+2", level = 60 }
+LS = "longsword"
+TS = "training_sword"
+CL = "club"
+TA = "throwing_axe"

@@ -94,6 +94,7 @@ What is still wrong is the **number of ordinary procs**. Simulated means, split 
 | JBlazer | 8.41B, 7.32B | 11.7B / 9.1B | 8.1B / 5.6B |
 | Basil | 2.65B, 2.98B | 4.1B / 3.3B | 3.1B / 2.1B |
 | Jailer | 4.88B, 4.74B | 12.1B / 9.4B | 7.5B / 5.2B |
+| SWMG | 35.21B, 22.85B (two bursts each) | 42.6B with both bursts | 29.7B with both bursts (18.8-42.9B) |
 
 - The fitted pair (`burn_proc_chance=0.4`, `infliction_proc_chance=0.05`, `hit_infliction_procs_burn=true`) is
   **fitted, not measured**, and is not the default. It reproduces the fights without the burst; with the
@@ -103,6 +104,8 @@ What is still wrong is the **number of ordinary procs**. Simulated means, split 
 - Jailer's two fights both sit at the "miss" level (4% chance if misses are independent at 79% accuracy). Not explained.
 - The result screen's "Activate" column is recorded in the 2026-12-17 observations; what it counts for
   weapons is not known (Longsword 10 in one fight, 5 in the other).
+- SWMG (Mythic Primal Flame, Flameheart 4 stars) was added after the fit: the fitted pair lands on the mean of his
+  two fights (29.0B observed, 29.7B simulated). His Burn DMG and boss bonus are inferred, not read off a sheet.
 - Until the proc rule is known, raid totals from the default rules are upper bounds, not predictions.
 
 ## 1. Observed
