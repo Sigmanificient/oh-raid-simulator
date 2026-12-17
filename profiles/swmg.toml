@@ -38,20 +38,21 @@ item_haste = 1.93
 hp = 8.68                               # 6.95 + 1.73
 # Also rolled: [Spear] DMG 11.84. No "DMG +X% when HP is 50% or below".
 
-[stats]                                 # Stat Details page (2026-12-17), read with a wizard hero selected
-hp = 35.35e6                            # gear screen card with Darkan; the sheet shows 35.79M under the other hero
+[stats]                                 # Stat Details page with Darkan and the "Raid and other" preset (2026-12-17)
+hp = 35.35e6                            # gear screen card in the recording of the fights; the sheet shows 38.42M a day later
 atk = 6.26e6
 crit_rate = 0.50
-crit_dmg = 1.29
+crit_dmg = 1.0
 attack_dmg_increase = 0.0495            # sheet: 5%; derived more exactly from the Archmage's Ring tooltip 6.57M / ATK 6.26M
-item_haste = 0.04
+item_haste = 0.0193                     # the blessing roll; the sheet shows it as 1%
 burn_dmg_increase = 0.40
 burn_inflict_increase = 0.50
 final_dmg_bosses = 0.07
-# Also on the sheet, not used by the engine: All DMG Increase 3%, Weapon Crit DMG Increase 5%, Burn Crit DMG
-# Increase 0%, Initial Block 11.78M, All DMG Reduction 37%.
-# The burst floats (328.3M, 343.3M) now decode as 153 and 160 stacks instead of 164 and 172; the HUD counter
-# reads 118 at 5.9 s and 165 at 7.3 s, so both are possible and the floats do not test these values.
+# Also on the sheet, not used by the engine: [Spear] DMG Increase 11%, Weapon Crit DMG Increase 5%, Burn Crit
+# DMG Increase 0%, Initial Block 12.80M, All DMG Reduction 37%.
+# Check: with these values one burn crit is 1.8755M per stack, so the burst floats 328.3M and 343.3M are 175.0
+# and 183.0 stacks, and the HUD counter reads 175 at that moment. (The "Normal" preset with a wizard hero has
+# Crit DMG 129%, Item Haste 4%, All DMG 3%: another blessing page, not the raid setup.)
 
 [items]
 # Primal Flame Mythic Lv 100/100 (7.89M, 2 s, 85%, 50%; Flame Surge Tier 6, 19.72M, 8 s shown, "Activate Burn 9

@@ -107,7 +107,7 @@ Consequences: any build leaning on the 48
 | JBlazer | read | read | 2 | none |
 | Basil | read | read | 2 | |
 | Jailer | partial | read | 2 | both fights at "miss" level, unexplained; no Stat Details |
-| SWMG | read | read | 2 | sheet read under another hero (HP differs by 1%) |
+| SWMG | read | read | 2 | none (burst floats decode to whole stacks matching the HUD) |
 | Rebecca (Sigma) | read | read | 0 | not validated at all |
 
 ## 7. Tooling
