@@ -3,6 +3,10 @@ import { PCT_STATS, bbox, emptyProfile, fromRaw, human, newCode, parseBig, rotat
 
 const TABS = ["Hero", "Stats", "Bag", "Run"];
 const WIDE = "(min-width: 1100px)";
+// The saved profile last on screen comes back after a reload. Storage can be unavailable: then nothing is kept.
+const LAST = "oh-raid:last-profile";
+const recall = () => { try { return window.localStorage.getItem(LAST); } catch { return null; } };
+const remember = (id) => { try { id ? window.localStorage.setItem(LAST, id) : window.localStorage.removeItem(LAST); } catch { /* not kept */ } };
 const label = (ref) => ref.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const origin = (cells) => [Math.min(...cells.map((c) => c[0])), Math.min(...cells.map((c) => c[1]))];
 const shifted = (cells, [dx, dy]) => cells.map(([x, y]) => [x + dx, y + dy]);
@@ -227,7 +231,15 @@ export default function App() {
   const dragged = useRef(false);
 
   useEffect(() => {
-    fetch("/api/game").then((r) => r.json()).then(setGame).catch(() => setError("The simulator API is not reachable."));
+    (async () => {
+      const g = await (await fetch("/api/game")).json();
+      const last = recall();
+      if (last && g.profiles.some((p) => p.id === last)) {
+        const r = await fetch(`/api/profiles/${last}`);
+        if (r.ok) { setProfile(fromRaw(await r.json())); setLoadedId(last); }
+      }
+      setGame(g);
+    })().catch(() => setError("The simulator API is not reachable."));
   }, []);
 
   useEffect(() => {
@@ -375,6 +387,7 @@ export default function App() {
     if (!id) return;
     setProfile(fromRaw(await (await fetch(`/api/profiles/${id}`)).json()));
     setLoadedId(id);
+    remember(id);
     setSelected(null);
     setNotice("");
   };
@@ -383,6 +396,7 @@ export default function App() {
     const j = await r.json();
     if (!r.ok) return setNotice(`Not saved: ${typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)}`);
     setLoadedId(j.id);
+    remember(j.id);
     setNotice(`Saved as "${j.name}".`);
     refresh();
   };
@@ -390,6 +404,7 @@ export default function App() {
     if (!window.confirm(`Delete the saved profile "${profile.name}"?`)) return;
     await fetch(`/api/profiles/${loadedId}`, { method: "DELETE" });
     setLoadedId(null);
+    remember(null);
     setNotice("Deleted from the saved profiles. The build is still on this page until you load another.");
     refresh();
   };
