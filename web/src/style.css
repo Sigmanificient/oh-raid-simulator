@@ -105,3 +105,28 @@ td:not(:first-child), th:not(:first-child) { text-align: right; }
 
 footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .tabs button, .chip, .cell { transition: background-color 0.12s; } }
+
+/* Icon tiles: every choice visible at once, sprite on top, name under it. */
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.tile { position: relative; min-height: 84px; padding: 6px 4px 4px; background: var(--panel-2); color: var(--text); border: 3px solid #4a3a85; font: 700 11px/1.15 "Exo 2"; cursor: pointer; display: grid; grid-template-rows: 44px auto; gap: 4px; justify-items: center; align-items: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tile.on { border-color: var(--gold); background: #3a2a12; }
+.tile b { position: absolute; right: 3px; top: 1px; color: var(--gold); font-size: 12px; }
+.tile-name { text-align: center; overflow-wrap: anywhere; }
+.icon { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
+.icon.initials { display: grid; place-items: center; background: #33285f; color: var(--muted); font: 800 14px "Exo 2"; }
+.rowitem { display: flex; align-items: center; gap: 8px; }
+.rowitem .icon { width: 28px; height: 28px; flex: none; font-size: 10px; }
+
+.lab { color: var(--muted); font-weight: 700; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { min-width: 44px; padding: 8px 10px; background: var(--panel-2); color: var(--muted); border: 3px solid #4a3a85; font: 800 14px "Exo 2"; cursor: pointer; }
+.seg button.on { background: #6a35d4; color: #fff; border-color: #b890ff; }
+.seg button[class*="g-"] { color: var(--g); border-color: var(--g); }
+.seg button[class*="g-"].on { background: var(--g); color: #14101f; }
+
+.cell { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cell.filled { cursor: grab; }
+.cell.lifted { opacity: 0.35; }
+.art.faded { opacity: 0.25; }
+.drag-ghost { position: fixed; z-index: 10; pointer-events: none; transform: translate(-50%, -50%) scale(1.25); filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5)); }
+.drag-ghost .icon { width: 56px; height: 56px; }
