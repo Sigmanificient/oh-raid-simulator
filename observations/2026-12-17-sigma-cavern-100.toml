@@ -1,0 +1,24 @@
+# Deep Cavern 100, Sigma, 2026-12-17 (SVID_20261217_215016, 572x1280). A test bag: Primal Flame (Flameheart),
+# Training Sword, Longsword, Club and the Infernal Shield; no gloves, no rings, no spear. Same hero, gear and
+# blessing page as profiles/sigma-2026-12-17.toml. Three rounds: two wins, the third lost. Not a raid: the enemy
+# has HP (1.25B, 2.26B) and dies, the timer counts down from 30 s.
+mode = "deep_cavern"
+profile = "sigma-2026-12-17.toml"       # hero and stats only; the bag is the one described above
+
+# Burn floats: 3.86M at 4.5 stacks, 7.72M at 9, 15.45M (crit) at 9: 857.9K per stack, the same as in the raid.
+
+[round_2]                               # vs Wraithbird Hunter, won after 17.7 s (timer 30:00 -> 12:26)
+enemy_hp = 2.26e9
+final_burn_counter = 61
+# Result screen, Attack tab with the detail view: [item, damage, share %, Activate]
+attack_rows = [["primal_flame", 1.46e9, 64.3, 15], ["longsword", 359.8e6, 15.7, 12], ["club", 261.9e6, 11.4, 11],
+               ["training_sword", 190.6e6, 8.3, 12]]
+# Each row's bar has a teal part and a purple part. Their lengths in pixels: [item, teal, purple]. The whole bar
+# is proportional to the row's damage (about 6.5M per pixel), so each length is good to about +-7M.
+# Purple is read as burn and teal as direct damage: in the raid result the Gloves of Plague row, an item that
+# never hits, is all purple.
+bars_px = [["primal_flame", 37, 186], ["longsword", 39, 16], ["club", 33, 6], ["training_sword", 22, 8]]
+
+[round_1]                               # vs Pale Ghost Spearman, won after 17.7 s; the result list was not opened
+enemy_hp = 1.25e9
+final_burn_counter = 36

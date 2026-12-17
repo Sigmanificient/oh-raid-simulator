@@ -108,6 +108,21 @@ What is still wrong is the **number of ordinary procs**. Simulated means, split 
   two fights (29.0B observed, 29.7B simulated). His Burn DMG and boss bonus are inferred, not read off a sheet.
 - Until the proc rule is known, raid totals from the default rules are upper bounds, not predictions.
 
+### 0.1 Burn share per item, read from the result bars (2026-12-17)
+
+Each row of the result screen has a two-colour bar: teal for direct damage, purple for burn (the Gloves of Plague
+row, an item that never hits, is all purple). That gives, per item, the burn it was credited with.
+
+- Deep Cavern test bag (Primal Flame, Training Sword, Longsword, Club; no gloves or rings), 17.7 s:
+  Primal Flame about 1.22B of burn, Longsword about 105M, Club about 39M, Training Sword about 52M (+-10M each).
+  With a proc worth 35-50M over that fight, the three plain weapons got about 5 procs from 35 activations
+  (roughly 26 landed hits): near 20% per landed hit, not 50%. Primal Flame's share fits two Flame Surges
+  (about 0.28B and 0.65B) plus about one proc for every two of its own hits.
+- Raid, same day: Training Sword 759.7M and Longsword 686.2M are mostly purple, and one Gloves of Plague row is
+  1.12B of pure burn, so procs are credited to items that inflict burn without hitting.
+- Reading, not yet a rule: a hit by an item that inflicts burn procs far more often than a hit by a plain weapon.
+  Neither rule set does this: "tooltip" gives every landed hit 50%, "fitted" 40%.
+
 ## 1. Observed
 
 | Fact | Source |
