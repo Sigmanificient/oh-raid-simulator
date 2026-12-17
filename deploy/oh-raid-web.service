@@ -3,9 +3,8 @@
 # Install:
 #   git clone https://github.com/Sigmanificient/oh-raid-simulator /opt/oh-raid-simulator
 #   cd /opt/oh-raid-simulator
-#   (cd web && npm ci && npm run build)             # writes raid_sim/web_dist
-#   python3 -m venv .venv && .venv/bin/pip install '.[web]'
-#   cp deploy/oh-raid-web.service /etc/systemd/system/ && systemctl enable --now oh-raid-web
+#   cp deploy/oh-raid-web.service /etc/systemd/system/ && systemctl enable oh-raid-web
+#   sh deploy/update.sh        # venv (editable install), page build, (re)start; run it again to update
 # The page listens on 127.0.0.1:8000: put a reverse proxy (nginx, caddy) in front of it.
 # Fan Kit sprites are optional: unpack the kit so that /var/lib/oh-raid-web/assets/Assets/03_Item/... exists.
 
