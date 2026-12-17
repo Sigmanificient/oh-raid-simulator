@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { PCT_STATS, emptyProfile, fromRaw, human, newCode, parseBig, toRaw, turn } from "./model.js";
+import { PCT_STATS, bbox, emptyProfile, fromRaw, human, newCode, parseBig, rotationOf, toRaw, turn } from "./model.js";
 
 const TABS = ["Hero", "Stats", "Bag", "Run"];
+const WIDE = "(min-width: 1100px)";
 const label = (ref) => ref.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const origin = (cells) => [Math.min(...cells.map((c) => c[0])), Math.min(...cells.map((c) => c[1]))];
 const shifted = (cells, [dx, dy]) => cells.map(([x, y]) => [x + dx, y + dy]);
@@ -86,41 +87,120 @@ function Seg({ options, value, onChange, label: text, tone = () => "" }) {
   );
 }
 
-// Sprite over an item's cells. Kit sprites are drawn upright; a piece lying on its side is turned.
-function ItemArt({ id, box, wide, faded }) {
-  const [turnIt, setTurnIt] = useState(false);
+// Which turn of the base shape a sprite is drawn in: the one whose cells cover the most of its opaque pixels.
+// Needed because a shape in the game data is not always written in the sprite's orientation (Throwing Axe).
+const ORIENT = new Map();
+function spriteRotation(img, shape) {
+  const S = 8;
+  let best = 0, top = -Infinity;
+  for (const r of [0, 90, 180, 270]) {
+    const cells = new Set(turn(shape, r).map(([x, y]) => `${x},${y}`));
+    const [w, h] = bbox(turn(shape, r));
+    const cv = document.createElement("canvas");
+    cv.width = w * S;
+    cv.height = h * S;
+    const g = cv.getContext("2d", { willReadFrequently: true });
+    const k = Math.min(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
+    g.drawImage(img, (cv.width - img.naturalWidth * k) / 2, (cv.height - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+    const a = g.getImageData(0, 0, cv.width, cv.height).data;
+    let score = 0;
+    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+      const alpha = a[(y * cv.width + x) * 4 + 3];
+      score += cells.has(`${Math.floor(x / S)},${Math.floor(y / S)}`) ? alpha : -alpha;
+    }
+    if (score > top + 1) { top = score; best = r; }
+  }
+  return best;
+}
+
+// Sprite over an item's cells, turned with the piece.
+function ItemArt({ id, shape, cells, box, faded }) {
+  const [drawn, setDrawn] = useState(ORIENT.get(id) ?? 0);
+  const angle = (rotationOf(shape, cells) - drawn + 360) % 360;
+  const [w, h] = bbox(turn(cells, 0));
+  const [w0, h0] = angle % 180 ? [h, w] : [w, h];
   return (
     <div className={`art ${faded ? "faded" : ""}`} style={box}>
       <img
         src={`/api/sprite/item/${id}`}
         alt=""
         draggable={false}
-        className={turnIt ? "turned" : ""}
-        onLoad={(e) => setTurnIt(e.target.naturalWidth !== e.target.naturalHeight && e.target.naturalWidth > e.target.naturalHeight !== wide)}
+        style={{ width: `${(100 * w0) / w}%`, height: `${(100 * h0) / h}%`, transform: `translate(-50%, -50%) rotate(${angle}deg) scale(0.9)` }}
+        onLoad={(e) => {
+          if (!ORIENT.has(id)) {
+            try { ORIENT.set(id, spriteRotation(e.target, shape)); } catch { ORIENT.set(id, 0); }
+          }
+          setDrawn(ORIENT.get(id));
+        }}
       />
     </div>
   );
 }
 
-// Every simulated fight as a thin line, the average on top.
-function Chart({ curve }) {
-  const W = 360, H = 240, L = 44, B = 24, T = 8, R = 8;
+const MARK = { hit: "hit", crit: "crit", miss: "miss", skill: "skill", skill_crit: "skill", skill_miss: "skill miss" };
+
+// One figure: every simulated fight as a thin line with the average on top, then (unless compact) the average
+// burn stacks and what each item did in the fight closest to the average.
+function Chart({ result, compact, sprites }) {
+  const { curve, timeline } = result;
+  const W = 420, L = 46, R = 10, T = 8, DH = compact ? 120 : 190, SH = 56, ROW = 15, GAP = 26;
+  const rows = compact ? [] : timeline.items;
+  const sTop = T + DH + GAP, rTop = sTop + SH + GAP;
+  const H = compact ? T + DH + 18 : rTop + rows.length * ROW + 34;
   const tmax = curve.t[curve.t.length - 1];
   const ymax = Math.max(...curve.runs.map((r) => r[r.length - 1]), 1);
+  const smax = Math.max(...curve.stacks, 1);
   const x = (t) => L + ((W - L - R) * t) / tmax;
-  const y = (v) => H - B - ((H - B - T) * v) / ymax;
-  const path = (vals) => vals.map((v, i) => `${i ? "L" : "M"}${x(curve.t[i]).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const y = (v) => T + DH - (DH * v) / ymax;
+  const ys = (v) => sTop + SH - (SH * v) / smax;
+  const path = (vals, fy) => vals.map((v, i) => `${i ? "L" : "M"}${x(curve.t[i]).toFixed(1)},${fy(v).toFixed(1)}`).join("");
+  const ticks = [0, 5, 10, 15].filter((t) => t <= tmax);
+  const bottom = compact ? T + DH : rTop + rows.length * ROW;
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Cumulative damage of every simulated fight over time">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`Cumulative damage of ${curve.runs.length} simulated fights${compact ? "" : ", average burn stacks, and when each item fired in one fight"}`}>
       {[0, 0.25, 0.5, 0.75, 1].map((f) => (
         <g key={f}>
           <line x1={L} x2={W - R} y1={y(f * ymax)} y2={y(f * ymax)} className="grid" />
-          <text x={L - 6} y={y(f * ymax) + 4} textAnchor="end">{human(f * ymax)}</text>
+          <text x={L - 5} y={y(f * ymax) + 3.5} textAnchor="end">{human(f * ymax)}</text>
         </g>
       ))}
-      {[0, 5, 10, 15].filter((t) => t <= tmax).map((t) => <text key={t} x={x(t)} y={H - 6} textAnchor="middle">{t}s</text>)}
-      {curve.runs.map((r, i) => <path key={i} d={path(r)} className="run" />)}
-      <path d={path(curve.avg)} className="avg" />
+      {!compact && ticks.map((t) => <line key={t} x1={x(t)} x2={x(t)} y1={T + DH} y2={bottom} className="grid" />)}
+      {ticks.map((t) => <text key={t} x={x(t)} y={bottom + 13} textAnchor="middle">{t}s</text>)}
+      {curve.runs.map((r, i) => <path key={i} d={path(r, y)} className="run" />)}
+      <path d={path(curve.avg, y)} className="avg" />
+      {!compact && (
+        <>
+          <text x={L} y={sTop - 7} className="cap">Burn stacks, average</text>
+          {[0, 1].map((f) => (
+            <g key={f}>
+              <line x1={L} x2={W - R} y1={ys(f * smax)} y2={ys(f * smax)} className="grid" />
+              <text x={L - 5} y={ys(f * smax) + 3.5} textAnchor="end">{Math.round(f * smax)}</text>
+            </g>
+          ))}
+          <path d={path(curve.stacks, ys)} className="stacks" />
+          <text x={L} y={rTop - 7} className="cap">Items in the fight closest to the average ({human(timeline.total)})</text>
+          {rows.map((it, i) => {
+            const cy = rTop + i * ROW + ROW / 2;
+            return (
+              <g key={it.uid}>
+                <line x1={L} x2={W - R} y1={cy} y2={cy} className="lane" />
+                {sprites[it.ref] && <image href={`/api/sprite/item/${it.ref}`} x={L - 34} y={cy - 6} width="12" height="12" style={{ imageRendering: "pixelated" }} />}
+                <text x={L - 5} y={cy + 3.5} textAnchor="end">{it.uid}</text>
+                {it.fired.map(([t, kind], k) => kind.startsWith("skill")
+                  ? <path key={k} d={`M${x(t)},${cy - 5.5}l5.5,5.5l-5.5,5.5l-5.5,-5.5z`} className={`mark ${MARK[kind]}`}><title>{`${it.name}: ${MARK[kind]} at ${t.toFixed(2)} s`}</title></path>
+                  : <circle key={k} cx={x(t)} cy={cy} r={kind === "crit" ? 3.2 : 2.4} className={`mark ${MARK[kind]}`}><title>{`${it.name}: ${MARK[kind]} at ${t.toFixed(2)} s`}</title></circle>)}
+              </g>
+            );
+          })}
+          <g className="legend" transform={`translate(${L}, ${H - 7})`}>
+            <circle cx="3" cy="-3" r="2.4" className="mark hit" /><text x="9" y="0">hit</text>
+            <circle cx="35" cy="-3" r="3.2" className="mark crit" /><text x="42" y="0">crit</text>
+            <circle cx="71" cy="-3" r="2.4" className="mark miss" /><text x="77" y="0">miss</text>
+            <path d="M112,-8.5l5.5,5.5l-5.5,5.5l-5.5,-5.5z" className="mark skill" /><text x="121" y="0">weapon skill</text>
+          </g>
+        </>
+      )}
     </svg>
   );
 }
@@ -137,6 +217,7 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
   const [savedList, setSavedList] = useState(null); // saved profiles, once refreshed after a save or delete
   const [loadedId, setLoadedId] = useState(null); // id of the saved profile on screen, if any
   const [notice, setNotice] = useState("");
@@ -149,7 +230,35 @@ export default function App() {
     fetch("/api/game").then((r) => r.json()).then(setGame).catch(() => setError("The simulator API is not reachable."));
   }, []);
 
+  useEffect(() => {
+    const m = window.matchMedia(WIDE);
+    const f = () => setWide(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+
   const mask = game?.backpacks[profile.backpack];
+  // The figure follows the build: every change re-runs the fights, a moment after the last edit.
+  const request = game ? JSON.stringify({ profile: { ...toRaw(profile, mask), name: "build" }, runs, ruleset }) : null;
+  useEffect(() => {
+    if (!request) return undefined;
+    const stop = new AbortController();
+    const timer = setTimeout(async () => {
+      setBusy(true);
+      try {
+        const r = await fetch("/api/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: request, signal: stop.signal });
+        const j = await r.json();
+        if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail));
+        setResult(j);
+        setError("");
+      } catch (e) {
+        if (e.name !== "AbortError") setError(e.message);
+      } finally {
+        if (!stop.signal.aborted) setBusy(false);
+      }
+    }, 350);
+    return () => { clearTimeout(timer); stop.abort(); };
+  }, [request]);
   const fits = (cells, except) => {
     const taken = new Set(profile.placed.filter((p) => p.code !== except).flatMap((p) => p.cells.map(([x, y]) => `${x},${y}`)));
     return cells.every(([x, y]) => mask[y]?.[x] === "#" && !taken.has(`${x},${y}`));
@@ -220,7 +329,7 @@ export default function App() {
     };
   }, []);
 
-  if (!game) return <main className="app"><p className="note">{error || "Loading..."}</p></main>;
+  if (!game) return <main className={`app ${wide ? "wide" : ""}`}><p className="note">{error || "Loading..."}</p></main>;
 
   const grabStart = (e, p) => {
     if (e.button) return;
@@ -267,7 +376,6 @@ export default function App() {
     setProfile(fromRaw(await (await fetch(`/api/profiles/${id}`)).json()));
     setLoadedId(id);
     setSelected(null);
-    setResult(null);
     setNotice("");
   };
   const save = async () => {
@@ -285,23 +393,6 @@ export default function App() {
     setNotice("Deleted from the saved profiles. The build is still on this page until you load another.");
     refresh();
   };
-  const start = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const body = { profile: toRaw(profile, mask), runs, ruleset };
-      const r = await fetch("/api/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail));
-      setResult(j);
-    } catch (e) {
-      setError(e.message);
-      setResult(null);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const palette = (list) => (
     <div className="picker">
       {list.map(([ref, d]) => {
@@ -325,18 +416,73 @@ export default function App() {
   const entries = (o) => Object.entries(o).map(([id, v]) => ({ id, name: v.name || label(id), sprite: v.sprite }));
   const ghostItem = drag && game.items[drag.ref];
 
+  const sprites = Object.fromEntries(Object.entries(game.items).map(([ref, d]) => [ref, d.sprite]));
+  const figure = (full) => (
+    <Panel title={result ? `Damage dealt, ${result.runs} fights${busy ? " (updating)" : ""}` : "Damage dealt"} tone={error ? "bad" : ""}>
+      {error && <p className="note" role="alert">Cannot simulate this build: {error}</p>}
+      {result && (
+        <div className={error || busy ? "stale" : ""}>
+          <div className={`tiles ${full ? "" : "tight"}`}>
+            <div><span>Average</span><b>{human(result.mean)}</b></div>
+            <div><span>Lowest</span><b>{human(result.min)}</b></div>
+            <div><span>Highest</span><b>{human(result.max)}</b></div>
+            <div><span>Burn stacks</span><b>{Math.round(result.stacks)}</b></div>
+          </div>
+          {full && result.skill_hit.mean != null && result.skill_miss.mean != null && (
+            <p className="note">Skill landed in {Math.round(result.skill_hit.share * 100)}% of fights: {human(result.skill_hit.mean)} on average, against {human(result.skill_miss.mean)} when it missed.</p>
+          )}
+          <Chart result={result} compact={!full} sprites={sprites} />
+        </div>
+      )}
+      {!result && !error && <p className="note">Running the fights...</p>}
+    </Panel>
+  );
+  const breakdown = result && (
+    <>
+      <Panel title="Attack">
+        <table>
+          <thead><tr><th>Item</th><th>Damage</th><th>Burn</th><th>Hits</th></tr></thead>
+          <tbody>
+            {result.rows.filter((r) => r.direct + r.burn > 0).map((r) => (
+              <tr key={r.uid}>
+                <td><span className="rowitem"><Icon kind="item" id={r.ref} has={game.items[r.ref]?.sprite} name={r.name} />{r.name}</span></td>
+                <td>{human(r.direct + r.burn)}</td><td>{human(r.burn)}</td><td>{r.hits.toFixed(1)}/{r.attacks.toFixed(1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Panel>
+      <Panel title="Read this before trusting the numbers">
+        <ul className="note">
+          {result.ruleset === "tooltip"
+            ? <li>With the tooltip rule the totals are upper bounds: recorded fights come out 20-100% lower.</li>
+            : <li>The fitted rule matches recorded fights where the weapon skill missed and is too low when it lands.</li>}
+          {result.warnings.map((w) => <li key={w}>{w}</li>)}
+        </ul>
+      </Panel>
+    </>
+  );
+
   return (
-    <main className="app">
+    <main className={`app ${wide ? "wide" : ""}`}>
       <header className="top">
         <h1>Clan Raid simulator</h1>
-        <select value="" onChange={(e) => load(e.target.value)} aria-label="Load a saved profile">
+        <select value={saved.some((p) => p.id === loadedId) ? loadedId : ""} onChange={(e) => load(e.target.value)} aria-label="Saved profile on screen">
           <option value="">Load profile...</option>
           {saved.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </header>
 
+      <div className="cols">
+        <div className="edit">
+          {!wide && figure(tab === "Run")}
       <nav className="tabs">
-        {TABS.map((t) => <button key={t} className={t === tab ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}
+        {TABS.map((t) => (
+          <button key={t} className={t === tab ? "on" : ""} onClick={() => setTab(t)}>
+            {game.tab_icons && <span className="tab-ico" style={{ "--ico": `url(/api/sprite/ui/tab_${t.toLowerCase()})` }} aria-hidden="true" />}
+            {t}
+          </button>
+        ))}
       </nav>
 
       {tab === "Hero" && (
@@ -363,9 +509,11 @@ export default function App() {
             <Picker label="Equipped artifact" kind="artifact" none options={game.artifacts.map((id) => ({ id, name: label(id) }))}
               value={profile.artifact} onChange={(artifact) => set({ artifact })} />
             {profile.artifact && (
-              <Field label={`${label(profile.artifact)} stars`}>
-                <Num value={profile.artifacts[profile.artifact] ?? 0} onChange={(v) => set({ artifacts: { ...profile.artifacts, [profile.artifact]: Math.max(0, Math.round(v || 0)) } })} />
-              </Field>
+              <div className="row">
+                <span className="lab">Stars</span>
+                <Seg label={`${label(profile.artifact)} stars`} options={[...Array(11).keys()].map((n) => [n, `${n}\u2605`])} value={profile.artifacts[profile.artifact] ?? 0}
+                  onChange={(n) => set({ artifacts: { ...profile.artifacts, [profile.artifact]: n } })} />
+              </div>
             )}
           </Panel>
           <Panel title="Aura">
@@ -431,10 +579,10 @@ export default function App() {
               )}
               {profile.placed.filter((it) => game.items[it.ref].sprite && it.cells.length).map((it) => {
                 const [x0, y0] = origin(it.cells);
-                const w = Math.max(...it.cells.map((c) => c[0])) - x0 + 1, h = Math.max(...it.cells.map((c) => c[1])) - y0 + 1;
+                const [w, h] = bbox(turn(it.cells, 0));
                 const cols = mask[0].length, rows = mask.length;
                 const box = { left: `${(100 * x0) / cols}%`, top: `${(100 * y0) / rows}%`, width: `${(100 * w) / cols}%`, height: `${(100 * h) / rows}%` };
-                return <ItemArt key={it.code} id={it.ref} box={box} wide={w > h} faded={it.code === drag?.code} />;
+                return <ItemArt key={it.code} id={it.ref} shape={game.items[it.ref].shape} cells={it.cells} box={box} faded={it.code === drag?.code} />;
               })}
             </div>
             <p className="note">Drag items from the lists into the bag, drag them around, or drag them out to remove. On a phone, hold an item briefly first. Tapping an item then a cell works too.</p>
@@ -455,7 +603,14 @@ export default function App() {
             )}
           </Panel>
           <Panel title="Gear">{palette(Object.entries(game.items).filter(([, d]) => d.gear))}</Panel>
-          <Panel title="Supplies">{palette(Object.entries(game.items).filter(([, d]) => !d.gear && d.supply != null))}</Panel>
+          <Panel title="Supplies">
+            {[...new Set(Object.values(game.items).filter((d) => !d.gear && d.supply != null).map((d) => d.supply))].sort((a, b) => a - b).map((n) => (
+              <React.Fragment key={n}>
+                <h3 className="sub">{n} slots</h3>
+                {palette(Object.entries(game.items).filter(([, d]) => !d.gear && d.supply === n))}
+              </React.Fragment>
+            ))}
+          </Panel>
         </>
       )}
 
@@ -469,54 +624,10 @@ export default function App() {
         </Panel>
       )}
 
-      <div className="start-bar">
-        <button className="start" onClick={() => { setTab("Run"); start(); }} disabled={busy}>{busy ? "Fighting..." : "Run"}</button>
+          {!wide && tab === "Run" && breakdown}
+        </div>
+        {wide && <aside className="results">{figure(true)}{breakdown}</aside>}
       </div>
-      {error && <Panel title="Cannot run" tone="bad"><p>{error}</p></Panel>}
-
-      {result && tab === "Run" && (
-        <>
-          <Panel title={`Damage dealt, ${result.runs} fights`}>
-            <div className="tiles">
-              <div><span>Average</span><b>{human(result.mean)}</b></div>
-              <div><span>Lowest</span><b>{human(result.min)}</b></div>
-              <div><span>Highest</span><b>{human(result.max)}</b></div>
-              <div><span>Burn stacks</span><b>{Math.round(result.stacks)}</b></div>
-            </div>
-            {result.skill_hit.mean != null && result.skill_miss.mean != null && (
-              <p className="note">Skill landed in {Math.round(result.skill_hit.share * 100)}% of fights: {human(result.skill_hit.mean)} on average, against {human(result.skill_miss.mean)} when it missed.</p>
-            )}
-            <Chart curve={result.curve} />
-            <details>
-              <summary>Detailed figure: one fight's item timeline</summary>
-              <a href={result.image} target="_blank" rel="noreferrer">
-                <img className="plot" src={result.image} alt={`Average and range of ${result.runs} simulated fights, burn stacks, and when each item fired in one fight`} />
-              </a>
-            </details>
-          </Panel>
-          <Panel title="Attack">
-            <table>
-              <thead><tr><th>Item</th><th>Damage</th><th>Burn</th><th>Hits</th></tr></thead>
-              <tbody>
-                {result.rows.filter((r) => r.direct + r.burn > 0).map((r) => (
-                  <tr key={r.uid}>
-                    <td><span className="rowitem"><Icon kind="item" id={r.ref} has={game.items[r.ref]?.sprite} name={r.name} />{r.name}</span></td>
-                    <td>{human(r.direct + r.burn)}</td><td>{human(r.burn)}</td><td>{r.hits.toFixed(1)}/{r.attacks.toFixed(1)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
-          <Panel title="Read this before trusting the numbers">
-            <ul className="note">
-              {result.ruleset === "tooltip"
-                ? <li>With the tooltip rule the totals are upper bounds: recorded fights come out 20-100% lower.</li>
-                : <li>The fitted rule matches recorded fights where the weapon skill missed and is about 3B low when it lands.</li>}
-              {result.warnings.map((w) => <li key={w}>{w}</li>)}
-            </ul>
-          </Panel>
-        </>
-      )}
 
       {drag && (
         <div className="drag-ghost" style={{ left: drag.x, top: drag.y }}>

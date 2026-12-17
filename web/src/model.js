@@ -47,6 +47,16 @@ export function turn(shape, rot) {
   return cells.map(([x, y]) => [x - mx, y - my]);
 }
 
+const cellKey = (cells) => cells.map(([x, y]) => `${x},${y}`).sort().join(";");
+
+// How far (degrees clockwise) placed cells are turned from the item's base shape. Symmetric shapes give the smallest.
+export function rotationOf(shape, cells) {
+  const want = cellKey(turn(cells, 0));
+  return [0, 90, 180, 270].find((r) => cellKey(turn(shape, r)) === want) ?? 0;
+}
+
+export const bbox = (cells) => [Math.max(...cells.map((c) => c[0])) + 1, Math.max(...cells.map((c) => c[1])) + 1];
+
 export function newCode(ref, used) {
   const words = ref.split("_");
   const base = (words.length > 1 ? words[0][0] + words[1][0] : ref.slice(0, 2)).toUpperCase();
