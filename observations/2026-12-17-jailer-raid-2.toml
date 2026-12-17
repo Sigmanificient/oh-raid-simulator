@@ -1,0 +1,49 @@
+# Clan Raid vs Sealed Manticore, Jailer, fight 2 of 2 on 2026-12-17 (Screenrecorder-2026-12-17-02-03-23-585,
+# video 49.0-53.1 s, x2 speed). HUD read by OCR; fight time from a robust fit of the timer reads.
+profile = "jailer.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 4.740e+09
+final_burn_counter = 236
+
+# [t_s, hp], snapped to 5% steps of 20.29M. Infernal Shield halves HP at 0 s, then Darkan and the shield drain
+# 5% at a time (two-step drops are two drains between reads). No healing item.
+player_hp_curve = [
+  [0.08, 1.014e+07],
+  [1.91, 9.13e+06],
+  [3.29, 8.116e+06],
+  [4.05, 7.102e+06],
+  [4.51, 6.087e+06],
+  [5.73, 5.072e+06],
+  [6.95, 3.044e+06],
+  [8.32, 2.029e+06],
+  [9.39, 1.014e+06],
+]
+
+# Result screen, weapon tab, first four rows on screen; -1 = share not shown.
+attack_rows = [
+  ["primal_flame", 1.24e+09, 27.0],
+  ["spear", 7.165e+08, 15.5],
+  ["training_sword", 7.123e+08, 15.4],
+  ["friendly_dog", 4.31e+08, -1],
+]
+
+# [timer_s, cumulative damage, burn counter] from the HUD OCR, last read at or before each second.
+timeline = [
+  [15, 0, 0],
+  [14, 4.803e+07, 0],
+  [13, 4.803e+07, 29],
+  [12, 2.458e+08, 34],
+  [11, 3.328e+08, 46],
+  [10, 4.23e+08, 66],
+  [9, 4.556e+08, 76],
+  [8, 7.324e+08, 103],
+  [7, 8.789e+08, 109],
+  [6, 1.38e+09, 121],
+  [5, 1.4e+09, 133],
+  [4, 1.4e+09, 145],
+  [3, 1.4e+09, 159],
+  [2, 2e+09, 185],
+  [1, 3.63e+09, 195],
+  [0, 4.74e+09, 236],
+]
