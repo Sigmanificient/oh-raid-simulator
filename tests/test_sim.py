@@ -127,6 +127,15 @@ class Bag(unittest.TestCase):
         self.assertAlmostEqual(by["TS"].accuracy, 0.85 - 0.06 + 0.10)
         self.assertAlmostEqual(by["CL"].accuracy, 0.80 - 0.06)                              # out of the gloves' reach
 
+    def test_jailer_profile(self) -> None:
+        j = load_profile(ROOT / "profiles" / "jailer.toml")
+        self.assertEqual(validate_bag(j), [])
+        self.assertEqual((sum(p.item.supply or 0 for p in j.items), j.supply), (12, 12))   # Darkan at 2 stars
+        c = compile_profile(j)
+        linked = lambda code: {c.items[k].uid for k in c.neighbors[[i.uid for i in c.items].index(code)]}
+        self.assertEqual(linked("G1"), {"AS", "TS", "PF", "GR"})
+        self.assertEqual(linked("G2"), {"AS", "TS", "PF", "AR"})
+
     def test_shipped_profiles(self) -> None:
         s = load_profile(ROOT / "profiles" / "sigma.toml")
         self.assertEqual(validate_bag(s), [])

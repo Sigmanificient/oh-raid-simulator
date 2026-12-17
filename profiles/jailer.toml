@@ -1,0 +1,72 @@
+# Jailer's Clan Raid setup (Rushulyte), 2026-12-17. TOML. Names refer to raid_sim/game/*.toml.
+# From eleven screenshots (heroes, pets, artifacts, showcase, aura, Dragon's Blessing, training) and one
+# recording (Screenrecorder-2026-12-17-02-03-23-585, 1280x2772) with the gear screen and both raid
+# fights: 4.88B and 4.74B (9.62B for the day).
+
+name = "Jailer"
+hero = { ref = "darkan", stars = 2 }               # Supply Ability 12
+aura = { ref = "judicators_blade", level = 38 }    # Mythic, equipped (PvP only); Star's Blessing owned at 1 star
+artifact = "flameheart"                            # the lit pedestal
+backpack = "warrior_backpack_48"
+
+# Pre-fight bag (video 7 s), 12/12: Friendly Dog 3 + Spear 3 + Assault Spear 4 + Training Sword 2.
+# The Infernal Shield lies on its side in the top-right corner.
+bag = """
+.. .. DG DG SP .. IS IS
+.. .. .. DG SP .. .. ..
+.. .. .. AS SP .. .. ..
+.. .. .. AS TS G1 PF GR
+.. .. .. AS TS G2 PF AR
+.. .. .. AS .. .. PF ..
+"""
+
+pets = [
+  { ref = "mimic", level = 54, stars = 2 },
+  { ref = "phoenix", level = 54, stars = 2 },
+  { ref = "seiren", level = 55, stars = 2 },
+]
+
+[artifacts]                             # owned: stars (no badge read as 0; Lifespring is not owned)
+belladonnas_tear = 1
+shattered_skyshard = 1
+flameheart = 0
+sword_of_decision = 1
+silverplume = 1
+ember_crown = 2
+tainted_goblet = 1
+spiny_chestplate = 1
+thunderfist = 2
+spine_of_hatred = 0
+
+[blessings]                             # Dragon's Blessing Lv. 9, page 1
+dmg_when_hp_le_50 = 80
+burn_dmg = 4.07
+crit_dmg = 3.16
+forbidden_power = 40
+attack_dmg = 2.35
+
+[stats]
+# No Stat Details screen in the material: HP, ATK and Block come from the training screen, the rest is
+# built from the parts. The inferred lines are marked.
+hp = 20.29e6
+atk = 2.97e6
+crit_rate = 0.40                        # assumed: JBlazer (Primal Flame legendary+3) shows 40%, Basil (+2) 35%
+crit_dmg = 1.0316                       # 100% + the 3.16 roll
+attack_dmg_increase = 0.045             # inferred: 2.35 roll + Sword of Decision at 1 star (2 stars give 3%; ~2% assumed)
+item_haste = 0.0                        # no Item Haste roll
+burn_dmg_increase = 0.4207              # inferred: 35 (Primal Flame) + 4.07 (roll) + 3 (Ember Crown, 2 stars)
+burn_inflict_increase = 0.50            # Primal Flame legendary
+
+[items]
+# Gear screen: Primal Flame Lv 72 "S+ 3", Garnet Ring Lv 40 "3", Archmage's Ring Lv 40 "2", Infernal
+# Shield Lv 40 "2", both Gloves of Plague Lv 40 "2"; orange frames, read as legendary+N.
+PF = { ref = "primal_flame", grade = "legendary+3", level = 72 }
+GR = { ref = "garnet_ring", grade = "legendary+3", level = 40 }
+AR = { ref = "archmages_ring", grade = "legendary+2", level = 40 }
+IS = { ref = "infernal_shield", grade = "legendary+2", level = 40 }
+G1 = { ref = "gloves_of_plague", grade = "legendary+2", level = 40 }
+G2 = { ref = "gloves_of_plague", grade = "legendary+2", level = 40 }
+DG = "friendly_dog"
+SP = "spear"
+AS = "assault_spear"
+TS = "training_sword"
