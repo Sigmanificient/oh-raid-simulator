@@ -14,7 +14,7 @@ class Mechanics:
     end_inclusive: bool = False
     skill_uses_accuracy: bool = True
     skill_cooldown_hasted: bool = False     # haste shortens skill cooldowns like attack cooldowns
-    skill_delay_ms: int = 1000              # time from the cooldown's end to the skill's damage
+    skill_delay_ms: int = 1500              # time from the cooldown's end to the skill's damage
     skill_can_crit: bool = True
     weapon_hit_scope: str = "linked"        # "all" | "linked": which weapons an item's weapon effects act on
     spells_count_as_weapon_hits: bool = False
@@ -49,7 +49,7 @@ STATUS: dict[str, str] = {
     "end_inclusive": "unknown",
     "skill_uses_accuracy": "inferred (same build, same day: the nine-proc burst is there in one fight and absent in the other, 10.21B against 4.62B)",
     "skill_cooldown_hasted": "inferred false (one Flame Surge per 15 s fight, at 9.0-9.6 s, in three recordings with different haste; a hasted 8 s cooldown would cast at 4-7 s and again before the end)",
-    "skill_delay_ms": "fitted (damage lands 1.0-1.6 s after the 8 s cooldown)",
+    "skill_delay_ms": "fitted (Skyl: the burst floats carry 172-182 stacks, which the burn counter reaches at 9.5-10.0 s; the damage counter jumps between 8.9 and 9.8 s)",
     "skill_can_crit": "unknown",
     "weapon_hit_scope": "inferred linked (the item's slots: rings two cells from the gloves show their +10% haste in the bag tooltip, the sword above them does not; gloves activate 1.0-1.5 times/s, not 2.3)",
     "spells_count_as_weapon_hits": "unknown",

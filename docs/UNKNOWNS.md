@@ -89,15 +89,16 @@ What is still wrong is the **number of ordinary procs**. Simulated means, split 
 
 | Player | Observed fights | Defaults (50% per hit, 50% per gloves infliction): hit / miss | Fitted (40% per hit, 5% per infliction): hit / miss |
 |---|---|---|---|
-| Skyl 12-17 | 10.21B (hit), 4.62B (miss) | 12.0B / 9.9B | 7.5B / 5.0B |
-| Sigma | 13.53B, 6.50B | 16.3B / 13.1B | 10.2B / 7.7B |
-| JBlazer | 8.41B, 7.32B | 11.6B / 8.9B | 8.1B / 6.0B |
-| Basil | 2.65B, 2.98B | 4.0B / 3.2B | 3.0B / 2.1B |
-| Jailer | 4.88B, 4.74B | 12.0B / 9.6B | 7.5B / 4.8B |
+| Skyl 12-17 | 10.21B (hit), 4.62B (miss) | 12.0B / 9.5B | 7.5B / 5.1B |
+| Sigma | 13.53B, 6.50B (same bag) | 16.1B / 14.2B | 10.4B / 7.3B |
+| JBlazer | 8.41B, 7.32B | 11.7B / 9.1B | 8.1B / 5.6B |
+| Basil | 2.65B, 2.98B | 4.1B / 3.3B | 3.1B / 2.1B |
+| Jailer | 4.88B, 4.74B | 12.1B / 9.4B | 7.5B / 5.2B |
 
 - The fitted pair (`burn_proc_chance=0.4`, `infliction_proc_chance=0.05`, `hit_infliction_procs_burn=true`) is
   **fitted, not measured**, and is not the default. It reproduces the fights without the burst; with the
-  burst Skyl's real fight is 3B above it, so the burst is worth more in the game than in the engine.
+  burst the real fights are 3B above it for both Skyl and Sigma. The real gap between a fight with and
+  without the burst is 5.6B (Skyl) and 7.0B (Sigma); the engine's is 2.3-3.2B.
 - Gloves do get burn rows (0.39-1.00B each for Skyl), so their inflictions proc sometimes; 50% is far too much.
 - Jailer's two fights both sit at the "miss" level (4% chance if misses are independent at 79% accuracy). Not explained.
 - The result screen's "Activate" column is recorded in the 2026-12-17 observations; what it counts for

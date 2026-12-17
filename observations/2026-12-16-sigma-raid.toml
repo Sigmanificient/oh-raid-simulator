@@ -6,8 +6,8 @@ duration_s = 15.0
 total_damage = 6.50e9
 final_burn_counter = 293
 evasion_count = 2
-# Second of the day's two raid fights. The Clan Raid header showed 13.53B before it:
-# the damage already dealt that day, i.e. the first fight (not recorded, setup not confirmed).
+# Second of the day's two raid fights. The Clan Raid header showed 13.53B before it: the first fight,
+# not recorded, with the same bag (confirmed by the player, 2026-12-17).
 damage_before_fight = 13.53e9
 
 # [t_s, hp]. Feeds HP-conditional effects, since boss attacks are not simulated.
