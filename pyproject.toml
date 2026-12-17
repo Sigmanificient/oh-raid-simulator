@@ -10,16 +10,18 @@ requires-python = ">=3.11"
 dependencies = ["matplotlib"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "httpx"]
+web = ["fastapi", "uvicorn"]
 
 [project.scripts]
 oh-raid = "raid_sim.__main__:run"
+oh-raid-web = "raid_sim.server:main"
 
 [tool.setuptools]
 packages = ["raid_sim"]
 
 [tool.setuptools.package-data]
-raid_sim = ["game/*.toml"]
+raid_sim = ["game/*.toml", "web_dist/*", "web_dist/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

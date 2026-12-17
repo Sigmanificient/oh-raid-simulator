@@ -1,0 +1,204 @@
+"""HTTP API and web page for the simulator.
+
+Run: oh-raid-web [--host H] [--port P]     (or: uvicorn raid_sim.server:app)
+
+Environment:
+  OH_ASSETS_DIR   folder holding the official Fan Kit ("Assets/..."); sprites are served from it when present.
+  OH_PROFILES_DIR folder of example profiles (*.toml) offered as presets.
+"""
+from __future__ import annotations
+
+import base64
+import difflib
+import io
+import os
+import re
+import statistics
+import threading
+import tomllib
+from dataclasses import fields
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import plot
+from .combat import simulate
+from .compile import bag_view_cooldowns, compile_profile
+from .damage import SeededRolls
+from .data import GRADES, load_game, parse_profile
+from .mechanics import STATUS, Mechanics
+
+WEB_DIR = Path(__file__).parent / "web_dist"
+ASSETS_DIR = Path(os.environ.get("OH_ASSETS_DIR", "assets"))
+PROFILES_DIR = Path(os.environ.get("OH_PROFILES_DIR", Path(__file__).parent.parent / "profiles"))
+MAX_RUNS = 200
+
+GAME = load_game()
+_PLOT_LOCK = threading.Lock()        # pyplot keeps global state
+
+# Rule sets offered on the page. "fitted" is not a measured rule: see docs/UNKNOWNS.md, section 0.
+RULESETS: dict[str, dict[str, Any]] = {
+    "tooltip": {},
+    "fitted": {"burn_proc_chance": 0.4, "infliction_proc_chance": 0.05, "hit_infliction_procs_burn": True},
+}
+
+# Fan Kit file names differ from the in-game names for some items.
+SPRITE_ALIASES = {"assault_spear": "assultspear", "gladius": "sharpgladius", "greatsword": "greatsword",
+                  "lithinum": "lightinum", "warrior_flesh": "flesh", "big_spike": "spike"}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
+    """Fan Kit sprites by kind and normalised name. Item files: T_Item_<Class>_<N><Grade>_<Name>[_<rot>].png."""
+    out: dict[str, dict[str, Path]] = {"item": {}, "hero": {}, "pet": {}}
+    if not root.is_dir():
+        return out
+    for p in sorted(root.rglob("*.png")):
+        parts = [x.lower() for x in p.relative_to(root).parts]
+        kind = "item" if any("item" in x for x in parts[:-1]) else "hero" if any("character" in x for x in parts[:-1]) \
+            else "pet" if any("pet" in x for x in parts[:-1]) else None
+        if kind is None:
+            continue
+        stem = re.sub(r"_(90|180|270)$", "", p.stem)
+        name = re.split(r"_\d[A-Za-z]+_", stem, maxsplit=1)[-1] if kind == "item" else re.sub(r"^T_[A-Za-z]+_", "", stem)
+        out[kind].setdefault(_norm(name), p)
+    return out
+
+
+SPRITES = _sprite_index(ASSETS_DIR)
+
+
+def _sprite(kind: str, ref: str) -> Path | None:
+    pool = SPRITES.get(kind, {})
+    key = _norm(SPRITE_ALIASES.get(ref, ref))
+    if key in pool:
+        return pool[key]
+    close = difflib.get_close_matches(key, pool, n=1, cutoff=0.85)
+    return pool[close[0]] if close else None
+
+
+class SimRequest(BaseModel):
+    profile: dict[str, Any]
+    runs: int = Field(50, ge=1, le=MAX_RUNS)
+    duration: float = Field(15.0, gt=0, le=120)
+    seed: int = 0
+    ruleset: str = "tooltip"
+    mechanics: dict[str, Any] = {}
+    hp_curve: list[tuple[float, float]] = []     # [t_s, hp]; empty: the hero's own curve
+
+
+app = FastAPI(title="oh-raid-simulator", docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+
+@app.get("/api/game")
+def game() -> dict[str, Any]:
+    default = Mechanics()
+    return {
+        "grades": list(GRADES),
+        "heroes": {k: {"name": k.replace("_", " ").title(), "stars": sorted(s for s, _ in h.supply), "supply": dict(h.supply),
+                       "forbidden_power": h.forbidden_power, "sprite": _sprite("hero", k) is not None}
+                   for k, h in GAME.heroes.items()},
+        "backpacks": {k: list(m) for k, m in GAME.backpacks.items() if m},
+        "items": {k: {"name": d.name, "category": d.category, "supply": d.supply, "shape": d.shape, "gear": d.supply == 0,
+                      "weapon": d.damage is not None, "needs_grade": any(e.grade for e in d.effects),
+                      "sprite": _sprite("item", k) is not None}
+                  for k, d in GAME.items.items() if d.shape is not None},
+        "pets": {p: {"sprite": _sprite("pet", p) is not None} for p in sorted(GAME.pets)},
+        "auras": sorted(GAME.auras),
+        "artifacts": sorted(GAME.artifacts),
+        "blessings": {k: bool(v.get("action")) for k, v in GAME.blessings.items()},
+        "rulesets": RULESETS,
+        "mechanics": {f.name: {"default": getattr(default, f.name), "status": STATUS.get(f.name, "")} for f in fields(Mechanics)},
+        "profiles": sorted(p.stem for p in PROFILES_DIR.glob("*.toml")) if PROFILES_DIR.is_dir() else [],
+        "max_runs": MAX_RUNS,
+    }
+
+
+@app.get("/api/profiles/{name}")
+def profile(name: str) -> dict[str, Any]:
+    path = PROFILES_DIR / f"{name}.toml"
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not path.is_file():
+        raise HTTPException(404, f"no profile named {name!r}")
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+@app.get("/api/sprite/{kind}/{ref}")
+def sprite(kind: str, ref: str) -> FileResponse:
+    path = _sprite(kind, ref)
+    if path is None:
+        raise HTTPException(404, "no sprite")
+    return FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.post("/api/simulate")
+def run(req: SimRequest) -> dict[str, Any]:
+    if req.ruleset not in RULESETS:
+        raise HTTPException(422, f"unknown ruleset {req.ruleset!r}")
+    try:
+        prof = parse_profile(req.profile, GAME, "profile")
+        mech = Mechanics(**{**RULESETS[req.ruleset], **req.mechanics})
+        c = compile_profile(prof, mech, tuple((round(t * 1000), float(h)) for t, h in req.hp_curve))
+    except (ValueError, TypeError, KeyError) as e:
+        raise HTTPException(422, str(e.args[0]) if isinstance(e, KeyError) and e.args else str(e)) from e
+    ms = round(req.duration * 1000)
+    runs = [simulate(c, ms, SeededRolls(req.seed + k), None, None, True, record=True) for k in range(req.runs)]
+    totals = sorted(r.total() for r in runs)
+    buf = io.BytesIO()
+    with _PLOT_LOCK:
+        rep = plot.fight(runs, buf, req.seed)  # type: ignore[arg-type]
+    hit = [r.total() for r in runs if any(e[2] in ("skill", "skill_crit") for e in r.events or ())]
+    miss = [r.total() for r in runs if not any(e[2] in ("skill", "skill_crit") for e in r.events or ())]
+    n = len(runs)
+    grid = list(range(0, ms + 1, 250))
+    curves = [plot._curve(r, grid, "total") for r in runs]
+    rows = [{"uid": it.uid, "ref": p.item.id, "name": p.item.name,
+             "direct": statistics.fmean(r.direct[i] for r in runs),
+             "burn": statistics.fmean(r.burn.damage[i] for r in runs),
+             "attacks": statistics.fmean(r.attacks[i] for r in runs),
+             "hits": statistics.fmean(r.hits[i] for r in runs),
+             "cooldown_ms": cd}
+            for i, (it, p, cd) in enumerate(zip(c.items, prof.items, bag_view_cooldowns(c)))]
+    return {
+        "runs": n,
+        "mean": statistics.fmean(totals), "min": totals[0], "max": totals[-1], "median": statistics.median(totals),
+        "totals": totals,
+        "curve": {"t": [g / 1000 for g in grid], "runs": curves, "avg": [statistics.fmean(col) for col in zip(*curves)]},
+        "skill_hit": {"share": len(hit) / n, "mean": statistics.fmean(hit) if hit else None},
+        "skill_miss": {"share": len(miss) / n, "mean": statistics.fmean(miss) if miss else None},
+        "stacks": statistics.fmean(r.burn.stacks for r in runs),
+        "rows": sorted(rows, key=lambda r: -(r["direct"] + r["burn"])),
+        "supply": {"used": sum(p.item.supply or 0 for p in prof.items), "cap": prof.supply},
+        "warnings": [w.replace("when --enemy-hp is given", "against an enemy with a set HP, which this page does not offer")
+                     for w in c.warnings],
+        "ruleset": req.ruleset,
+        "representative_seed": req.seed + rep,
+        "image": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
+    }
+
+
+if WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+
+
+def main() -> None:
+    import argparse
+
+    import uvicorn
+
+    ap = argparse.ArgumentParser(prog="oh-raid-web", description="Web page and API of the Clan Raid simulator")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8000)
+    a = ap.parse_args()
+    uvicorn.run(app, host=a.host, port=a.port)
+
+
+if __name__ == "__main__":
+    main()
