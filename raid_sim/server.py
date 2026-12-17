@@ -9,13 +9,10 @@ Environment:
 """
 from __future__ import annotations
 
-import base64
 import difflib
-import io
 import os
 import re
 import statistics
-import threading
 import tomllib
 from dataclasses import fields
 from pathlib import Path
@@ -43,7 +40,6 @@ STORE = Store(os.environ.get("OH_DB", "oh-raid.sqlite3"))
 STORE.import_bundled(PROFILES_DIR)      # only files never imported before
 
 GAME = load_game()
-_PLOT_LOCK = threading.Lock()        # pyplot keeps global state
 
 # Rule sets offered on the page. "fitted" is not a measured rule: see docs/UNKNOWNS.md, section 0.
 RULESETS: dict[str, dict[str, Any]] = {
@@ -68,13 +64,17 @@ SPRITE_ALIASES = {
     "pet": {"seiren": "siren", "white_wolf_captain": "whitealphawolf"},
     "hero": {"darkan": "warrior501", "rebecca": "warrior402"},
     "aura": {"aura_of_vitality": "01", "stars_blessing": "03", "judicators_blade": "06"},   # order of the in-game aura bar
-    "ui": {"bag_grid": "backpackgrid8x6"},
+    "ui": {"bag_grid": "backpackgrid8x6", "tab_hero": "iconjob", "tab_stats": "icondetail", "tab_bag": "icongear8px",
+           "tab_run": "iconbattlesmallwhite"},
 }
 _GRADE = r"_\d?(?:Common|Uncommon|Rare|Epic|Legendary|Mythic)_"
 
 
 def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+_TAB_ICONS = {"T_UI_Icon_Job", "T_UI_Icon_Detail", "T_UI_Icon_Gear_8px", "T_UI_Icon_Battle_SmallWhite"}   # white glyphs
 
 
 def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
@@ -101,7 +101,7 @@ def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
             out["item"].setdefault(_norm(p.stem.removeprefix("T_UI_Icon_GearWeapon_")), p)
         elif folder == "AuraItem" and "Piece" not in p.stem:
             out["aura"][_norm(p.stem.removeprefix("T_UI_Icon_AuraItem_"))] = p
-        elif folder == "BackPackGrid":
+        elif folder == "BackPackGrid" or (folder == "Icon" and p.stem in _TAB_ICONS):
             out["ui"][_norm(p.stem.removeprefix("T_UI_"))] = p
     return out
 
@@ -147,6 +147,7 @@ def game() -> dict[str, Any]:
         "pets": {p: {"sprite": _sprite("pet", p) is not None} for p in sorted(GAME.pets)},
         "auras": {a: {"sprite": _sprite("aura", a) is not None} for a in sorted(GAME.auras)},
         "bag_grid": _sprite("ui", "bag_grid") is not None,
+        "tab_icons": all(_sprite("ui", f"tab_{t}") is not None for t in ("hero", "stats", "bag", "run")),
         "artifacts": sorted(GAME.artifacts),
         "blessings": {k: bool(v.get("action")) for k, v in GAME.blessings.items()},
         "rulesets": RULESETS,
@@ -196,6 +197,9 @@ def sprite(kind: str, ref: str) -> FileResponse:
     return FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
 
 
+_FIRE_KINDS = {"hit", "crit", "miss", "skill", "skill_crit", "skill_miss"}
+
+
 @app.post("/api/simulate")
 def run(req: SimRequest) -> dict[str, Any]:
     if req.ruleset not in RULESETS:
@@ -209,14 +213,18 @@ def run(req: SimRequest) -> dict[str, Any]:
     ms = round(req.duration * 1000)
     runs = [simulate(c, ms, SeededRolls(req.seed + k), None, None, True, record=True) for k in range(req.runs)]
     totals = sorted(r.total() for r in runs)
-    buf = io.BytesIO()
-    with _PLOT_LOCK:
-        rep = plot.fight(runs, buf, req.seed)  # type: ignore[arg-type]
     hit = [r.total() for r in runs if any(e[2] in ("skill", "skill_crit") for e in r.events or ())]
     miss = [r.total() for r in runs if not any(e[2] in ("skill", "skill_crit") for e in r.events or ())]
     n = len(runs)
     grid = list(range(0, ms + 1, 250))
     curves = [plot._curve(r, grid, "total") for r in runs]
+    stacks = [statistics.fmean(col) for col in zip(*(plot._curve(r, grid, "stacks") for r in runs))]
+    mean_total = statistics.fmean(totals)
+    rep = min(range(n), key=lambda i: abs(runs[i].total() - mean_total))     # the fight closest to the average
+    fired: dict[str, list[list[Any]]] = {it.uid: [] for it in c.items}
+    for t, uid, kind, _dmg, _st in runs[rep].events or ():
+        if kind in _FIRE_KINDS and uid in fired:
+            fired[uid].append([t / 1000, kind])
     rows = [{"uid": it.uid, "ref": p.item.id, "name": p.item.name,
              "direct": statistics.fmean(r.direct[i] for r in runs),
              "burn": statistics.fmean(r.burn.damage[i] for r in runs),
@@ -228,7 +236,12 @@ def run(req: SimRequest) -> dict[str, Any]:
         "runs": n,
         "mean": statistics.fmean(totals), "min": totals[0], "max": totals[-1], "median": statistics.median(totals),
         "totals": totals,
-        "curve": {"t": [g / 1000 for g in grid], "runs": curves, "avg": [statistics.fmean(col) for col in zip(*curves)]},
+        "curve": {"t": [g / 1000 for g in grid], "runs": curves, "avg": [statistics.fmean(col) for col in zip(*curves)],
+                  "stacks": stacks},
+        # What each item did in the representative fight: [[t_s, hit | crit | miss | skill | skill_crit | skill_miss], ...]
+        "timeline": {"seed": req.seed + rep, "total": runs[rep].total(),
+                     "items": [{"uid": it.uid, "ref": p.item.id, "name": p.item.name, "fired": fired[it.uid]}
+                               for it, p in zip(c.items, prof.items) if fired[it.uid]]},
         "skill_hit": {"share": len(hit) / n, "mean": statistics.fmean(hit) if hit else None},
         "skill_miss": {"share": len(miss) / n, "mean": statistics.fmean(miss) if miss else None},
         "stacks": statistics.fmean(r.burn.stacks for r in runs),
@@ -237,8 +250,6 @@ def run(req: SimRequest) -> dict[str, Any]:
         "warnings": [w.replace("when --enemy-hp is given", "against an enemy with a set HP, which this page does not offer")
                      for w in c.warnings],
         "ruleset": req.ruleset,
-        "representative_seed": req.seed + rep,
-        "image": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
     }
 
 

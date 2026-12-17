@@ -38,7 +38,8 @@ class Api(unittest.TestCase):
         self.assertEqual((j["runs"], len(j["totals"]), len(j["curve"]["runs"])), (5, 5, 5))
         self.assertEqual(len(j["curve"]["t"]), 61)                                      # 0..15 s every 250 ms
         self.assertTrue(j["min"] <= j["mean"] <= j["max"])
-        self.assertTrue(j["image"].startswith("data:image/png;base64,"))
+        self.assertEqual(len(j["curve"]["stacks"]), len(j["curve"]["t"]))
+        self.assertTrue(any(k in ("hit", "crit") for it in j["timeline"]["items"] for _t, k in it["fired"]))
         self.assertEqual(j["supply"], {"used": 10, "cap": 10})
         # same seed, same numbers; the fitted rule set procs less
         again = self.c.post("/api/simulate", json={"profile": raw, "runs": 5, "seed": 3}).json()
