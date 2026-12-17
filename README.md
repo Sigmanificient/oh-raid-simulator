@@ -56,7 +56,8 @@ Deployment as a systemd service:
 
 - NixOS: import `nixosModules.default` from this flake and set `services.oh-raid-web.enable = true`
   (`host`, `port`, `assetsDir` are options). It listens on 127.0.0.1:8000; put a reverse proxy in front.
-- Other hosts: `deploy/oh-raid-web.service`, with the install steps in its header.
+- Other hosts: `deploy/oh-raid-web.service`, with the install steps in its header, and an nginx site in
+  `deploy/nginx-raid.1l.is.conf`.
 
 Sprites come from the official Fan Kit and are not stored in this repository. Download the kit's `Assets`
 folder (Google Drive: "Download all") and unpack it into `OH_ASSETS_DIR` (default `./assets`, in the service
