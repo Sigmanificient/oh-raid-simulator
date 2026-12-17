@@ -1,0 +1,107 @@
+/* Look taken from the game's menus: near-black violet page, purple panels with a lighter title bar,
+   navy buttons with a cyan edge, a gold-edged START button, grade colours on gear. */
+:root {
+  --page: #120e1c;
+  --panel: #251a45;
+  --panel-2: #1b1433;
+  --bar: #4b2f9e;
+  --edge: #6f52c4;
+  --cell: #2c2352;
+  --text: #f4eeff;
+  --muted: #b9a9e6;
+  --gold: #ffc83a;
+  --cyan: #46c2ff;
+  --navy: #15254d;
+  --bad: #ff5a5f;
+  --common: #8c8c9a;
+  --uncommon: #4fbf4f;
+  --rare: #3aa0ff;
+  --epic: #b44de0;
+  --legendary: #e8920f;
+  --mythic: #e2434f;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 500 16px/1.4 "Exo 2", system-ui, sans-serif; }
+.app { max-width: 720px; margin: 0 auto; padding: 12px 12px 96px; }
+
+h1 { font-size: 22px; font-weight: 800; margin: 0; text-wrap: balance; }
+h2 { margin: 0; padding: 6px 12px; background: var(--bar); font-size: 17px; font-weight: 800; letter-spacing: 0.02em; }
+.top { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; }
+
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.tabs button { padding: 10px 4px; background: #0b0814; color: var(--muted); border: 3px solid #2a2146; font: 800 15px "Exo 2"; text-transform: uppercase; cursor: pointer; }
+.tabs button.on { background: #6a35d4; color: #fff; border-color: #b890ff; }
+
+.panel { background: var(--panel); border: 3px solid var(--edge); margin-bottom: 14px; }
+.panel.bad { border-color: var(--bad); }
+.panel.bad h2 { background: #8f2530; }
+.panel-body { padding: 12px; display: grid; gap: 10px; }
+
+.field { display: grid; grid-template-columns: 1fr minmax(120px, 45%); gap: 10px; align-items: center; }
+.field span { color: var(--muted); font-weight: 700; }
+input, select { width: 100%; padding: 9px 10px; background: var(--panel-2); color: var(--text); border: 2px solid #4a3a85; font: 700 16px "Exo 2"; border-radius: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.top select { width: auto; }
+
+.note { margin: 0; color: var(--muted); font-size: 14px; }
+ul.note { padding-left: 18px; display: grid; gap: 6px; }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+.btn { padding: 9px 16px; background: var(--navy); color: var(--cyan); border: 3px solid var(--cyan); font: 800 15px "Exo 2"; text-transform: uppercase; cursor: pointer; }
+.btn.danger { color: #ff8a8e; border-color: var(--bad); background: #3a1420; }
+
+.bag { position: relative; display: grid; gap: 3px; background: #130e26; padding: 3px; border: 3px solid #3b2d70; }
+.cell { aspect-ratio: 1; min-width: 0; padding: 0; background: var(--cell); border: 0; color: #fff; font: 800 13px "Exo 2"; cursor: pointer; display: grid; place-items: center; }
+.cell.hole { background: transparent; cursor: default; }
+.cell.filled { box-shadow: inset 0 0 0 3px var(--g); background: color-mix(in srgb, var(--g) 28%, var(--cell)); }
+.cell.sel { box-shadow: inset 0 0 0 3px #fff; }
+.cell.ghost { background: #2f7d4a; }
+.cell.ghost.bad { background: #7d2f3a; }
+.g-supply { --g: #7f74a8; }
+.g-common { --g: var(--common); }
+.g-uncommon { --g: var(--uncommon); }
+.g-rare { --g: var(--rare); }
+.g-epic { --g: var(--epic); }
+.g-legendary { --g: var(--legendary); }
+.g-mythic { --g: var(--mythic); }
+
+.sprite { width: 100%; object-fit: contain; image-rendering: pixelated; }
+.art { position: absolute; pointer-events: none; display: grid; place-items: center; padding: 4px; container-type: size; }
+.art img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.art img.turned { width: 100cqh; height: 100cqw; transform: rotate(90deg); }
+
+.chart { width: 100%; height: auto; background: var(--panel-2); border: 2px solid #4a3a85; }
+.chart text { fill: var(--muted); font: 700 10px "Exo 2"; }
+.chart .grid { stroke: #3a2c6b; stroke-width: 1; }
+.chart .run { fill: none; stroke: var(--cyan); stroke-width: 0.8; opacity: 0.28; }
+.chart .avg { fill: none; stroke: var(--gold); stroke-width: 2.4; }
+details summary { cursor: pointer; color: var(--cyan); font-weight: 700; padding: 6px 0; }
+
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.chip { position: relative; min-height: 52px; padding: 6px; background: var(--panel-2); color: var(--text); border: 2px solid #4a3a85; font: 700 13px/1.2 "Exo 2"; cursor: pointer; display: grid; place-items: center; }
+.chip.on { border-color: var(--gold); background: #3a2a12; }
+.chip .sprite { height: 36px; }
+.chip b { position: absolute; right: 3px; bottom: 1px; color: var(--gold); font-size: 12px; }
+
+.card { display: grid; gap: 8px; padding: 10px; background: var(--panel-2); border: 3px solid var(--g); }
+.card strong { font-weight: 800; text-transform: uppercase; }
+.card select { flex: 1; }
+
+.start-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: linear-gradient(transparent, var(--page) 35%); display: grid; place-items: center; }
+.start { width: min(100%, 420px); padding: 14px; background: #2a1c12; color: #fff; border: 4px solid var(--gold); font: 800 24px "Exo 2"; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; text-shadow: 0 2px 0 #000; }
+.start:disabled { opacity: 0.6; cursor: wait; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.tiles div { background: var(--panel-2); border: 2px solid #4a3a85; padding: 8px 10px; display: grid; }
+.tiles span { color: var(--muted); font-size: 13px; font-weight: 700; }
+.tiles b { font-size: 22px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.plot { width: 100%; height: auto; display: block; background: #fff; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--muted); font-size: 13px; padding: 4px 6px; }
+td { padding: 6px; border-top: 2px solid #3a2c6b; font-weight: 700; }
+td:not(:first-child), th:not(:first-child) { text-align: right; }
+
+footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .tabs button, .chip, .cell { transition: background-color 0.12s; } }
