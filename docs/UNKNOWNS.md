@@ -147,6 +147,13 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
   for gloves inflictions fits all of it; Primal Flame's reactions do not seem to roll (its burn is the surges).
 - Rule set "measured": the tooltip's rule at 0.26. On the raid means it gives 0.95-1.17x for five profiles, 1.5x
   for Jailer and 0.84x for SWMG (rms log error 0.19), without any number tuned on raids.
+- Replay of the four chapter fights with full rows (`tools/replay_chapters.py`, rule set "measured"):
+  landed hits match in three fights (within about one hit per item); in the first Deep Cavern fight the bag
+  weapons landed 5/9/9 where the engine gives 11/13/14, not explained. Direct damage of the bag weapons was 0.89x
+  the observed teal bars; with All DMG added to the weapon bonuses and the boss bonus multiplying the hit, as in
+  the burn formula, it is 0.99x (three fights). Primal Flame's burn fits once the surge procs are crits: 1023M
+  against 1077M, 1576M against 1485M; the fight where it stays low (1063M against 1665M) is the one where it
+  landed 16 hits against 13.4 simulated. Burn stacks: 60/59, 60/72, 146/130.
 - Ring hits still look like more than one proc each (1.2-2.1 on 4 hits per row); not in any rule set.
 - Rule set "best_fit" (was "measured"): 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
   over seven profiles, against 0.20 for "fitted"). Jailer stays 1.4x over and SWMG 0.8x.

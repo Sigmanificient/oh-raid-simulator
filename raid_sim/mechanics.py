@@ -24,6 +24,9 @@ class Mechanics:
     burn_damage_per_stack: float | None = None      # None: burn_base_per_atk x the profile's ATK
     burn_base_per_atk: float = 0.1                  # burn damage per stack before bonuses, as a share of ATK
     boss_bonus_on_burn: bool = True                 # multiply burn damage by 1 + the profile's Final DMG dealt to Bosses
+    boss_bonus_on_weapons: bool = True              # the same on weapon hits
+    all_dmg_on_weapons: bool = True                 # All DMG Increase adds to the weapon bonuses (Forbidden Power, low HP)
+    skill_burn_always_crits: bool = True            # the burn procs of a weapon skill (Flame Surge) are always crits
     burn_crit_from_crit_rate: bool = True           # burn crit chance starts at the profile's Crit Rate instead of 0
     gear_opening_attack_ms: int | None = 400        # gear weapons (Primal Flame, rings) attack once this soon after the start
     hit_infliction_procs_burn: bool = False         # an 'On Hit: inflict Burn' effect rolls a burn proc of its own
@@ -60,6 +63,9 @@ STATUS: dict[str, str] = {
     "burn_damage_per_stack": "observed (nine Burn tooltip readings fit stacks x base x (1 + additive bonuses) within 0.04%)",
     "all_dmg_increase": "observed on burn (stat, not a switch): Sigma 2026-12-17, 857.9K per stack = 341.92K x (1 + 0.38 + 0.25 + 0.80 + 0.08), within 0.04%; whether it also raises weapon hits is not checked, and the engine does not apply it there",
     "burn_base_per_atk": "observed 0.1 with the boss factor (JBlazer floats decode as whole stacks at 912.75K, predicted 911.8K; Sigma's tooltip fit 0.1072 = 0.1 x 1.07)",
+    "skill_burn_always_crits": "observed (2026-12-17 chapter fights without the Archmage's Ring: Primal Flame's burn is 1.077B where two surges of nine crits at 20.5 and 49 stacks give 1.073B; three other fights agree within the hits' own procs)",
+    "boss_bonus_on_weapons": "inferred with all_dmg_on_weapons (same fights: direct damage of the bag weapons, read from the teal bars, is 0.89x simulated without the two, 0.99x with both; the pair is not separated, and it follows the burn formula's shape)",
+    "all_dmg_on_weapons": "inferred, see boss_bonus_on_weapons",
     "boss_bonus_on_burn": "observed (same floats: burn per stack carries 1 + Final DMG dealt to Bosses)",
     "burn_crit_from_crit_rate": "inferred (JBlazer: 4 of the first 11 burn procs crit at Crit Rate 40%, all crit after 10 s; Deep Cavern 40% over the first 5)",
     "gear_opening_attack_ms": "observed (Primal Flame and both rings fire 0.3-0.5 s after the start in three recordings; plain items do not)",

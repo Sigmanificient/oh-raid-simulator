@@ -151,7 +151,9 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             v = f
         if m.low_hp_dmg_on_weapons:
             v += sum(e.amount for e in c.passives if e.condition == "player_hp_below_half" and cond(e, t))
-        return v
+        if m.all_dmg_on_weapons:
+            v += c.all_dmg
+        return v * (1.0 + c.boss_dmg) if m.boss_bonus_on_weapons else v
 
     def skill_at(t: int, work: float) -> int:
         return (after(t, work) if m.skill_cooldown_hasted else round(t + work)) + m.skill_delay_ms
@@ -196,10 +198,10 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             if (j != src or m.burn_reaction_includes_self) and (j == src or in_scope(j, src)):
                 do_inflict(j, e.amount, t, reactive=True)
 
-    def do_activate(src: int, t: int) -> None:
+    def do_activate(src: int, t: int, sure_crit: bool = False) -> None:
         nonlocal enemy_hp, burn_crit
         bonus = sum(e.amount for e in passives if cond(e, t))
-        crit = burn.stacks > 0 and rolls(burn_crit, "burn:crit")
+        crit = burn.stacks > 0 and (sure_crit or rolls(burn_crit, "burn:crit"))
         if m.burn_crit_accumulates:
             burn_crit = min(1.0, burn_crit + crit_ramp)
         who = items[src].uid if src < n else "tick"
@@ -223,7 +225,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 if m.activate_burn_rolls:
                     burn_proc(owner, t)
                 else:
-                    do_activate(owner, t)
+                    do_activate(owner, t, m.skill_burn_always_crits)
         elif e.action == "inflict_common_debuff":
             # Only Burn is modelled, so "most common debuff" is Burn whenever any is present.
             if rolls(e.chance, f"{items[owner].uid}:{e.id}") and (burn.stacks > 0 or not m.common_debuff_requires_existing):

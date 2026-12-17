@@ -18,7 +18,8 @@ from raid_sim.mechanics import Mechanics
 ROOT = Path(__file__).parent.parent
 # The unit tests below script exact event sequences, so they pin the plain rule set: no opening gear
 # attack, burn crit from 0 at x2, guaranteed "Activate Burn" procs, no boss or low-HP factors.
-PLAIN = Mechanics(gear_opening_attack_ms=None, burn_crit_multiplier=2.0, burn_crit_from_crit_rate=False,
+PLAIN = Mechanics(gear_opening_attack_ms=None, skill_burn_always_crits=False, boss_bonus_on_weapons=False,
+                  all_dmg_on_weapons=False, burn_crit_multiplier=2.0, burn_crit_from_crit_rate=False,
                   activate_burn_rolls=False, low_hp_dmg_on_weapons=False, boss_bonus_on_burn=False,
                   skill_cooldown_hasted=True, skill_delay_ms=0)
 
@@ -257,6 +258,13 @@ class Rolls(unittest.TestCase):
         # Longsword: each hit (50% roll, here always) adds 0.1 x ATK to its later hits: 100, 200, ... over 7 hits.
         c = compile_profile(profile([{"ref": "longsword", **atk()}], stats={"atk": 1000.0}))
         self.assertEqual(simulate(c, 15_000, ALWAYS).direct, [sum(100.0 * k for k in range(1, 8))])
+
+    def test_weapon_hits_take_all_dmg_and_the_boss_bonus(self) -> None:
+        # 100 x (1 + All DMG 0.08) x (1 + boss 0.07), on each of the 7 hits a 2 s club lands in 15 s.
+        p = profile([{"ref": "club", **atk()}], stats={"all_dmg_increase": 0.08, "final_dmg_bosses": 0.07})
+        on = replace(PLAIN, boss_bonus_on_weapons=True, all_dmg_on_weapons=True)
+        self.assertAlmostEqual(simulate(compile_profile(p, on), 15_000, ALWAYS).direct[0], 7 * 100 * 1.08 * 1.07)
+        self.assertAlmostEqual(simulate(compile_profile(p), 15_000, ALWAYS).direct[0], 700.0)
 
     def test_seed_reproducible_and_replayable(self) -> None:
         c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"))

@@ -39,6 +39,8 @@ class Compiled:
     warnings: tuple[str, ...]
     crit_dmg: float = 1.0                  # weapon crit multiplier is 1 + this unless the mechanics fix one
     crit_rate: float = 0.0
+    all_dmg: float = 0.0                   # All DMG Increase, for weapon hits
+    boss_dmg: float = 0.0                  # Final DMG dealt to Bosses, for weapon hits
 
 
 def cells(p: Placed) -> frozenset[tuple[int, int]] | None:
@@ -159,7 +161,8 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
         warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
     return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, profile.burn_dmg,
                     profile.passives, _haste_curve(profile, mech, hp_curve), _forbidden_power(profile, mech, hp_curve),
-                    hp_curve, tuple(warnings), crit_dmg=profile.crit_dmg, crit_rate=profile.crit_rate)
+                    hp_curve, tuple(warnings), crit_dmg=profile.crit_dmg, crit_rate=profile.crit_rate,
+                    all_dmg=profile.all_dmg, boss_dmg=profile.boss_dmg)
 
 
 def _accuracy(item: float, hero: float, mech: Mechanics) -> float:

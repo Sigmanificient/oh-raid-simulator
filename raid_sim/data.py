@@ -123,6 +123,7 @@ class Profile:
     unapplied: tuple[str, ...] = ()         # referenced elements the engine does not use yet
     crit_dmg: float = 1.0                   # stat sheet "Crit DMG": weapon crits deal 1 + this
     boss_dmg: float = 0.0                   # stat sheet "Final DMG dealt to Bosses Increase"
+    all_dmg: float = 0.0                    # stat sheet "All DMG Increase" (also part of burn_dmg)
 
 
 def _check(raw: dict[str, Any], allowed: set[str], where: str) -> None:
@@ -350,7 +351,8 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
     return Profile(raw["name"], mask, supply, tuple(placed), stats.get("hp"), stats.get("atk"),
                    stats.get("crit_rate", 0.0), stats.get("item_haste", 0.0), stats.get("burn_dmg_increase", 0.0) + stats.get("all_dmg_increase", 0.0),
                    stats.get("burn_inflict_increase", 0.0), tuple(passives), hp_curve, fp_cap, accuracy,
-                   tuple(unapplied), crit_dmg=stats.get("crit_dmg", 1.0), boss_dmg=stats.get("final_dmg_bosses", 0.0))
+                   tuple(unapplied), crit_dmg=stats.get("crit_dmg", 1.0), boss_dmg=stats.get("final_dmg_bosses", 0.0),
+                   all_dmg=stats.get("all_dmg_increase", 0.0))
 
 
 def load_profile(path: Path, game: Game | None = None) -> Profile:

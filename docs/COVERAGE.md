@@ -18,7 +18,7 @@ are in `docs/UNKNOWNS.md` and in `raid_sim/mechanics.py` (`STATUS`).
 |---|---|
 | Damage of one burn proc | OK for all 7 players (floats match to 4 digits) |
 | Burn stacks inflicted | INFERRED; end-of-fight count matches (Jailer 234 vs 232/236), mid-fight is low (Skyl ~135 vs 172-182 at the burst) |
-| Number of ordinary burn procs | **MISSING a correct rule.** This is the open problem |
+| Number of ordinary burn procs | measured in chapter fights: 0.26 +- 0.035 per landed hit and per gloves infliction; ring hits not settled |
 | Raid total, "tooltip" rules | upper bound only: 1.2x to 2.5x above observed |
 | Raid total, "fitted" rules | matches fights where Flame Surge missed; ~3B low when it hit (Skyl, Sigma); SWMG mean 29.7B vs 29.0B |
 | Usable to rank builds | only between burn builds of the same shape, and with caution. Not for non-burn builds |
@@ -36,7 +36,7 @@ are in `docs/UNKNOWNS.md` and in `raid_sim/mechanics.py` (`STATUS`).
 | Gear opening attack at ~0.4 s | OK | Primal Flame and rings, three recordings |
 | Accuracy / MISS, Darkan -6% | ASSUMED | points vs relative not checked |
 | Weapon crit multiplier = 1 + Crit DMG | ASSUMED | "Weapon Crit DMG Increase" not added |
-| How DMG bonuses stack on direct hits | MISSING | `direct_multiplier` = 1 |
+| How DMG bonuses stack on direct hits | INFERRED | tooltip x (1 + Forbidden Power + low HP + All DMG) x (1 + boss): 0.99x the direct damage read on three chapter fights |
 | "+X% DMG at HP <= 50%" on weapon hits | OK | Jailer and JBlazer floats |
 | Burn per stack = 0.1 x ATK x (1 + bonuses) x (1 + boss DMG) | OK | nine tooltips within 0.04%, floats |
 | Burn crit = x(1 + Crit DMG) | OK | |
@@ -60,6 +60,7 @@ are in `docs/UNKNOWNS.md` and in `raid_sim/mechanics.py` (`STATUS`).
 | Flame Surge can miss | INFERRED | explains 10.21B vs 4.62B on the same bag |
 | Surge cooldown 8 s, not hasted, damage ~1.5 s after | INFERRED / FITTED | one cast per fight at 9.0-9.6 s |
 | Surge can crit as a hit | ASSUMED | |
+| The surge's nine burn procs are crits | OK | chapter fights without the Archmage's Ring |
 | Mythic: burn crit deals damage twice | INFERRED | SWMG only |
 | Flameheart: basic burn +3 | OK | screenshot |
 | Flameheart 4 stars: surge interval -2 s (6 s) | OK | artifact screen; matches SWMG's two bursts |
