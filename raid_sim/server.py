@@ -4,7 +4,8 @@ Run: oh-raid-web [--host H] [--port P]     (or: uvicorn raid_sim.server:app)
 
 Environment:
   OH_ASSETS_DIR   folder holding the official Fan Kit ("Assets/..."); sprites are served from it when present.
-  OH_PROFILES_DIR folder of example profiles (*.toml) offered as presets.
+  OH_PROFILES_DIR folder of bundled profiles (*.toml), imported into the database once at start.
+  OH_DB           SQLite file holding the player profiles (default ./oh-raid.sqlite3).
 """
 from __future__ import annotations
 
@@ -31,11 +32,15 @@ from .compile import bag_view_cooldowns, compile_profile
 from .damage import SeededRolls
 from .data import GRADES, load_game, parse_profile
 from .mechanics import STATUS, Mechanics
+from .store import Store, slug
 
 WEB_DIR = Path(__file__).parent / "web_dist"
 ASSETS_DIR = Path(os.environ.get("OH_ASSETS_DIR", "assets"))
 PROFILES_DIR = Path(os.environ.get("OH_PROFILES_DIR", Path(__file__).parent.parent / "profiles"))
 MAX_RUNS = 200
+
+STORE = Store(os.environ.get("OH_DB", "oh-raid.sqlite3"))
+STORE.import_bundled(PROFILES_DIR)      # only files never imported before
 
 GAME = load_game()
 _PLOT_LOCK = threading.Lock()        # pyplot keeps global state
@@ -116,18 +121,41 @@ def game() -> dict[str, Any]:
         "blessings": {k: bool(v.get("action")) for k, v in GAME.blessings.items()},
         "rulesets": RULESETS,
         "mechanics": {f.name: {"default": getattr(default, f.name), "status": STATUS.get(f.name, "")} for f in fields(Mechanics)},
-        "profiles": sorted(p.stem for p in PROFILES_DIR.glob("*.toml")) if PROFILES_DIR.is_dir() else [],
+        "profiles": STORE.list(),
         "max_runs": MAX_RUNS,
     }
 
 
-@app.get("/api/profiles/{name}")
-def profile(name: str) -> dict[str, Any]:
-    path = PROFILES_DIR / f"{name}.toml"
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not path.is_file():
-        raise HTTPException(404, f"no profile named {name!r}")
-    with open(path, "rb") as f:
-        return tomllib.load(f)
+@app.get("/api/profiles")
+def profiles() -> list[dict[str, str]]:
+    return STORE.list()
+
+
+@app.get("/api/profiles/{pid}")
+def profile(pid: str) -> dict[str, Any]:
+    raw = STORE.get(pid)
+    if raw is None:
+        raise HTTPException(404, f"no profile {pid!r}")
+    return raw
+
+
+@app.post("/api/profiles")
+def save_profile(raw: dict[str, Any]) -> dict[str, str]:
+    """Create or replace the profile named raw["name"]. Rejected unless the simulator can read it."""
+    try:
+        pid = slug(str(raw.get("name", "")))
+        parse_profile(raw, GAME, "profile")
+    except (ValueError, TypeError, KeyError) as e:
+        raise HTTPException(422, str(e.args[0]) if isinstance(e, KeyError) and e.args else str(e)) from e
+    STORE.put(pid, raw)
+    return {"id": pid, "name": raw["name"]}
+
+
+@app.delete("/api/profiles/{pid}")
+def delete_profile(pid: str) -> dict[str, bool]:
+    if not STORE.delete(pid):
+        raise HTTPException(404, f"no profile {pid!r}")
+    return {"deleted": True}
 
 
 @app.get("/api/sprite/{kind}/{ref}")

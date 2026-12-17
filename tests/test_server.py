@@ -1,7 +1,12 @@
 """API tests. Skipped when FastAPI is not installed (the engine itself does not need it)."""
 from __future__ import annotations
 
+import os
+import tempfile
 import unittest
+
+_TMP = tempfile.TemporaryDirectory()
+os.environ["OH_DB"] = os.path.join(_TMP.name, "test.sqlite3")      # before the server module opens its store
 
 try:
     from fastapi.testclient import TestClient
@@ -22,7 +27,7 @@ class Api(unittest.TestCase):
         self.assertIn("darkan", g["heroes"])
         self.assertEqual(g["items"]["primal_flame"]["shape"], [[0, 0], [0, 1], [0, 2]])
         self.assertTrue(g["items"]["primal_flame"]["gear"])
-        self.assertIn("skyl", g["profiles"])
+        self.assertIn("skyl", [p["id"] for p in g["profiles"]])
         self.assertEqual(set(g["rulesets"]), {"tooltip", "fitted"})
 
     def test_simulate_bundled_profile(self) -> None:
@@ -50,6 +55,31 @@ class Api(unittest.TestCase):
         self.assertEqual(self.c.post("/api/simulate", json={"profile": raw, "runs": 100000}).status_code, 422)
         self.assertEqual(self.c.get("/api/profiles/..%2Fflake").status_code, 404)
         self.assertEqual(self.c.get("/api/sprite/item/primal_flame").status_code, 404)  # no Fan Kit in the test run
+
+    def test_profiles_live_in_the_database(self) -> None:
+        from raid_sim.server import PROFILES_DIR, STORE
+        raw = self.c.get("/api/profiles/skyl").json()
+        self.assertEqual(raw["name"], "Skyl")
+        # save under a new name, read it back, replace it, delete it
+        mine = {**raw, "name": "My Test Build"}
+        self.assertEqual(self.c.post("/api/profiles", json=mine).json(), {"id": "my-test-build", "name": "My Test Build"})
+        mine["stats"] = {**mine["stats"], "atk": 5e6}
+        self.c.post("/api/profiles", json=mine)
+        self.assertEqual(self.c.get("/api/profiles/my-test-build").json()["stats"]["atk"], 5e6)
+        self.assertEqual(sum(p["id"] == "my-test-build" for p in self.c.get("/api/profiles").json()), 1)
+        # a profile the simulator cannot read is refused
+        self.assertEqual(self.c.post("/api/profiles", json={**mine, "backpack": "nope"}).status_code, 422)
+        self.assertEqual(self.c.post("/api/profiles", json={**mine, "name": "??"}).status_code, 422)
+        self.assertEqual(self.c.delete("/api/profiles/my-test-build").json(), {"deleted": True})
+        self.assertEqual(self.c.delete("/api/profiles/my-test-build").status_code, 404)
+        # bundled files are imported once: an edited or deleted one is left alone on the next start
+        edited = {**raw, "stats": {**raw["stats"], "atk": 1.0}}
+        self.c.post("/api/profiles", json=edited)
+        self.c.delete("/api/profiles/basil")
+        self.assertEqual(STORE.import_bundled(PROFILES_DIR), [])
+        self.assertEqual(self.c.get("/api/profiles/skyl").json()["stats"]["atk"], 1.0)
+        self.assertEqual(self.c.get("/api/profiles/basil").status_code, 404)
+        self.c.post("/api/profiles", json=raw)
 
 
 if __name__ == "__main__":

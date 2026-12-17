@@ -137,6 +137,9 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [savedList, setSavedList] = useState(null); // saved profiles, once refreshed after a save or delete
+  const [loadedId, setLoadedId] = useState(null); // id of the saved profile on screen, if any
+  const [notice, setNotice] = useState("");
   const bagRef = useRef(null);
   const live = useRef({}); // what the window listeners need, without re-binding them
   const pending = useRef(null);
@@ -257,11 +260,30 @@ export default function App() {
     if (fits(cells)) { place(pick, cells); if (game.items[pick].gear) setPick(null); }
   };
 
-  const load = async (name) => {
-    if (!name) return;
-    setProfile(fromRaw(await (await fetch(`/api/profiles/${name}`)).json()));
+  const saved = savedList ?? game.profiles;
+  const refresh = async () => setSavedList(await (await fetch("/api/profiles")).json());
+  const load = async (id) => {
+    if (!id) return;
+    setProfile(fromRaw(await (await fetch(`/api/profiles/${id}`)).json()));
+    setLoadedId(id);
     setSelected(null);
     setResult(null);
+    setNotice("");
+  };
+  const save = async () => {
+    const r = await fetch("/api/profiles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(toRaw(profile, mask)) });
+    const j = await r.json();
+    if (!r.ok) return setNotice(`Not saved: ${typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)}`);
+    setLoadedId(j.id);
+    setNotice(`Saved as "${j.name}".`);
+    refresh();
+  };
+  const remove = async () => {
+    if (!window.confirm(`Delete the saved profile "${profile.name}"?`)) return;
+    await fetch(`/api/profiles/${loadedId}`, { method: "DELETE" });
+    setLoadedId(null);
+    setNotice("Deleted from the saved profiles. The build is still on this page until you load another.");
+    refresh();
   };
   const start = async () => {
     setBusy(true);
@@ -307,9 +329,9 @@ export default function App() {
     <main className="app">
       <header className="top">
         <h1>Clan Raid simulator</h1>
-        <select value="" onChange={(e) => load(e.target.value)} aria-label="Load an example profile">
-          <option value="">Load example...</option>
-          {game.profiles.map((p) => <option key={p} value={p}>{p}</option>)}
+        <select value="" onChange={(e) => load(e.target.value)} aria-label="Load a saved profile">
+          <option value="">Load profile...</option>
+          {saved.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </header>
 
@@ -321,6 +343,11 @@ export default function App() {
         <>
           <Panel title="Hero">
             <Field label="Build name"><input value={profile.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+            <div className="row">
+              <button className="btn" onClick={save}>{saved.some((p) => p.name === profile.name) ? "Save changes" : "Save as new"}</button>
+              {loadedId && <button className="btn danger" onClick={remove}>Delete</button>}
+            </div>
+            {notice && <p className="note" role="status">{notice}</p>}
             <Picker label="Hero" kind="hero" options={entries(game.heroes)} value={profile.hero.ref}
               onChange={(ref) => set({ hero: { ref, stars: game.heroes[ref].stars[0] } })} />
             <div className="row">

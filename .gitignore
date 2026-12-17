@@ -4,3 +4,4 @@ __pycache__/
 result
 web/node_modules/
 raid_sim/web_dist/
+oh-raid.sqlite3

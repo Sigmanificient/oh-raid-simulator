@@ -59,6 +59,7 @@
               environment = {
                 OH_ASSETS_DIR = toString cfg.assetsDir;
                 OH_PROFILES_DIR = "${self}/profiles";
+                OH_DB = "/var/lib/oh-raid-web/profiles.sqlite3";
                 MPLCONFIGDIR = "/var/cache/oh-raid-web";
               };
               serviceConfig = {

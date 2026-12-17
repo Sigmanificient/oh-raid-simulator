@@ -66,6 +66,12 @@ anything without a sprite is drawn as a coloured tile with its code. The Fan Kit
 "(c) 5minlab Corp. All rights reserved." wherever fan content is shared, and forbid commercial use: the page
 footer carries the notice.
 
+Player profiles are stored in a SQLite file (`OH_DB`, default `./oh-raid.sqlite3`; in the service
+`/var/lib/oh-raid-web/profiles.sqlite3`). At start the server imports every `profiles/*.toml` it has never
+imported before, so a profile edited or deleted on the page is not overwritten or brought back by a restart.
+The page has no login: whoever can reach it can save over or delete any profile, so keep it behind the
+reverse proxy's access control if it is exposed.
+
 The page offers two rule sets: the tooltip's 50% burn proc per hit (totals are upper bounds) and the pair
 fitted on recorded fights (not a measured rule). See `docs/UNKNOWNS.md`, section 0.
 

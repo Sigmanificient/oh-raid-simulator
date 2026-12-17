@@ -18,6 +18,7 @@ Type=exec
 WorkingDirectory=/opt/oh-raid-simulator
 Environment=OH_ASSETS_DIR=/var/lib/oh-raid-web/assets
 Environment=OH_PROFILES_DIR=/opt/oh-raid-simulator/profiles
+Environment=OH_DB=/var/lib/oh-raid-web/profiles.sqlite3
 Environment=MPLCONFIGDIR=/var/cache/oh-raid-web
 ExecStart=/opt/oh-raid-simulator/.venv/bin/oh-raid-web --host 127.0.0.1 --port 8000
 Restart=on-failure
