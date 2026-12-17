@@ -16,9 +16,11 @@ ownership.4 = { total_atk = 0.10 }
 
 [thunderfist]
 ownership.2 = { total_hp = 0.03, dmg_vs_stunned = 0.03 }
+ownership.4 = { total_hp = 0.05, dmg_vs_stunned = 0.05 }
 
 [spiny_chestplate]
 ownership.3 = { total_hp = 0.04, spike_dmg = 0.04 }
+ownership.4 = { total_hp = 0.05, spike_dmg = 0.05 }
 
 [ember_crown]
 ownership.2 = { total_hp = 0.03, burn_dmg = 0.03 }
@@ -27,6 +29,7 @@ ownership.4 = { total_hp = 0.05, burn_dmg = 0.05 }      # artifact screen of a 4
 
 [tainted_goblet]
 ownership.3 = { total_hp = 0.04, poison_dmg = 0.04 }
+ownership.4 = { total_hp = 0.05, poison_dmg = 0.05 }
 
 [sword_of_decision]
 ownership.2 = { total_hp = 0.03, weapon_dmg = 0.03 }
@@ -35,13 +38,23 @@ ownership.2 = { total_hp = 0.03, weapon_dmg = 0.03 }
 ownership.3 = { total_hp = 0.04, weapon_crit_dmg = 0.04 }
 
 [belladonnas_tear]
-# Ownership only; effects not seen yet.
+# Exclusive to Elderwood Bow (not registered). Equip: All DMG Reduction 31% at 2 stars.
+# Special ability (2 stars): "On Inflicting 120 Poison: Triggers Poison", once even if due several times.
+ownership.2 = { total_atk = 0.06 }
 
 [shattered_skyshard]
-# Ownership only; effects not seen yet.
+# Exclusive to Meteor Hammer (not registered). Equip: All DMG Reduction 34% at 3 stars; "Armageddon's Attack
+# interval is greatly reduced, and each time a meteor falls, its DMG increases by 19.72M" (3.0 x the
+# account's ATK x (1 + Attack DMG), 6.57M).
+ownership.3 = { total_atk = 0.08 }
 
 [spine_of_hatred]
-# Not seen owned yet.
+# Exclusive to Spiral Spear (not registered). Equip: All DMG Reduction 31% at 2 stars. Special ability
+# (2 stars): the Spiral Spear's Legendary effect consumes 1 fewer Spike, and the extra amount the next
+# activation consumes is reduced by 1.
+ownership.2 = { total_atk = 0.06 }
 
 [lifespring]
-# Not seen owned yet.
+# Exclusive to Staff of Vitality (not registered). Equip: All DMG Increase 28% at 1 star (a damage bonus,
+# unlike the others' reduction); the staff's Uncommon-grade Block Conversion Rate +15%.
+ownership.1 = { total_atk = 0.04 }

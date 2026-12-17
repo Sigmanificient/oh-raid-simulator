@@ -93,7 +93,7 @@ Consequences: any build leaning on the 48
 | Auras (Star's Blessing, Judicator's Blade) | N/A | ownership only, inside Stat Details |
 | Pets | N/A | no active skill in the raid; ownership inside Stat Details |
 | Artifact ownership bonuses | N/A | inside Stat Details |
-| Equipped artifact other than Flameheart | MISSING | Ember Crown, Thunderfist, etc.: equip effects not registered |
+| Equipped artifact other than Flameheart | MISSING | only four others can be equipped (Skyshard, Lifespring, Belladonna's Tear, Spine of Hatred), each tied to a gear weapon that is not registered; texts recorded in `artifacts.toml`. The rest are ownership-only |
 | Blessing "DMG at HP <= 50%" | OK | burn and weapons |
 | Blessing "Forbidden Power max" | FITTED | |
 | Other blessing kinds | N/A | inside Stat Details |
