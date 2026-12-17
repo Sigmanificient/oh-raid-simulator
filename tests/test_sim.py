@@ -19,7 +19,8 @@ ROOT = Path(__file__).parent.parent
 # The unit tests below script exact event sequences, so they pin the plain rule set: no opening gear
 # attack, burn crit from 0 at x2, guaranteed "Activate Burn" procs, no boss or low-HP factors.
 PLAIN = Mechanics(gear_opening_attack_ms=None, burn_crit_multiplier=2.0, burn_crit_from_crit_rate=False,
-                  activate_burn_rolls=False, low_hp_dmg_on_weapons=False, boss_bonus_on_burn=False)
+                  activate_burn_rolls=False, low_hp_dmg_on_weapons=False, boss_bonus_on_burn=False,
+                  skill_cooldown_hasted=True, skill_delay_ms=0)
 
 
 def compile_profile(p, mech=None, *a, **k):

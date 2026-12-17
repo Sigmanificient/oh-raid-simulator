@@ -13,6 +13,8 @@ class Mechanics:
     first_skill_fraction: float = 1.0
     end_inclusive: bool = False
     skill_uses_accuracy: bool = True
+    skill_cooldown_hasted: bool = False     # haste shortens skill cooldowns like attack cooldowns
+    skill_delay_ms: int = 1000              # time from the cooldown's end to the skill's damage
     skill_can_crit: bool = True
     weapon_hit_scope: str = "linked"        # "all" | "linked": which weapons an item's weapon effects act on
     spells_count_as_weapon_hits: bool = False
@@ -32,7 +34,7 @@ class Mechanics:
     burn_crit_accumulates: bool = True              # "+3% Burn Crit Rate when dealing burn DMG" adds up per proc
     burn_tick_ms: int | None = None
     burn_activation_consumes: bool = False
-    activate_burn_rolls: bool = True        # "Activate Burn N times": N rolls of the proc chance instead of N guaranteed procs
+    activate_burn_rolls: bool = False       # "Activate Burn N times": N rolls of the proc chance instead of N guaranteed procs
     burn_proc_chance: float = 0.5           # chance that a landed hit makes the burning enemy take burn damage
     burn_reaction_includes_self: bool = False
     common_debuff_requires_existing: bool = True
@@ -45,7 +47,9 @@ STATUS: dict[str, str] = {
     "first_attack_fraction": "observed 1.0 (first fires at tooltip / 1.13 in six fights: 1.43 s for a 1.6 s item, 2.9 s for 4.1 s)",
     "first_skill_fraction": "unknown",
     "end_inclusive": "unknown",
-    "skill_uses_accuracy": "unknown",
+    "skill_uses_accuracy": "inferred (same build, same day: the nine-proc burst is there in one fight and absent in the other, 10.21B against 4.62B)",
+    "skill_cooldown_hasted": "inferred false (one Flame Surge per 15 s fight, at 9.0-9.6 s, in three recordings with different haste; a hasted 8 s cooldown would cast at 4-7 s and again before the end)",
+    "skill_delay_ms": "fitted (damage lands 1.0-1.6 s after the 8 s cooldown)",
     "skill_can_crit": "unknown",
     "weapon_hit_scope": "inferred linked (the item's slots: rings two cells from the gloves show their +10% haste in the bag tooltip, the sword above them does not; gloves activate 1.0-1.5 times/s, not 2.3)",
     "spells_count_as_weapon_hits": "unknown",
@@ -64,7 +68,7 @@ STATUS: dict[str, str] = {
     "hero_accuracy": "stated by the hero ability (Darkan: 'Accuracy decreases by 6%'); points or relative, and whether bag tooltips already include it, are not checked",
     "burn_crit_accumulates": 'observed rising (Deep Cavern burn floats: 40% crit over the first 5 procs, 85-90% after 10; a constant rate is rejected, p ~ 2e-4)',
     "burn_tick_ms": "unknown",
-    "activate_burn_rolls": 'inferred (raid recordings show bursts of 3 to 6 burn floats, not 9; one Deep Cavern cast landed about 9)',
+    "activate_burn_rolls": "observed guaranteed (Skyl 2026-12-17 fight 1: nine burn crit floats of 295-313M within 0.6 s, +3.5B on the counter; earlier 3-6 counts merged identical floats)",
     "burn_activation_consumes": "inferred false (raid burn counter never decreases)",
     "burn_proc_chance": "tooltip ('When hit, 50% chance to take DMG'), but NOT confirmed: result rows give about 0.2-0.3 procs per landed hit on plain weapons, and totals overshoot at 0.5. See docs/UNKNOWNS.md",
     "burn_reaction_includes_self": "unknown",

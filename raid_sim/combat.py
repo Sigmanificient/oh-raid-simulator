@@ -150,6 +150,9 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             v += sum(e.amount for e in c.passives if e.condition == "player_hp_below_half" and cond(e, t))
         return v
 
+    def skill_at(t: int, work: float) -> int:
+        return (after(t, work) if m.skill_cooldown_hasted else round(t + work)) + m.skill_delay_ms
+
     def after(t: int, work: float) -> int:
         """Time at which `work` ms of cooldown, started at t, completes under the profile's haste curve."""
         i = max(k for k, (ts, _) in enumerate(segs) if ts <= t)
@@ -287,7 +290,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                     else:
                         push(after(0, cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
                 if it.skill_cooldown_ms is not None:
-                    push(after(0, it.skill_cooldown_ms * m.first_skill_fraction), Ev.SKILL_CAST, it.idx)
+                    push(skill_at(0, it.skill_cooldown_ms * m.first_skill_fraction), Ev.SKILL_CAST, it.idx)
                 for k, e in enumerate(it.by_trigger.get("every", ())):
                     push(after(0, e.period_ms), Ev.PERIODIC, it.idx, k)
             if m.burn_tick_ms:
@@ -313,7 +316,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 for e in it.by_trigger.get("on_skill_hit", ()):
                     apply(e, i, t)
                 burn_proc(i, t)
-            push(after(t, it.skill_cooldown_ms), Ev.SKILL_CAST, i)  # type: ignore[arg-type]
+            push(skill_at(t, it.skill_cooldown_ms), Ev.SKILL_CAST, i)  # type: ignore[arg-type]
         elif kind == Ev.BASIC_ATTACK:
             it = items[i]
             for e in it.by_trigger.get("on_attack", ()):
