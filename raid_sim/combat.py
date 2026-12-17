@@ -70,6 +70,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     crits = [0] * n
     skill_casts = [0] * n
     haste = [0.0] * n
+    added = [0.0] * n                               # damage gained during the fight (Longsword)
     burn = status.new_burn(n)
     burn.dmg_bonus = c.burn_dmg
     burn_crit = c.crit_rate if m.burn_crit_from_crit_rate else 0.0
@@ -233,6 +234,11 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             for it in items:
                 if it.is_weapon and in_scope(owner, it.idx):
                     haste[it.idx] += e.amount
+        elif e.action == "self_haste":
+            haste[owner] += e.amount
+        elif e.action == "self_damage_add":
+            if rolls(e.chance, f"{items[owner].uid}:{e.id}"):
+                added[owner] += e.amount
         elif e.action == "burn_dmg_bonus":
             burn.dmg_bonus += e.amount
         elif e.action == "hp_for_block":
@@ -256,7 +262,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     def strike(i: int, t: int) -> None:
         it = items[i]
         attacks[i] += 1
-        hit, crit, dmg = resolve_hit(it.damage, it.accuracy, it.crit_chance, crit_mult,
+        hit, crit, dmg = resolve_hit(it.damage + added[i], it.accuracy, it.crit_chance, crit_mult,
                                      m.direct_multiplier * weapon_mult(i, t), rolls, it.uid)
         log(t, f"{it.uid} attack: " + (f"{'CRIT' if crit else 'hit'} {dmg:,.0f}" if hit else "MISS"))
         if events is not None:

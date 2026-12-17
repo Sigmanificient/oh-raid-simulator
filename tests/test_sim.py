@@ -250,6 +250,14 @@ class Rolls(unittest.TestCase):
         r = simulate(c, 15_000, ScriptedRolls((True, False, False), True))               # hit no-crit, miss, then crits
         self.assertEqual((r.hits, r.crits, r.total()), ([6], [5], 100.0 + 5 * 200.0))
 
+    def test_self_haste_and_damage_ramp(self) -> None:
+        # Spear: +6% haste per hit, so more than the 7 attacks a fixed 2 s cooldown gives in 15 s.
+        r = simulate(compile_profile(profile([{"ref": "spear", **atk()}])), 15_000, ALWAYS)
+        self.assertEqual(r.attacks, [9])
+        # Longsword: each hit (50% roll, here always) adds 0.1 x ATK to its later hits: 100, 200, ... over 7 hits.
+        c = compile_profile(profile([{"ref": "longsword", **atk()}], stats={"atk": 1000.0}))
+        self.assertEqual(simulate(c, 15_000, ALWAYS).direct, [sum(100.0 * k for k in range(1, 8))])
+
     def test_seed_reproducible_and_replayable(self) -> None:
         c = compile_profile(load_profile(ROOT / "profiles" / "sigma.toml"))
         s = SeededRolls(7)

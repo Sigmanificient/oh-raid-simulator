@@ -74,11 +74,12 @@ Shapes, slots, cooldown, damage and accuracy are registered for all. Effects:
 | State | Items |
 |---|---|
 | All effects modelled (4) | Primal Flame, Garnet Ring, Training Staff (its spell cast does nothing, see section 2), Dragon |
+| Modelled on assumptions (3) | Longsword (own damage +0.1 x ATK on 50% of hits, kept), Spear and Assault Spear (own haste +6% / +10% per hit, adds up; Block removal ignored) |
 | Partly (5) | Archmage's Ring (mythic burn crit DMG off), Gloves of Plague (mythic enemy-HP effect off), Infernal Shield (block ramp and mythic off), Mighty Warrior's Ring (crit DMG ramp and mythic off), Lightning Gloves (HP haste and mythic off) |
 | No effects to model (7) | Club, Training Sword, Throwing Axe, Fireball, Fire Bolt, Pile of Coins, Reroll Sale Card |
-| Stats only, every effect off (51) | everything else, including Longsword (ATK ramp), Assault Spear (block for haste), Torch (ignite), Celestial Shield, Blood Frenzy, Miracle Sword, Hero's Longsword, Blood Demon Sword, all armor, potions and tools |
+| Stats only, every effect off (48) | everything else, including Torch (ignite), Celestial Shield, Blood Frenzy, Miracle Sword, Hero's Longsword, Blood Demon Sword, all armor, potions and tools |
 
-Consequences: Longsword and Assault Spear simulate low (seen on Jailer's rows); any build leaning on the 51
+Consequences: any build leaning on the 48
 "stats only" items is not comparable to a burn build.
 
 ## 5. Heroes, aura, pets, artifacts, blessings
@@ -124,4 +125,3 @@ Consequences: Longsword and Assault Spear simulate low (seen on Jailer's rows); 
 
 1. The proc rule: read Primal Flame's damage row against its hit count in more fights, and count ordinary burn floats between bursts.
 2. Stat Details from Jailer and SWMG.
-3. Longsword ATK ramp and Assault Spear haste, the two most used non-burn weapons.

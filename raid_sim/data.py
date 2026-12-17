@@ -21,6 +21,7 @@ ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
     "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "cooldown_add", "unsupported",
     "forbidden_power_cap", "weapon_accuracy", "all_weapon_crit_rate", "burn_crit_twice",
+    "self_haste", "self_damage_add",
 })
 CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
@@ -307,6 +308,8 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
         if artifact and artifact.target == d.id:
             add = dict(artifact.add)
             effects = tuple(replace(x, amount=x.amount + add.get(x.id, 0.0)) for x in effects)
+        # self_damage_add amounts are multiples of ATK like item damage; without ATK they add nothing.
+        effects = tuple(replace(x, amount=x.amount * (scale or 0.0)) if x.action == "self_damage_add" else x for x in effects)
 
         def dmg(mult: float) -> float:
             if scale is None:

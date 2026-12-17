@@ -123,8 +123,9 @@ shape = [[0, 0], [0, 1], [0, 2], [0, 3]]
 damage = 2.1
 cooldown = 2.5
 accuracy = 0.80
-# On hit: remove 3.95M Block and gain 10% haste.
-effects = [{ id = "block_for_haste", trigger = "on_hit", action = "unsupported" }]
+# On hit: remove 3.95M Block and gain 10% haste (7.89M at twice the HP: the Block amount follows HP).
+# Assumed: the haste is the spear's own, adds up over the fight, and does not need Block to be there.
+effects = [{ id = "block_for_haste", trigger = "on_hit", action = "self_haste", amount = 0.10 }]
 
 [longsword]
 name = "Longsword"
@@ -135,8 +136,9 @@ shape = [[0, 0], [0, 1], [0, 2]]
 damage = 1.6
 cooldown = 1.9
 accuracy = 0.85
-# On hit: 50% chance to increase ATK DMG by 329.1K.
-effects = [{ id = "atk_ramp", trigger = "on_hit", action = "unsupported" }]
+# On hit: 50% chance to increase ATK DMG by 329.1K (657.5K on a second account): 0.1 x ATK x (1 + Attack DMG)
+# on both. Assumed: its own damage, kept for the rest of the fight.
+effects = [{ id = "atk_ramp", trigger = "on_hit", action = "self_damage_add", chance = 0.5, amount = 0.1 }]
 
 [club]
 name = "Club"
@@ -361,8 +363,8 @@ shape = [[0, 0], [0, 1], [0, 2]]
 damage = 1.5
 cooldown = 2.6
 accuracy = 0.80
-# On Hit: removes 3.95M Block and gains 6% Haste.
-effects = [{ id = "block_for_haste", trigger = "on_hit", action = "unsupported" }]
+# On Hit: removes 3.95M Block and gains 6% Haste. Same assumptions as the Assault Spear.
+effects = [{ id = "block_for_haste", trigger = "on_hit", action = "self_haste", amount = 0.06 }]
 
 [throwing_axe]
 name = "Throwing Axe"
