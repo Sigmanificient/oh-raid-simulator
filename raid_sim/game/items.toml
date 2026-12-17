@@ -28,8 +28,8 @@ effects = [
   { id = "skill_burn", trigger = "on_skill_hit", action = "activate_burn", times = 9 },
   # "On Item Inflicting Burn: Inflict 1.5 Burn", read as a reaction to other items' inflictions.
   { id = "item_burn_reaction", grade = "uncommon", trigger = "on_item_inflict_burn", action = "inflict_burn", amount = 1.5 },
-  # Burn that lands as a critical hit deals damage 2 times.
-  { id = "burn_crit_double", grade = "mythic", action = "unsupported" },
+  # "Burn that lands as a Critical Hit deals DMG 2 times": crit floats come in pairs (Shadow Wizard Money Gang).
+  { id = "burn_crit_double", grade = "mythic", action = "burn_crit_twice" },
 ]
 
 [celestial_shield]

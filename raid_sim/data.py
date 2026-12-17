@@ -20,7 +20,7 @@ TRIGGERS = frozenset({
 ACTIONS = frozenset({
     "inflict_burn", "activate_burn", "inflict_common_debuff", "activate_spell",
     "weapon_haste", "burn_dmg_bonus", "burn_crit_rate", "hp_for_block", "haste", "cooldown_add", "unsupported",
-    "forbidden_power_cap", "weapon_accuracy", "all_weapon_crit_rate",
+    "forbidden_power_cap", "weapon_accuracy", "all_weapon_crit_rate", "burn_crit_twice",
 })
 CONDITIONS = frozenset({"", "player_hp_below_half", "enemy_hp_le_half"})
 GRADES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
@@ -60,6 +60,7 @@ class ItemDef:
 class Artifact:
     target: str | None                      # exclusive item, None for ownership-only artifacts
     add: tuple[tuple[str, float], ...]
+    skill_cooldown: tuple[tuple[int, float], ...] = ()     # (stars needed, the exclusive item's skill cooldown in s)
 
 
 @dataclass(frozen=True)
@@ -170,12 +171,13 @@ def load_game(game_dir: Path = GAME_DIR) -> Game:
         items[iid] = d
     artifacts = {}
     for aid, raw in _toml(game_dir / "artifacts.toml").items():
-        _check(raw, {"target", "add", "ownership"}, f"artifacts.toml:{aid}")
+        _check(raw, {"target", "add", "ownership", "skill_cooldown"}, f"artifacts.toml:{aid}")
         add = raw.get("add", {})
         ids = {e.id for e in items[raw["target"]].effects} if "target" in raw else set()
         if set(add) - ids:
             raise ValueError(f"artifacts.toml:{aid}: unknown effect id(s) {sorted(set(add) - ids)}")
-        artifacts[aid] = Artifact(raw.get("target"), tuple(add.items()))
+        artifacts[aid] = Artifact(raw.get("target"), tuple(add.items()),
+                                  tuple(sorted((int(k), float(v)) for k, v in raw.get("skill_cooldown", {}).items())))
     return Game(
         items=items,
         backpacks={k: tuple(v["mask"]) if "mask" in v else None for k, v in _toml(game_dir / "backpacks.toml").items()},
@@ -325,6 +327,11 @@ def parse_profile(raw: dict[str, Any], game: Game, where: str = "profile") -> Pr
             attack = Attack(float(e["damage"]) if "damage" in e else dmg(d.damage), None if cd is None else round(cd * 1000),
                             _prob(acc, w), _prob(e.get("crit", stats.get("crit_rate", 0.0)), w))
         sk = e.get("skill") or ({"damage": dmg(d.skill[1]), "cooldown": d.skill[2]} if d.skill else None)
+        if sk and "skill" not in e and artifact and artifact.target == d.id:
+            stars = raw.get("artifacts", {}).get(raw["artifact"], 0)
+            for need, cd_s in artifact.skill_cooldown:
+                if stars >= need:
+                    sk = {**sk, "cooldown": cd_s}
         slots = None
         if cells is not None and d.shape is not None:
             if e.get("rot", 0) % 90:

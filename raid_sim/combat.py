@@ -74,6 +74,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     burn.dmg_bonus = c.burn_dmg
     burn_crit = c.crit_rate if m.burn_crit_from_crit_rate else 0.0
     burn_crit_mult = m.burn_crit_multiplier if m.burn_crit_multiplier is not None else 1.0 + c.crit_dmg
+    # Mythic Primal Flame: a burn that crits deals its damage twice.
+    crit_times = 2 if any(e.action == "burn_crit_twice" for it in items for e in it.by_trigger.get("passive", ())) else 1
     crit_ramp = sum(e.amount for it in items for e in it.by_trigger.get("passive", ()) if e.action == "burn_crit_rate")
     if not m.burn_crit_accumulates:
         burn_crit += crit_ramp
@@ -197,14 +199,15 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         nonlocal enemy_hp, burn_crit
         bonus = sum(e.amount for e in passives if cond(e, t))
         crit = burn.stacks > 0 and rolls(burn_crit, "burn:crit")
-        dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes,
-                              burn_crit_mult if crit else 1.0)
         if m.burn_crit_accumulates:
             burn_crit = min(1.0, burn_crit + crit_ramp)
-        damage_enemy(dmg, t)
         who = items[src].uid if src < n else "tick"
-        if events is not None:
-            events.append((t, who, "burn_crit" if crit else "burn", dmg, burn.stacks))
+        for _ in range(crit_times if crit else 1):
+            dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes,
+                                  burn_crit_mult if crit else 1.0)
+            damage_enemy(dmg, t)
+            if events is not None:
+                events.append((t, who, "burn_crit" if crit else "burn", dmg, burn.stacks))
         log(t, f"burn {'CRIT' if crit else 'proc'} by {who}: stacks={burn.stacks:g} bonus={bonus + burn.dmg_bonus:.2f} "
                + (f"dmg={dmg:,.0f}" if m.burn_damage_per_stack is not None else "dmg=UNKNOWN"))
 
@@ -316,7 +319,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                 for e in it.by_trigger.get("on_skill_hit", ()):
                     apply(e, i, t)
                 burn_proc(i, t)
-            push(skill_at(t, it.skill_cooldown_ms), Ev.SKILL_CAST, i)  # type: ignore[arg-type]
+            # the next cooldown runs from the end of the previous one, not from the moment the damage landed
+            push(skill_at(t - m.skill_delay_ms, it.skill_cooldown_ms), Ev.SKILL_CAST, i)  # type: ignore[arg-type]
         elif kind == Ev.BASIC_ATTACK:
             it = items[i]
             for e in it.by_trigger.get("on_attack", ()):
