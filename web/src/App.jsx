@@ -217,7 +217,7 @@ export default function App() {
   const [selected, setSelected] = useState(null); // code of the placed item being edited
   const [drag, setDrag] = useState(null); // {ref, shape, grab, code, x, y, target, ok}
   const [runs, setRuns] = useState(50);
-  const [ruleset, setRuleset] = useState("measured");
+  const [ruleset, setRuleset] = useState("best_fit");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -631,7 +631,7 @@ export default function App() {
             <Num value={runs} onChange={(v) => v && setRuns(Math.max(1, Math.min(game.max_runs, Math.round(v))))} />
           </Field>
           <span className="lab">Burn proc rule</span>
-          <Seg label="Burn proc rule" value={ruleset} onChange={setRuleset} options={[["measured", "Hits 22% (measured)"], ["fitted", "Fitted 40%"], ["tooltip", "Tooltip 50% (upper bound)"]]} />
+          <Seg label="Burn proc rule" value={ruleset} onChange={setRuleset} options={[["best_fit", "Best fit 22% / 15%"], ["fitted", "Fitted 40%"], ["tooltip", "Tooltip 50% (upper bound)"]]} />
         </Panel>
       )}
 

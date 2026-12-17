@@ -126,7 +126,14 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
 - Primal Flame's own hits are no different: the enemy HP steps at the Flame Surges (487M; 400M and 692M) account
   for nearly all of its burn (550M; 1.08B). The first reading of the earlier fight ("its hits proc more") was wrong:
   that fight had a second surge.
-- Rule set "measured": 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
+- Ring test (Dark Hallway 105, both rings, no gloves, two fights of 12 s): each ring row is about 90% burn from
+  only 4 activations, 320-460M. With the stack timeline that is at least one proc per ring hit, so inflicting
+  burn on hit carries a proc of its own (`hit_infliction_procs_burn`, here near 1.0, not a small chance).
+  The plain weapons in the same fights got about 15 procs for 37 activations: 0.4-0.5 per landed hit, twice the
+  no-ring figure, for the same weapons and hero. Not explained. Checked and excluded: the per-stack value (the
+  same), the burn crit ramp of the Archmage's Ring (counted), a different landing rate (direct damage per
+  activation is similar). So 0.22 is not a constant of the game.
+- Rule set "best_fit" (was "measured"): 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
   over seven profiles, against 0.20 for "fitted"). Jailer stays 1.4x over and SWMG 0.8x.
 - Two Flame Surges 8.8 s apart in a 19.7 s fight: the 8 s cooldown, not hasted, plus the delay.
 

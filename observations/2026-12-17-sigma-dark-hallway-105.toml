@@ -1,0 +1,24 @@
+# Dark Hallway 105, Sigma, 2026-12-17 (recording 5480.mp4, 572x1280). Test bag: Primal Flame (Flameheart), Garnet
+# Ring and Archmage's Ring beside it, Assault Spear, Longsword, Club, Training Sword, Infernal Shield. No gloves.
+# Same hero, gear and blessing page as profiles/sigma-2026-12-17.toml. Result list in the summary view only
+# (five rows visible, no detail view, no Debuff Inflict tab).
+mode = "chapter"
+profile = "sigma-2026-12-17.toml"       # hero and stats only
+
+# Burn float 130.4M (crit) with the counter at 76: 857.9K per stack again, Garnet Ring in the bag or not.
+# The burn counter is at 13 half a second in: Primal Flame and both rings attack once at the start (3 x 4.5).
+
+[round_1]                               # vs Little Skeleton Knight (has Block), 11.6 s, final counter 81
+enemy_hp = 2.14e9
+attack_rows = [["primal_flame", 1.28e9, 40.4, 16], ["archmages_ring", 427.1e6, 13.4, 4], ["garnet_ring", 369.2e6, 11.6, 4],
+               ["assault_spear", 327.9e6, 10.3, 6], ["training_sword", 299.6e6, 9.4, 7]]
+bars_px = [["primal_flame", 22, 200], ["archmages_ring", 5, 70], ["garnet_ring", 8, 56], ["assault_spear", 42, 15],
+           ["training_sword", 16, 35]]                  # [item, teal = direct, purple = burn]
+counter = [[0.5, 13], [2.7, 18], [3.5, 26], [3.9, 36], [5.2, 40], [6.6, 51], [7.5, 56], [8.8, 60], [9.4, 75], [10.9, 81]]
+
+[round_2]                               # vs Assault Mantis, 12.4 s, final counter 76
+enemy_hp = 3.86e9
+attack_rows = [["primal_flame", 1.53e9, 39.3, 15], ["archmages_ring", 512.3e6, 13.1, 4], ["assault_spear", 457.9e6, 11.7, 7],
+               ["longsword", 434.1e6, 11.1, 8], ["club", 393.9e6, 10.0, 9]]
+bars_px = [["primal_flame", 19, 204], ["archmages_ring", 8, 67], ["assault_spear", 29, 38], ["longsword", 28, 34], ["club", 30, 27]]
+counter = [[1.0, 16], [3.6, 24], [4.7, 33], [6.7, 45], [7.5, 50], [9.1, 59], [10.0, 68], [11.9, 76]]
