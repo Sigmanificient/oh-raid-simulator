@@ -48,6 +48,7 @@ attack_dmg_increase = 0.03
 item_haste = 0.13
 burn_dmg_increase = 0.38
 burn_inflict_increase = 0.50
+final_dmg_bosses = 0.072                # stat sheet shows 7%; 7.2% reproduces the Burn tooltip base (341.92K = 0.1 x ATK x 1.072)
 
 # What each code in the bag is. Gear needs its grade.
 [items]

@@ -45,6 +45,7 @@ attack_dmg_increase = 0.03
 item_haste = 0.0991                     # sheet shows 9% (truncated); the blessing roll is 9.91
 burn_dmg_increase = 0.5255              # sheet shows 52%: 38% (as on Sigma) + the 14.55 roll
 burn_inflict_increase = 0.50
+final_dmg_bosses = 0.072                # stat sheet shows 7%; 7.2% reproduces the Burn tooltip base (341.92K = 0.1 x ATK x 1.072)
 
 [items]
 CL = "spiked_club"

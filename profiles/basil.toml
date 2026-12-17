@@ -45,6 +45,7 @@ attack_dmg_increase = 0.0642            # sheet: 6% (the 6.42 roll)
 item_haste = 0.0
 burn_dmg_increase = 0.35                # Primal Flame's epic line, nothing else
 burn_inflict_increase = 0.50
+final_dmg_bosses = 0.06                 # stat sheet: 6%
 # Also on the sheet, not used by the engine: Initial Block 5.92M (card: 5.72M), All DMG Reduction 25%,
 # [Creature] DMG 10%, Poison DMG 1%, Spike DMG 2%, DMG vs Stunned 2%, Final DMG to Bosses 6%, PvP 6%,
 # extra coin per round 1.

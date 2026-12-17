@@ -56,6 +56,7 @@ attack_dmg_increase = 0.045             # inferred: 2.35 roll + Sword of Decisio
 item_haste = 0.0                        # no Item Haste roll
 burn_dmg_increase = 0.4207              # inferred: 35 (Primal Flame) + 4.07 (roll) + 3 (Ember Crown, 2 stars)
 burn_inflict_increase = 0.50            # Primal Flame legendary
+final_dmg_bosses = 0.07                 # inferred: Star's Blessing owned at 1 star (wiki: 7%)
 
 [items]
 # Gear screen: Primal Flame Lv 72 "S+ 3", Garnet Ring Lv 40 "3", Archmage's Ring Lv 40 "2", Infernal

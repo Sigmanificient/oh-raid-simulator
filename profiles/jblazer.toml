@@ -50,6 +50,7 @@ attack_dmg_increase = 0.06              # confirmed: Throwing Axe tooltip 7.53M 
 item_haste = 0.1281                     # sheet: 12% (truncated); the blessing roll is 12.81
 burn_dmg_increase = 0.5779              # sheet: 57%: 35 (Primal Flame) + 17.79 (roll) + 5 (Ember Crown 4 stars, inferred)
 burn_inflict_increase = 0.50
+final_dmg_bosses = 0.08                 # stat sheet: 8%
 # Also on the sheet, not used by the engine: Weapon Crit DMG +5%, Final DMG dealt to Bosses +8%,
 # All DMG Reduction 31%, Initial Block 6.77M.
 
