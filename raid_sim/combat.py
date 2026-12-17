@@ -72,10 +72,11 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
     haste = [0.0] * n
     burn = status.new_burn(n)
     burn.dmg_bonus = c.burn_dmg
-    burn_crit = 0.0
+    burn_crit = c.crit_rate if m.burn_crit_from_crit_rate else 0.0
+    burn_crit_mult = m.burn_crit_multiplier if m.burn_crit_multiplier is not None else 1.0 + c.crit_dmg
     crit_ramp = sum(e.amount for it in items for e in it.by_trigger.get("passive", ()) if e.action == "burn_crit_rate")
     if not m.burn_crit_accumulates:
-        burn_crit = crit_ramp
+        burn_crit += crit_ramp
     hp = c.player_hp
     enemy_max = enemy_hp
     block = 0.0
@@ -145,6 +146,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             if ts > t:
                 break
             v = f
+        if m.low_hp_dmg_on_weapons:
+            v += sum(e.amount for e in c.passives if e.condition == "player_hp_below_half" and cond(e, t))
         return v
 
     def after(t: int, work: float) -> int:
@@ -192,7 +195,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         bonus = sum(e.amount for e in passives if cond(e, t))
         crit = burn.stacks > 0 and rolls(burn_crit, "burn:crit")
         dmg = status.activate(burn, src, m.burn_damage_per_stack, bonus, m.burn_activation_consumes,
-                              m.burn_crit_multiplier if crit else 1.0)
+                              burn_crit_mult if crit else 1.0)
         if m.burn_crit_accumulates:
             burn_crit = min(1.0, burn_crit + crit_ramp)
         damage_enemy(dmg, t)
@@ -219,7 +222,7 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             if rolls(e.chance, f"{items[owner].uid}:{e.id}") and (burn.stacks > 0 or not m.common_debuff_requires_existing):
                 do_inflict(owner, e.amount, t, mult=m.debuff_inflict_multiplier)
                 if m.debuff_infliction_procs_burn:
-                    burn_proc(owner, t)
+                    burn_proc(owner, t, infliction=True)
         elif e.action == "weapon_haste":
             for it in items:
                 if it.is_weapon and in_scope(owner, it.idx):
@@ -237,9 +240,11 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             if in_scope(j, i):
                 apply(e, j, t)
 
-    def burn_proc(i: int, t: int) -> None:
+    p_inflict = m.burn_proc_chance if m.infliction_proc_chance is None else m.infliction_proc_chance
+
+    def burn_proc(i: int, t: int, infliction: bool = False) -> None:
         # Burn tooltip: "When hit, 50% chance to take DMG". No roll is spent while there is no burn.
-        if burn.stacks > 0 and rolls(m.burn_proc_chance, items[i].uid + ":burn"):
+        if burn.stacks > 0 and rolls(p_inflict if infliction else m.burn_proc_chance, items[i].uid + ":burn"):
             do_activate(i, t)
 
     def strike(i: int, t: int) -> None:
@@ -257,6 +262,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
         hurt(i, dmg, t)
         for e in it.by_trigger.get("on_hit", ()):
             apply(e, i, t)
+            if m.hit_infliction_procs_burn and e.action == "inflict_burn":
+                burn_proc(i, t, infliction=True)
         if it.is_weapon or (it.is_spell and m.spells_count_as_weapon_hits):
             weapon_hit(i, t)
         burn_proc(i, t)
@@ -275,7 +282,10 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
                     apply(e, it.idx, t)
             for it in items:
                 if it.cooldown_ms is not None and it.damage > 0:
-                    push(after(0, cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
+                    if it.is_gear and m.gear_opening_attack_ms is not None:
+                        push(m.gear_opening_attack_ms, Ev.BASIC_ATTACK, it.idx)
+                    else:
+                        push(after(0, cooldown(it.idx, it.cooldown_ms) * m.first_attack_fraction), Ev.BASIC_ATTACK, it.idx)
                 if it.skill_cooldown_ms is not None:
                     push(after(0, it.skill_cooldown_ms * m.first_skill_fraction), Ev.SKILL_CAST, it.idx)
                 for k, e in enumerate(it.by_trigger.get("every", ())):

@@ -20,6 +20,7 @@ class CItem:
     skill_damage: float | None
     skill_cooldown_ms: int | None
     by_trigger: dict[str, tuple[Effect, ...]]
+    is_gear: bool = False               # hero gear (supply 0), not a bag item bought with supply
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class Compiled:
     scripted_player_hp: tuple[tuple[int, float], ...]
     warnings: tuple[str, ...]
     crit_dmg: float = 1.0                  # weapon crit multiplier is 1 + this unless the mechanics fix one
+    crit_rate: float = 0.0
 
 
 def cells(p: Placed) -> frozenset[tuple[int, int]] | None:
@@ -110,7 +112,8 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
                     hp_curve: tuple[tuple[int, float], ...] = ()) -> Compiled:
     hp_curve = hp_curve or profile.hp_curve
     if mech.burn_damage_per_stack is None and profile.atk is not None:
-        mech = replace(mech, burn_damage_per_stack=mech.burn_base_per_atk * profile.atk)
+        mech = replace(mech, burn_damage_per_stack=mech.burn_base_per_atk * profile.atk
+                       * (1.0 + profile.boss_dmg if mech.boss_bonus_on_burn else 1.0))
     if mech.debuff_inflict_multiplier is None:
         mech = replace(mech, debuff_inflict_multiplier=1.0 + profile.burn_inflict)
     errors = validate_bag(profile)
@@ -134,7 +137,7 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
             damage=a.damage if a else 0.0, cooldown_ms=a.cooldown_ms if a else None,
             accuracy=_accuracy(a.accuracy, profile.accuracy, mech) if a else 0.0, crit_chance=a.crit_chance if a else 0.0,
             skill_damage=p.skill_damage, skill_cooldown_ms=p.skill_cooldown_ms,
-            by_trigger={k: tuple(v) for k, v in by.items()},
+            by_trigger={k: tuple(v) for k, v in by.items()}, is_gear=p.item.supply == 0,
         ))
     items = _static_modifiers(items, neighbors, mech)
     spells = tuple(c.idx for c in items if c.is_spell)
@@ -156,7 +159,7 @@ def compile_profile(profile: Profile, mech: Mechanics = Mechanics(),
         warnings.append("referenced but not applied (assumed already inside tooltip values): " + ", ".join(profile.unapplied))
     return Compiled(profile.name, tuple(items), neighbors, spells, mech, profile.hp, profile.burn_dmg,
                     profile.passives, _haste_curve(profile, mech, hp_curve), _forbidden_power(profile, mech, hp_curve),
-                    hp_curve, tuple(warnings), crit_dmg=profile.crit_dmg)
+                    hp_curve, tuple(warnings), crit_dmg=profile.crit_dmg, crit_rate=profile.crit_rate)
 
 
 def _accuracy(item: float, hero: float, mech: Mechanics) -> float:

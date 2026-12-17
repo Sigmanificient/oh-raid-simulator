@@ -9,12 +9,22 @@ import tomllib
 
 from raid_sim import evaluate, status
 from raid_sim.combat import simulate
-from raid_sim.compile import bag_view_cooldowns, compile_profile, validate_bag, with_mechanics
+from raid_sim.compile import bag_view_cooldowns, validate_bag, with_mechanics
+from raid_sim.compile import compile_profile as _compile_profile
 from raid_sim.damage import ScriptedRolls, SeededRolls, expected_hit
 from raid_sim.data import Hero, load_game, load_hp_curve, load_profile, parse_profile
 from raid_sim.mechanics import Mechanics
 
 ROOT = Path(__file__).parent.parent
+# The unit tests below script exact event sequences, so they pin the plain rule set: no opening gear
+# attack, burn crit from 0 at x2, guaranteed "Activate Burn" procs, no boss or low-HP factors.
+PLAIN = Mechanics(gear_opening_attack_ms=None, burn_crit_multiplier=2.0, burn_crit_from_crit_rate=False,
+                  activate_burn_rolls=False, low_hp_dmg_on_weapons=False, boss_bonus_on_burn=False)
+
+
+def compile_profile(p, mech=None, *a, **k):
+    return _compile_profile(p, PLAIN if mech is None else mech, *a, **k)
+
 GAME = load_game()
 GAME = replace(GAME, backpacks={**GAME.backpacks, "grid": ("###", "###")},
                heroes={**GAME.heroes, "tiny": Hero(((1, 3),), ()), "drain": Hero(((1, 99),), ((0, 0.5), (3000, 0.4)), forbidden_power=0.25)})
@@ -362,7 +372,7 @@ class Burn(unittest.TestCase):
         from raid_sim.mechanics import Mechanics
         p = profile([], stats={"atk": 100.0, "burn_dmg_increase": 0.38, "burn_inflict_increase": 0.5})
         c = compile_profile(p)
-        self.assertAlmostEqual(c.mech.burn_damage_per_stack, 10.72)                       # 10.72% of ATK
+        self.assertAlmostEqual(c.mech.burn_damage_per_stack, 10.0)                        # 10% of ATK
         self.assertEqual((c.mech.debuff_inflict_multiplier, c.burn_dmg), (1.5, 0.38))
         c = compile_profile(p, Mechanics(burn_damage_per_stack=5.0, debuff_inflict_multiplier=1.0))
         self.assertEqual((c.mech.burn_damage_per_stack, c.mech.debuff_inflict_multiplier), (5.0, 1.0))
@@ -373,7 +383,7 @@ class Burn(unittest.TestCase):
         with open(ROOT / "observations" / "2026-12-16-deep-cavern-burn-tooltips.toml", "rb") as f:
             obs = tomllib.load(f)
         sigma = load_profile(ROOT / "profiles" / "sigma.toml")
-        base = compile_profile(sigma).mech.burn_damage_per_stack
+        base = compile_profile(sigma, Mechanics()).mech.burn_damage_per_stack   # boss factor included
         fx = {e.id: e.amount for p in sigma.items for e in p.effects}
         blessing = {e.id: e.amount for e in sigma.passives}["dmg_when_hp_le_50"]
         self.assertEqual((fx["start_burn_dmg"], fx["enemy_hp50_burn"], blessing), (0.25, 1.0, 0.8))
