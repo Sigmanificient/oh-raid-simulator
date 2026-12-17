@@ -80,26 +80,29 @@ salmon = burn crit, yellow = weapon crit, white = hit) and decoded as whole stac
 | Burn crit chance starts near Crit Rate, then ramps | JBlazer 4 of the first 11 procs crit, all after 10 s; Sigma 1 of 3, then 15 of 18 | inferred |
 | Primal Flame and rings attack once 0.3-0.5 s after the start | bag sprites darken in three recordings; explains the ~20 early stacks | observed |
 | "+80% DMG at HP <= 50%" also applies to weapon hits | weapon floats of Jailer (14.92M) and JBlazer (18.58M) | observed |
-| Flame Surge lands 3 to 6 procs, not 9 | float bursts in both recordings | inferred |
-| Per-proc damage is right for every player | float values match stacks x unit to 4 digits | observed |
+| Flame Surge lands all 9 procs when it hits | Skyl 2026-12-17 fight 1: nine burn crit floats of 295-313M within 0.6 s, +3.5B on the counter. The earlier "3 to 6" merged identical floats | observed |
+| One Flame Surge per raid fight, damage at 9.0-9.6 s; the 8 s cooldown is not hasted | same in Sigma's and JBlazer's recordings, whose haste differs; no second burst before 15 s | inferred |
+| Flame Surge can miss, and that is most of the fight-to-fight spread | Skyl 2026-12-17, same bag twice: 10.21B with the burst (Primal Flame row 4.04B), 4.62B without it (1.01B) | inferred |
+| Per-proc damage is right for every player | float values match stacks x unit to 4 digits (Skyl 2026-12-17: 856.8K per stack at boss 6%, Burn DMG 37%) | observed |
 
-What is still wrong is the **number of procs**. With the tooltip's 50% on every landed hit and on gloves
-inflictions the totals overshoot:
+What is still wrong is the **number of ordinary procs**. Simulated means, split by whether Flame Surge hit:
 
-| Player | Observed | Simulated (defaults) | Procs seen / landed weapon hits (sim) |
+| Player | Observed fights | Defaults (50% per hit, 50% per gloves infliction): hit / miss | Fitted (40% per hit, 5% per infliction): hit / miss |
 |---|---|---|---|
-| Sigma | 6.50B | 17.3B | about 24 / 63 |
-| JBlazer | 8.41B, 7.32B | 13.0B | about 34 / 58 |
-| Basil | 2.65B, 2.98B | 4.0B | not read |
-| Jailer | 4.88B, 4.74B | 11.5B | not read |
+| Skyl 12-17 | 10.21B (hit), 4.62B (miss) | 12.0B / 9.9B | 7.5B / 5.0B |
+| Sigma | 13.53B, 6.50B | 16.3B / 13.1B | 10.2B / 7.7B |
+| JBlazer | 8.41B, 7.32B | 11.6B / 8.9B | 8.1B / 6.0B |
+| Basil | 2.65B, 2.98B | 4.0B / 3.2B | 3.0B / 2.1B |
+| Jailer | 4.88B, 4.74B | 12.0B / 9.6B | 7.5B / 4.8B |
 
-- `burn_proc_chance=0.3` with `infliction_proc_chance=0.15` and `hit_infliction_procs_burn=true` brings
-  Sigma to x1.0 (against the mean of 6.50B and 13.53B), JBlazer x0.97, Basil x0.88, Jailer x1.31, Deep
-  Cavern kill times x1.06. These two numbers are **fitted, not measured**, and are not the defaults.
-- The proc rate differs between builds by more than luck allows (pairs of fights of one build differ by
-  3-15%): Sigma and Jailer (two Gloves of Plague + Garnet Ring) get far fewer procs per hit than JBlazer.
-  Their Primal Flame rows are the weak ones (23-29% of the total against 33-47%). Cause unknown.
-- Until this is resolved, raid totals from the simulator are upper bounds, not predictions.
+- The fitted pair (`burn_proc_chance=0.4`, `infliction_proc_chance=0.05`, `hit_infliction_procs_burn=true`) is
+  **fitted, not measured**, and is not the default. It reproduces the fights without the burst; with the
+  burst Skyl's real fight is 3B above it, so the burst is worth more in the game than in the engine.
+- Gloves do get burn rows (0.39-1.00B each for Skyl), so their inflictions proc sometimes; 50% is far too much.
+- Jailer's two fights both sit at the "miss" level (4% chance if misses are independent at 79% accuracy). Not explained.
+- The result screen's "Activate" column is recorded in the 2026-12-17 observations; what it counts for
+  weapons is not known (Longsword 10 in one fight, 5 in the other).
+- Until the proc rule is known, raid totals from the default rules are upper bounds, not predictions.
 
 ## 1. Observed
 
