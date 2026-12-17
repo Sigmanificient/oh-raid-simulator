@@ -40,18 +40,29 @@ What is still wrong:
   (about 19 times the non-crit value, with crit-marked floats on screen).
   With `--set debuff_infliction_procs_burn=false --set activate_burn_rolls=true` the raid simulates at
   10.4B +- 2.2B and R5 at 10.5B +- 2.7B, but R2 to R4 then die 0.8 to 2.1 s late. No single rule set fits both modes yet.
-- Three players' raid fights (400 runs each, each fight with its own measured HP curve):
+- Four players' raid fights (each fight with its own measured HP curve; averages of 200-400 runs; ratio =
+  simulated / observed):
 
-  | Fight | Observed | Default rules | Without the "DMG +80% at HP <= 50%" blessing | `activate_burn_rolls=true` |
+  | Rules | Sigma 6.50B | JBlazer 8.41 / 7.32B | Basil 2.65 / 2.98B | Jailer 4.88 / 4.74B |
   |---|---|---|---|---|
-  | Sigma | 6.50B | 17.0B | 11.6B | 14.3B |
-  | JBlazer 1 / 2 | 8.41B / 7.32B | 11.4B | 7.8B | 8.9B |
-  | Basil 1 / 2 (has no such blessing) | 2.65B / 2.98B | 3.7B | (same) | 3.2B |
+  | default | 17.0B (2.6x) | 11.4B (1.45x) | 3.7B (1.31x) | 9.8B (2.0x) |
+  | without the "DMG +80% at HP <= 50%" blessing | 11.6B (1.8x) | 7.8B (0.99x) | (no such roll) | 6.8B (1.40x) |
+  | `activate_burn_rolls=true` | 14.3B (2.2x) | 8.9B (1.14x) | 3.2B (1.14x) | 8.5B (1.77x) |
+  | `debuff_infliction_procs_burn=false` | 12.4B (1.9x) | 9.3B (1.18x) | 3.1B (1.10x) | 6.3B (1.31x) |
+  | both of the last two | 9.5B (1.47x) | 6.8B (0.87x) | 2.6B (0.91x) | 5.1B (1.05x) |
 
-  Basil's simulated timeline sits inside the p5-p95 band from 6 s to 10 s and runs ahead after the second Flame
-  Surge (~11 s), while his simulated burn stacks end 20% low (172 against 218-220). Both JBlazer and Basil show
-  damage and burn stacks before any item can fire (Basil: 26M and 5 stacks at 0.48 s); the source is unknown.
-  Sigma stays far off under every rule set, so his profile is the next thing to recheck.
+  - Jailer's simulated burn stacks match the HUD exactly (234 against 232 and 236), so infliction is counted
+    right and the excess is in burn procs. Per item, the simulation gives Primal Flame 3.4B against 1.08-1.24B,
+    each Gloves of Plague 1.4-1.5B against 464M (and under 431M in fight 2), Training Sword 1.08B against
+    675-712M; Assault Spear and Spear come out low (711M / 532M against 815M / 717M), as expected with their
+    on-hit haste not modelled.
+  - Turning glove procs off contradicts the result screens, which do give the gloves a damage row (464M for
+    Jailer, 1.43B for JBlazer); it fits the totals by removing roughly the right amount, not by being right.
+  - Basil's simulated timeline sits inside the p5-p95 band from 6 s to 10 s. JBlazer, Basil and Jailer all show
+    damage and burn stacks before any item can fire (Basil: 26M and 5 stacks at 0.48 s); source unknown.
+  - The cyan beam around 12-13 s in every recording is the boss (Fiend Shackles: Fiend's Heart attacks at
+    12 s; the floats land on the player), not a player skill.
+  - Sigma stays furthest off under every rule set, so his profile is the next thing to recheck.
 - The boss's listed traits do not explain it: it cannot die and is immune to HP-based damage, with no evasion
   or burn resistance shown (`observations/sealed-manticore.toml`).
 - Stacks at kill time are about 20% low in R3 and R4.
