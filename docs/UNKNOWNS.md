@@ -159,6 +159,12 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
   value again. Rings 2.4 procs for 10 hits: a ring hit is an ordinary hit; "more than one proc per ring hit"
   from the chapter fights was noise on 4 hits. Gloves 5.1 procs for 38 inflictions, 0.13 (0.37 in the one chapter
   fight, on 20). Primal Flame 9 procs for 12 hits and 48 reactions: its reactions roll too, near 0.13.
+- Second raid of 2026-12-19 (9.25B, 294 stacks, Flame Surge landed at 9.2 s at about 176 stacks, about 310M a
+  tick). The surge is not all credited to Primal Flame on the Attack tab: its row is 3.30B (2.26B without a surge
+  in raid 1) while the surge alone is about 2.8B. Both gloves and both rings are 0.25-0.4B above raid 1 and the
+  stackless weapons are not, which fits a split by share of stacks inflicted (Primal Flame 41%). Inferred from
+  two fights; the engine credits it all to Primal Flame. Does not change totals.
+- Burn per ring hit is not constant: 24/5, 21/5, 24/5 and 18/4 over the two raids (4.2 to 4.8); the engine gives 4.5.
 - With those rates the engine has the right number of procs per item in that fight and still gives 26% too much
   burn on every row (9.2B against 7.53B): its stacks rise too early (86 at 5 s and 173 at 9 s on average, against
   57/108, 81/174 and 64/160 in the three timed fights; 311 at the end against 213, 271, 284, 293). Per source at

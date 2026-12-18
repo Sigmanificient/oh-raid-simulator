@@ -1,0 +1,30 @@
+# Clan Raid vs Sealed Manticore, Sigma, 2026-12-19, second fight (SVID_20261219_023951). Same profile as raid 1.
+profile = "sigma-2026-12-17.toml"
+mode = "clan_raid"
+duration_s = 15.0
+total_damage = 9.25e9                   # the Attack rows add up to 8.95B (3.30B / 36.8% = 8.97B); 0.3B not listed
+final_burn_counter = 294                # Debuff Inflict rows add up to 294; the HUD OCR read 299 at the end
+
+# Flame Surge landed at 9.2 s: ticks of about 310M at 176-181 stacks (1.74M per stack = 857.9K x 2.03, a crit),
+# 11 such steps between 9.20 and 9.74 s on the counter (9 expected; two may be ordinary procs).
+
+# Attack tab: [item, total, share %, Activate, Weapon DMG, Burn DMG]. -1: pop-up not opened.
+attack_rows = [
+    ["primal_flame", 3.30e9, 36.8, 49, -1, -1],
+    ["training_sword", 1.17e9, 13.1, 10, 105.3e6, 1.07e9],
+    ["gloves_of_plague (epic)", 902.3e6, 10.0, 23, 0.0, 902.3e6],
+    ["gloves_of_plague (legendary)", 833.7e6, 9.3, 21, 0.0, 833.7e6],
+    ["archmages_ring", 698.5e6, 7.7, 5, 57.86e6, 640.6e6],
+    ["garnet_ring", 667.0e6, 7.4, 4, -1, -1],
+    ["assault_spear", 509.6e6, 5.6, 9, 234.5e6, 275.1e6],
+    ["club", 469.4e6, 5.2, 7, 126.0e6, 343.3e6],
+    ["longsword", 399.9e6, 4.4, 11, 236.7e6, 163.1e6],
+]
+# Debuff Inflict tab: [item, burn inflicted, Activate]. Primal Flame: 62 activations = 9 hits + 53 reactions
+# (23 + 21 + 5 + 4), 9 x 4.5 + 53 x 1.5 = 120 exactly.
+debuff_inflict = [["primal_flame", 120, 62], ["gloves_of_plague (epic)", 69, 23], ["gloves_of_plague (legendary)", 63, 21],
+                  ["archmages_ring", 24, 5], ["garnet_ring", 18, 4]]
+# DEF tab: Darkan 7.63M Block (Activate 7, 22.5%), the other row 77.4%. DMG Received: 7.41M (15), 6.21M (11), 5.23M (8).
+
+# [elapsed_s, cumulative damage, burn counter] from the HUD OCR.
+timeline = [[0.00, 0.000e9, 0], [0.78, 0.010e9, 19], [1.54, 0.018e9, 19], [2.32, 0.101e9, 33], [3.08, 0.178e9, 37], [3.88, 0.304e9, 68], [4.64, 0.314e9, 75], [5.46, 0.492e9, 98], [6.50, 0.554e9, 113], [7.30, 0.807e9, 131], [8.64, 1.120e9, 145], [9.46, 3.270e9, 176], [10.26, 5.220e9, 190], [11.02, 6.720e9, 217], [11.84, 6.770e9, 223], [12.60, 7.260e9, 237], [13.36, 8.670e9, 265], [14.12, 8.700e9, 294], [14.92, 9.250e9, 294]]
