@@ -622,7 +622,7 @@ export default function App() {
             <Num value={runs} onChange={(v) => v && setRuns(Math.max(1, Math.min(game.max_runs, Math.round(v))))} />
           </Field>
           <span className="lab">Burn proc rule</span>
-          <Seg label="Burn proc rule" value={ruleset} onChange={setRuleset} options={[["measured", "Measured 26%"], ["best_fit", "Raid fit 22% / 15%"], ["tooltip", "Tooltip 50% (upper bound)"]]} />
+          <Seg label="Burn proc rule" value={ruleset} onChange={setRuleset} options={[["measured", "Measured 26% / 13%"], ["best_fit", "Raid fit 22% / 15%"], ["tooltip", "Tooltip 50% (upper bound)"]]} />
         </Panel>
       )}
 

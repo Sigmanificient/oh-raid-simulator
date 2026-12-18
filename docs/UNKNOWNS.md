@@ -154,7 +154,15 @@ row, an item that never hits, is all purple). That gives, per item, the burn it 
   the burn formula, it is 0.99x (three fights). Primal Flame's burn fits once the surge procs are crits: 1023M
   against 1077M, 1576M against 1485M; the fight where it stays low (1063M against 1665M) is the one where it
   landed 16 hits against 13.4 simulated. Burn stacks: 60/59, 60/72, 146/130.
-- Ring hits still look like more than one proc each (1.2-2.1 on 4 hits per row); not in any rule set.
+- Raid of 2026-12-19, with the detail view and the Weapon DMG / Burn DMG pop-ups (Flame Surge missed). Against
+  the fight's own stack timeline: Assault Spear, Club and Training Sword 8.6 procs for 34 hits, 0.25, the chapter
+  value again. Rings 2.4 procs for 10 hits: a ring hit is an ordinary hit; "more than one proc per ring hit"
+  from the chapter fights was noise on 4 hits. Gloves 5.1 procs for 38 inflictions, 0.13 (0.37 in the one chapter
+  fight, on 20). Primal Flame 9 procs for 12 hits and 48 reactions: its reactions roll too, near 0.13.
+- With those rates the engine has the right number of procs per item in that fight and still gives 26% too much
+  burn on every row (9.2B against 7.53B): its stacks rise too early (86 at 5 s and 173 at 9 s on average, against
+  57/108, 81/174 and 64/160 in the three timed fights; 311 at the end against 213, 271, 284, 293). Per source at
+  the end it is only 6-12% high, so the excess is in the first seconds. Open.
 - Rule set "best_fit" (was "measured"): 0.22 per landed hit, and 0.15 per infliction fitted on the raid means (rms log error 0.16
   over seven profiles, against 0.20 for "fitted"). Jailer stays 1.4x over and SWMG 0.8x.
 - Two Flame Surges 8.8 s apart in a 19.7 s fight: the 8 s cooldown, not hasted, plus the delay.

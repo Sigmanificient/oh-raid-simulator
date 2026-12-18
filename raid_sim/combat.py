@@ -192,6 +192,8 @@ def simulate(c: Compiled, duration_ms: int, rolls: Rolls, enemy_hp: float | None
             events.append((t, items[src].uid, "inflict", 0.0, burn.stacks))
         log(t, f"burn +{amt:g} by {items[src].uid}{' (reaction)' if reactive else ''} -> {burn.stacks:g}")
         if reactive:
+            if m.reaction_procs_burn:
+                burn_proc(src, t, infliction=True)      # credited to the reacting item, like a gloves infliction
             return
         for j, e in reactors:
             # "On <> Item Inflicting Burn": only the items in the reactor's slots count.

@@ -31,6 +31,7 @@ class Mechanics:
     gear_opening_attack_ms: int | None = 400        # gear weapons (Primal Flame, rings) attack once this soon after the start
     hit_infliction_procs_burn: bool = False         # an 'On Hit: inflict Burn' effect rolls a burn proc of its own
     infliction_proc_chance: float | None = None     # proc chance of infliction rolls (gloves, on-hit inflictions). None: burn_proc_chance
+    reaction_procs_burn: bool = False               # 'On Item Inflicting Burn: inflict Burn' (Primal Flame) rolls a proc, at infliction_proc_chance
     hit_infliction_proc_chance: float | None = None # the same for 'On Hit: inflict Burn' alone (rings, Primal Flame). None: infliction_proc_chance
     low_hp_dmg_on_weapons: bool = True              # 'DMG +X% when HP is 50% or below' also raises weapon damage, added to Forbidden Power
     forbidden_power_from_first_loss: bool = True    # Forbidden Power counts missing HP only from the first HP loss
@@ -70,6 +71,7 @@ STATUS: dict[str, str] = {
     "burn_crit_from_crit_rate": "inferred (JBlazer: 4 of the first 11 burn procs crit at Crit Rate 40%, all crit after 10 s; Deep Cavern 40% over the first 5)",
     "gear_opening_attack_ms": "observed (Primal Flame and both rings fire 0.3-0.5 s after the start in three recordings; plain items do not)",
     "hit_infliction_procs_burn": "unknown (rings deal about twice a plain weapon's burn per hit in Deep Cavern; a ring without infliction does not)",
+    "reaction_procs_burn": "inferred (raid of 2026-12-19, Flame Surge missed: Primal Flame is credited 2.11B of burn, about 9 procs, for 12 hits and 48 reactions; its hits alone give about 3). Off by default, on in the 'measured' rule set",
     "hit_infliction_proc_chance": "partly observed (Dark Hallway 105, 2026-12-17: each ring row is about 90% burn from 4 activations, 1.2 to 2.1 procs per ring hit; Primal Flame's own hits show less, 0.3 to 0.6; one number for both is a simplification)",
     "infliction_proc_chance": "unknown (0.15 with burn_proc_chance 0.3 fits raid totals; fitted, not measured)",
     "low_hp_dmg_on_weapons": "observed (weapon floats of Jailer and JBlazer carry the +80% next to Forbidden Power)",

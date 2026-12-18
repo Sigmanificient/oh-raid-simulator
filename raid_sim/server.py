@@ -46,9 +46,10 @@ GAME = load_game()
 RULESETS: dict[str, dict[str, Any]] = {
     # Burn tooltip as written: 50% per landed hit and per Gloves of Plague infliction. An upper bound.
     "tooltip": {},
-    # Same rule, with the chance measured in chapter fights on 2026-12-17 from the result screen's direct/burn bars:
-    # about 55 procs for 214 landed hits by plain weapons (0.26 +- 0.035), 7.5 for 20 gloves inflictions.
-    "measured": {"burn_proc_chance": 0.26},
+    # Measured from the result screen's Weapon DMG / Burn DMG split (chapter fights of 2026-12-17, raid of
+    # 2026-12-19): 0.26 per landed hit of any weapon, rings included (about 64 procs for 248 hits); 0.13 per
+    # Gloves of Plague infliction and per Primal Flame reaction (raid: 5 procs for 38, about 6 for 48).
+    "measured": {"burn_proc_chance": 0.26, "infliction_proc_chance": 0.13, "reaction_procs_burn": True},
     # Two numbers tuned on the raid means before that measurement; kept for comparison.
     "best_fit": {"burn_proc_chance": 0.22, "infliction_proc_chance": 0.15, "hit_infliction_procs_burn": True},
 }
