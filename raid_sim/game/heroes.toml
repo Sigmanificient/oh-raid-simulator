@@ -3,7 +3,9 @@
 
 [darkan]
 name = "Darkan"
-supply = { 0 = 10, 1 = 11, 2 = 12 }      # 0 stars: Basil ("Capacidade de Suprimento 10"); wiki: base 10, +1 per star
+# 9 stars at most (star track of the hero screen, 2026-12-19). Seen: 10 at 0 stars (Basil), 11 at 1 star (Sigma).
+# The rest follows the wiki's "base 10, +1 per star" and has not been seen in game.
+supply = { 0 = 10, 1 = 11, 2 = 12, 3 = 13, 4 = 14, 5 = 15, 6 = 16, 7 = 17, 8 = 18, 9 = 19 }
 # Hero abilities (screenshots 5439-5442):
 #   Price of the Pact: every 2 s, lose 1.09M HP (0.5 u) then gain 1.09M Block. In fight the HP steps
 #     are 1.221M = 1.09M x 1.12 (the HP blessing); together with Infernal Shield it makes hp_curve below.
