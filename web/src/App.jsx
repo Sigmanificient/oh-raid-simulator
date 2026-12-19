@@ -513,7 +513,7 @@ export default function App() {
             </div>
           </Panel>
           <Panel title="Equipped artifact">
-            <Picker label="Equipped artifact" kind="artifact" none options={game.artifacts.map((id) => ({ id, name: label(id) }))}
+            <Picker label="Equipped artifact" kind="artifact" none options={game.artifacts.map((id) => ({ id, name: label(id), sprite: (game.artifact_sprites || []).includes(id) }))}
               value={profile.artifact} onChange={(artifact) => set({ artifact })} />
             {profile.artifact && (
               <div className="row">

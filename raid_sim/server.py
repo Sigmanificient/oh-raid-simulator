@@ -55,7 +55,8 @@ RULESETS: dict[str, dict[str, Any]] = {
 }
 
 # Fan Kit file names are the game's internal names; these are the ones that differ from the item ids
-# (checked by eye against in-game screenshots). Gear other than Primal Flame is not in the kit.
+# (checked by eye against in-game screenshots). Gear is named by colour in the kit ("ingame..." keys, the sprites
+# drawn in the bag); artifacts by their exclusive weapon or by the debuff they boost.
 SPRITE_ALIASES = {
     "item": {
         "assault_spear": "assultspear", "gladius": "sharpgladius", "lithinum": "lightinum", "warrior_flesh": "flesh",
@@ -66,10 +67,20 @@ SPRITE_ALIASES = {
         "bloody_crown": "bloodcrown", "red_dust": "encoragepowder", "fighters_helmet": "warriorhelmet",
         "combat_hammer": "warriorhammer", "serrated_sword": "crushedsword", "blood_demon_stone": "darklight",
         "blood_demon_sword": "darksword", "blood_frenzy": "greatbloodaxe", "miracle_sword": "legendsword",
-        "primal_flame": "sredsword",        # the kit only has its small gear icon, not the bag sprite
+        "primal_flame": "ingameweaponsredsword", "garnet_ring": "ingameringaredring", "archmages_ring": "ingameringsredring",
+        "gloves_of_plague": "ingamepouchspurplepouch", "infernal_shield": "ingameclothsredshield",
+        "celestial_shield": "ingameclothsblueshield",       # by colour, not seen in a screenshot
+        "lightning_gloves": "ingamepouchsbrownpouch",       # by colour, not seen in a screenshot
     },
     "pet": {"seiren": "siren", "white_wolf_captain": "whitealphawolf"},
     "hero": {"darkan": "warrior501", "rebecca": "warrior402"},
+    "artifact": {
+        "flameheart": "gearsredsword", "belladonnas_tear": "gearsgreenbow", "shattered_skyshard": "gearspurplehammer",
+        "spine_of_hatred": "gearsbluespear", "lifespring": "gearsgreenstaff",                # by exclusive weapon
+        "ember_crown": "normaldamageenhanceburn", "thunderfist": "normaldamageenhancestunned",
+        "spiny_chestplate": "normaldamageenhancespike", "tainted_goblet": "normaldamageenhancepoison",
+        "sword_of_decision": "normaldamageenhanceattack", "silverplume": "normalcritdamageenhanceattack",
+    },
     "aura": {"aura_of_vitality": "01", "stars_blessing": "03", "judicators_blade": "06"},   # order of the in-game aura bar
     "ui": {"bag_grid": "backpackgrid8x6", "tab_hero": "iconjob", "tab_stats": "icondetail", "tab_bag": "icongear8px",
            "tab_run": "iconbattlesmallwhite"},
@@ -90,9 +101,11 @@ def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
     Items:  .../03_Item/<Class>/T_Item_<Class>_<N><Grade>_<Name>[_<rot>].png  (monster and pet-effect items skipped)
     Pets:   .../02_Pet/Small/T_Pet_<Name>_Small.png
     Heroes: .../01_Character/Job/JobIcon/T_Char_<Class>_<number>_Icon.png
+    Gear:   .../08_Equipment/T_GearIngame_<Slot>_<Name>.png, the sprite drawn in the bag (key "ingame<slot><name>")
+    Artifacts: .../09_Artifact/Item/T_Artifact_<Gear|Normal>_<N><Grade>_<Name>.png
     Also the small gear weapon icons, the aura icons and the backpack grid from 07_UI.
     """
-    out: dict[str, dict[str, Path]] = {"item": {}, "hero": {}, "pet": {}, "aura": {}, "ui": {}}
+    out: dict[str, dict[str, Path]] = {"item": {}, "hero": {}, "pet": {}, "aura": {}, "ui": {}, "artifact": {}}
     if not root.is_dir():
         return out
     for p in sorted(root.rglob("*.png")):
@@ -104,6 +117,10 @@ def _sprite_index(root: Path) -> dict[str, dict[str, Path]]:
             out["pet"][_norm(p.stem.removeprefix("T_Pet_").removesuffix("_Small"))] = p
         elif folder == "JobIcon" and p.stem.endswith("_Icon"):
             out["hero"][_norm(p.stem.removeprefix("T_Char_").removesuffix("_Icon"))] = p
+        elif folder == "08_Equipment" and p.stem.startswith("T_GearIngame_") and not p.stem.endswith(("_SubSprite", "_Artifact")):
+            out["item"][_norm(p.stem.removeprefix("T_Gear"))] = p
+        elif parts[-3:-1] == ("09_Artifact", "Item"):
+            out["artifact"][_norm(re.sub(_GRADE, "_", p.stem.removeprefix("T_Artifact_")))] = p
         elif folder == "GearWeaponSmall":
             out["item"].setdefault(_norm(p.stem.removeprefix("T_UI_Icon_GearWeapon_")), p)
         elif folder == "AuraItem" and "Piece" not in p.stem:
@@ -156,6 +173,7 @@ def game() -> dict[str, Any]:
         "bag_grid": _sprite("ui", "bag_grid") is not None,
         "tab_icons": all(_sprite("ui", f"tab_{t}") is not None for t in ("hero", "stats", "bag", "run")),
         "artifacts": sorted(GAME.artifacts),
+        "artifact_sprites": sorted(a for a in GAME.artifacts if _sprite("artifact", a) is not None),
         "blessings": {k: bool(v.get("action")) for k, v in GAME.blessings.items()},
         "rulesets": RULESETS,
         "mechanics": {f.name: {"default": getattr(default, f.name), "status": STATUS.get(f.name, "")} for f in fields(Mechanics)},
